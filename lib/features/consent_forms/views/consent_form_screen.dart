@@ -1,0 +1,258 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:signature/signature.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../../data/models/consent_form_model.dart';
+import '../bloc/consent_form_bloc.dart';
+import '../bloc/consent_form_event.dart';
+import '../bloc/consent_form_state.dart';
+
+class ConsentFormScreen extends StatefulWidget {
+  final String appointmentId;
+  final String customerId;
+  final ConsentFormModel? existingForm;
+
+  const ConsentFormScreen({
+    super.key,
+    required this.appointmentId,
+    required this.customerId,
+    this.existingForm,
+  });
+
+  @override
+  State<ConsentFormScreen> createState() => _ConsentFormScreenState();
+}
+
+class _ConsentFormScreenState extends State<ConsentFormScreen> {
+  late final SignatureController _signatureController;
+  
+  bool _isAdult = false;
+  bool _noBloodDisease = false;
+  bool _noSkinDisease = false;
+  bool _confirmSterile = false;
+
+  bool get _isReadOnly => widget.existingForm != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _signatureController = SignatureController(
+      penStrokeWidth: 3,
+      penColor: Colors.white,
+      exportBackgroundColor: Colors.transparent,
+    );
+
+    if (_isReadOnly) {
+      final data = widget.existingForm!.formData;
+      _isAdult = data['isAdult'] ?? false;
+      _noBloodDisease = data['noBloodDisease'] ?? false;
+      _noSkinDisease = data['noSkinDisease'] ?? false;
+      _confirmSterile = data['confirmSterile'] ?? false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _signatureController.dispose();
+    super.dispose();
+  }
+
+  void _submitForm() async {
+    final l10n = AppLocalizations.of(context)!;
+    if (!_isAdult || !_noBloodDisease || !_noSkinDisease || !_confirmSterile) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.consentValidationAllRequired), backgroundColor: const Color(0xFFCF6679)),
+      );
+      return;
+    }
+
+    if (_signatureController.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.consentValidationSignatureRequired), backgroundColor: const Color(0xFFCF6679)),
+      );
+      return;
+    }
+
+    final signatureBytes = await _signatureController.toPngBytes();
+    if (signatureBytes == null) return;
+    
+    if (!mounted) return;
+
+    final form = ConsentFormModel(
+      customerId: widget.customerId,
+      appointmentId: widget.appointmentId,
+      formData: {
+        'isAdult': _isAdult,
+        'noBloodDisease': _noBloodDisease,
+        'noSkinDisease': _noSkinDisease,
+        'confirmSterile': _confirmSterile,
+      },
+    );
+
+    context.read<ConsentFormBloc>().add(
+      SubmitFormRequested(
+        form: form,
+        signatureBytes: signatureBytes,
+        appointmentId: widget.appointmentId,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return BlocListener<ConsentFormBloc, ConsentFormState>(
+      listener: (context, state) {
+        if (state is ConsentFormSubmitted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.consentFormSaved), backgroundColor: const Color(0xFF03DAC6)),
+          );
+          Navigator.of(context).pop(true); // Return true to indicate success
+        } else if (state is ConsentFormError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.message), backgroundColor: const Color(0xFFCF6679)),
+          );
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFF121212),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          title: Text(l10n.consentFormTitle, style: const TextStyle(fontWeight: FontWeight.bold)),
+          centerTitle: true,
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Text(
+                l10n.healthQuestions,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFFBB86FC)),
+              ),
+              const SizedBox(height: 16),
+              _buildSwitchListTile(
+                title: l10n.questionAdult,
+                value: _isAdult,
+                onChanged: _isReadOnly ? null : (v) => setState(() => _isAdult = v),
+              ),
+              _buildSwitchListTile(
+                title: l10n.questionBloodDisease,
+                value: _noBloodDisease,
+                onChanged: _isReadOnly ? null : (v) => setState(() => _noBloodDisease = v),
+              ),
+              _buildSwitchListTile(
+                title: l10n.questionSkinDisease,
+                value: _noSkinDisease,
+                onChanged: _isReadOnly ? null : (v) => setState(() => _noSkinDisease = v),
+              ),
+              _buildSwitchListTile(
+                title: l10n.questionSterile,
+                value: _confirmSterile,
+                onChanged: _isReadOnly ? null : (v) => setState(() => _confirmSterile = v),
+              ),
+              const SizedBox(height: 32),
+              Text(
+                l10n.signature,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFFBB86FC)),
+              ),
+              const SizedBox(height: 16),
+              
+              if (_isReadOnly && widget.existingForm?.signaturePath != null)
+                Container(
+                  height: 200,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                  ),
+                  child: Center(
+                    child: Image.network(
+                      Supabase.instance.client.storage.from('signatures').getPublicUrl(widget.existingForm!.signaturePath!),
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) => const Icon(Icons.broken_image, color: Colors.white54),
+                    ),
+                  ),
+                )
+              else
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Signature(
+                          controller: _signatureController,
+                          height: 200,
+                          backgroundColor: Colors.transparent,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () => _signatureController.clear(),
+                        icon: const Icon(Icons.clear, color: Colors.white54, size: 18),
+                        label: Text(l10n.clearSignature, style: const TextStyle(color: Colors.white54)),
+                      ),
+                    ),
+                  ],
+                ),
+                
+              const SizedBox(height: 40),
+              if (!_isReadOnly)
+                BlocBuilder<ConsentFormBloc, ConsentFormState>(
+                  builder: (context, state) {
+                    final isLoading = state is ConsentFormLoading || state is ConsentFormSignatureUploading;
+                    return ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFBB86FC),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      onPressed: isLoading ? null : _submitForm,
+                      child: isLoading
+                          ? const SizedBox(
+                              width: 24, height: 24,
+                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                            )
+                          : Text(
+                              l10n.confirmAndSubmit,
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                            ),
+                    );
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSwitchListTile({required String title, required bool value, required ValueChanged<bool>? onChanged}) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+      ),
+      child: SwitchListTile(
+        title: Text(title, style: const TextStyle(color: Colors.white, fontSize: 15)),
+        value: value,
+        onChanged: onChanged,
+        activeThumbColor: const Color(0xFF03DAC6),
+      ),
+    );
+  }
+}

@@ -1,0 +1,253 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'InkFlow';
+
+  @override
+  String get appSubtitle => 'Tattoo Studio Management';
+
+  @override
+  String get signIn => 'Sign In';
+
+  @override
+  String get signUp => 'Sign Up';
+
+  @override
+  String get signOut => 'Sign Out';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get confirmPassword => 'Confirm Password';
+
+  @override
+  String get noAccountPrompt => 'Don\'t have an account? ';
+
+  @override
+  String get hasAccountPrompt => 'Already have an account? ';
+
+  @override
+  String get createYourAccount => 'Create your account';
+
+  @override
+  String get validationEmailRequired => 'Email address is required';
+
+  @override
+  String get validationEmailInvalid => 'Enter a valid email address';
+
+  @override
+  String get validationPasswordRequired => 'Password is required';
+
+  @override
+  String get validationPasswordTooShort =>
+      'Password must be at least 6 characters';
+
+  @override
+  String get validationConfirmPasswordRequired =>
+      'Password confirmation is required';
+
+  @override
+  String get validationPasswordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get errorSignInFailed => 'Sign in failed. Please try again.';
+
+  @override
+  String get errorSignUpFailed => 'Sign up failed. Please try again.';
+
+  @override
+  String get errorSignOutFailed => 'Could not sign out. Please try again.';
+
+  @override
+  String get errorInvalidCredentials => 'Invalid email or password.';
+
+  @override
+  String get errorEmailNotConfirmed =>
+      'Your email has not been verified. Please check your inbox.';
+
+  @override
+  String get errorUserAlreadyRegistered => 'This email is already registered.';
+
+  @override
+  String get errorPasswordTooShort =>
+      'Password is too short. Must be at least 6 characters.';
+
+  @override
+  String get errorUnexpected => 'An unexpected error occurred.';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeWelcome => 'Welcome! 🎨';
+
+  @override
+  String get navCalendar => 'Calendar';
+
+  @override
+  String get navCustomers => 'Customers';
+
+  @override
+  String get navInbox => 'Inbox';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get settingsLogout => 'Logout';
+
+  @override
+  String get searchCustomers => 'Search customers...';
+
+  @override
+  String get addCustomer => 'Add Customer';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get phone => 'Phone';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get noCustomersFound => 'No customers found.';
+
+  @override
+  String get validationNameRequired => 'Name is required';
+
+  @override
+  String get customerAdded => 'Customer added successfully.';
+
+  @override
+  String get customerUpdated => 'Customer updated successfully.';
+
+  @override
+  String get customerDeleted => 'Customer deleted.';
+
+  @override
+  String get appointments => 'Appointments';
+
+  @override
+  String get addAppointment => 'Add Appointment';
+
+  @override
+  String get selectTime => 'Select Time';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get selectCustomer => 'Select Customer';
+
+  @override
+  String get statusPending => 'Pending';
+
+  @override
+  String get statusConfirmed => 'Confirmed';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get noAppointmentsToday => 'No appointments scheduled for this day.';
+
+  @override
+  String get validationCustomerRequired => 'Please select a customer';
+
+  @override
+  String get validationTimeRequired => 'Please select a time';
+
+  @override
+  String get appointmentAdded => 'Appointment scheduled successfully.';
+
+  @override
+  String get appointmentStatusUpdated => 'Appointment status updated.';
+
+  @override
+  String get appointmentDeleted => 'Appointment cancelled.';
+
+  @override
+  String get consentFormTitle => 'Consent Form';
+
+  @override
+  String get healthQuestions => 'Health & Safety Questions';
+
+  @override
+  String get questionAdult => 'I am over 18 years old.';
+
+  @override
+  String get questionBloodDisease =>
+      'I do not have any blood-borne diseases (Hepatitis, HIV, etc.).';
+
+  @override
+  String get questionSkinDisease =>
+      'I do not have diabetes, keloids, or any skin allergies.';
+
+  @override
+  String get questionSterile =>
+      'I confirm that the materials used are sterile.';
+
+  @override
+  String get signature => 'Signature';
+
+  @override
+  String get clearSignature => 'Clear Signature';
+
+  @override
+  String get confirmAndSubmit => 'Confirm and Submit';
+
+  @override
+  String get consentValidationAllRequired =>
+      'Please confirm all health questions.';
+
+  @override
+  String get consentValidationSignatureRequired =>
+      'Please provide your signature.';
+
+  @override
+  String get consentFormSaved => 'Consent form saved successfully.';
+
+  @override
+  String get viewConsentForm => 'View Form';
+
+  @override
+  String get fillConsentForm => 'Fill Consent Form';
+
+  @override
+  String get noNewRequests => 'No new requests.';
+
+  @override
+  String get notSpecified => 'Not specified';
+
+  @override
+  String get preferredDate => 'Preferred Date';
+
+  @override
+  String get tattooDescription => 'Tattoo Description';
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get decline => 'Decline';
+}

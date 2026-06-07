@@ -1,0 +1,251 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Turkish (`tr`).
+class AppLocalizationsTr extends AppLocalizations {
+  AppLocalizationsTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get appName => 'InkFlow';
+
+  @override
+  String get appSubtitle => 'Dövme Stüdyosu Yönetimi';
+
+  @override
+  String get signIn => 'Giriş Yap';
+
+  @override
+  String get signUp => 'Kayıt Ol';
+
+  @override
+  String get signOut => 'Çıkış Yap';
+
+  @override
+  String get email => 'E-posta';
+
+  @override
+  String get password => 'Şifre';
+
+  @override
+  String get confirmPassword => 'Şifre Tekrar';
+
+  @override
+  String get noAccountPrompt => 'Hesabınız yok mu? ';
+
+  @override
+  String get hasAccountPrompt => 'Zaten hesabınız var mı? ';
+
+  @override
+  String get createYourAccount => 'Hesabınızı oluşturun';
+
+  @override
+  String get validationEmailRequired => 'E-posta adresi gerekli';
+
+  @override
+  String get validationEmailInvalid => 'Geçerli bir e-posta adresi girin';
+
+  @override
+  String get validationPasswordRequired => 'Şifre gerekli';
+
+  @override
+  String get validationPasswordTooShort => 'Şifre en az 6 karakter olmalı';
+
+  @override
+  String get validationConfirmPasswordRequired => 'Şifre tekrarı gerekli';
+
+  @override
+  String get validationPasswordsDoNotMatch => 'Şifreler eşleşmiyor';
+
+  @override
+  String get errorSignInFailed => 'Giriş başarısız. Lütfen tekrar deneyin.';
+
+  @override
+  String get errorSignUpFailed => 'Kayıt başarısız. Lütfen tekrar deneyin.';
+
+  @override
+  String get errorSignOutFailed => 'Çıkış yapılamadı. Lütfen tekrar deneyin.';
+
+  @override
+  String get errorInvalidCredentials => 'E-posta veya şifre hatalı.';
+
+  @override
+  String get errorEmailNotConfirmed =>
+      'E-posta adresiniz henüz doğrulanmamış. Lütfen gelen kutunuzu kontrol edin.';
+
+  @override
+  String get errorUserAlreadyRegistered => 'Bu e-posta adresi zaten kayıtlı.';
+
+  @override
+  String get errorPasswordTooShort =>
+      'Şifre çok kısa. En az 6 karakter olmalıdır.';
+
+  @override
+  String get errorUnexpected => 'Beklenmeyen bir hata oluştu.';
+
+  @override
+  String get homeTitle => 'Ana Ekran';
+
+  @override
+  String get homeWelcome => 'Hoş geldiniz! 🎨';
+
+  @override
+  String get navCalendar => 'Takvim';
+
+  @override
+  String get navCustomers => 'Müşteriler';
+
+  @override
+  String get navInbox => 'Gelen Kutusu';
+
+  @override
+  String get navSettings => 'Ayarlar';
+
+  @override
+  String get settingsLogout => 'Çıkış Yap';
+
+  @override
+  String get searchCustomers => 'Müşteri Ara...';
+
+  @override
+  String get addCustomer => 'Yeni Müşteri Ekle';
+
+  @override
+  String get name => 'Ad';
+
+  @override
+  String get phone => 'Telefon';
+
+  @override
+  String get save => 'Kaydet';
+
+  @override
+  String get cancel => 'İptal';
+
+  @override
+  String get noCustomersFound => 'Müşteri bulunamadı.';
+
+  @override
+  String get validationNameRequired => 'Ad alanı zorunludur';
+
+  @override
+  String get customerAdded => 'Müşteri başarıyla eklendi.';
+
+  @override
+  String get customerUpdated => 'Müşteri başarıyla güncellendi.';
+
+  @override
+  String get customerDeleted => 'Müşteri silindi.';
+
+  @override
+  String get appointments => 'Randevular';
+
+  @override
+  String get addAppointment => 'Randevu Ekle';
+
+  @override
+  String get selectTime => 'Saat Seç';
+
+  @override
+  String get status => 'Durum';
+
+  @override
+  String get notes => 'Açıklama / Notlar';
+
+  @override
+  String get selectCustomer => 'Müşteri Seçin';
+
+  @override
+  String get statusPending => 'Bekliyor';
+
+  @override
+  String get statusConfirmed => 'Onaylandı';
+
+  @override
+  String get statusCancelled => 'İptal Edildi';
+
+  @override
+  String get noAppointmentsToday => 'Bu güne ait randevu bulunmamaktadır.';
+
+  @override
+  String get validationCustomerRequired => 'Lütfen bir müşteri seçin';
+
+  @override
+  String get validationTimeRequired => 'Lütfen bir saat seçin';
+
+  @override
+  String get appointmentAdded => 'Randevu başarıyla eklendi.';
+
+  @override
+  String get appointmentStatusUpdated => 'Randevu durumu güncellendi.';
+
+  @override
+  String get appointmentDeleted => 'Randevu iptal edildi.';
+
+  @override
+  String get consentFormTitle => 'Onam Formu';
+
+  @override
+  String get healthQuestions => 'Sağlık ve Güvenlik Soruları';
+
+  @override
+  String get questionAdult => '18 yaşından büyüğüm.';
+
+  @override
+  String get questionBloodDisease =>
+      'Kan yoluyla bulaşan bir hastalığım (Hepatit, HIV vb.) yoktur.';
+
+  @override
+  String get questionSkinDisease =>
+      'Diyabet, keloid veya herhangi bir cilt alerjim yoktur.';
+
+  @override
+  String get questionSterile =>
+      'Kullanılan malzemelerin steril olduğunu onaylıyorum.';
+
+  @override
+  String get signature => 'İmza';
+
+  @override
+  String get clearSignature => 'İmzayı Temizle';
+
+  @override
+  String get confirmAndSubmit => 'Onayla ve Gönder';
+
+  @override
+  String get consentValidationAllRequired =>
+      'Lütfen tüm sağlık sorularını onaylayın.';
+
+  @override
+  String get consentValidationSignatureRequired =>
+      'Lütfen formun altına imzanızı atın.';
+
+  @override
+  String get consentFormSaved => 'Onam formu başarıyla kaydedildi.';
+
+  @override
+  String get viewConsentForm => 'Formu Görüntüle';
+
+  @override
+  String get fillConsentForm => 'Onam Formu Doldur';
+
+  @override
+  String get noNewRequests => 'Yeni istek yok.';
+
+  @override
+  String get notSpecified => 'Belirtilmedi';
+
+  @override
+  String get preferredDate => 'Tercih Edilen Tarih';
+
+  @override
+  String get tattooDescription => 'Dövme Açıklaması';
+
+  @override
+  String get approve => 'Onayla';
+
+  @override
+  String get decline => 'Reddet';
+}

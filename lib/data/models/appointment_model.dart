@@ -1,0 +1,105 @@
+import 'package:equatable/equatable.dart';
+
+import 'customer_model.dart';
+import 'consent_form_model.dart';
+
+class AppointmentModel extends Equatable {
+  final String? id;
+  final String? studioId;
+  final String? artistId;
+  final String customerId;
+  final DateTime appointmentDate;
+  final String status; // 'pending', 'confirmed', 'cancelled'
+  final String? notes;
+  final DateTime? createdAt;
+  final CustomerModel? customer; // nested join mapping
+  final List<ConsentFormModel>? consentForms; // nested join mapping
+
+  const AppointmentModel({
+    this.id,
+    this.studioId,
+    this.artistId,
+    required this.customerId,
+    required this.appointmentDate,
+    this.status = 'pending',
+    this.notes,
+    this.createdAt,
+    this.customer,
+    this.consentForms,
+  });
+
+  factory AppointmentModel.fromJson(Map<String, dynamic> json) {
+    return AppointmentModel(
+      id: json['id'] as String?,
+      studioId: json['studio_id'] as String?,
+      artistId: json['artist_id'] as String?,
+      customerId: json['customer_id'] as String,
+      appointmentDate: DateTime.parse(json['appointment_date'] as String).toLocal(),
+      status: json['status'] as String? ?? 'pending',
+      notes: json['notes'] as String?,
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'] as String)
+          : null,
+      customer: json['customers'] != null
+          ? CustomerModel.fromJson(json['customers'] as Map<String, dynamic>)
+          : null,
+      consentForms: json['consent_forms'] != null
+          ? (json['consent_forms'] as List).map((e) => ConsentFormModel.fromJson(e as Map<String, dynamic>)).toList()
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    final data = <String, dynamic>{
+      'customer_id': customerId,
+      'appointment_date': appointmentDate.toUtc().toIso8601String(),
+      'status': status,
+    };
+    if (id != null) data['id'] = id;
+    if (studioId != null) data['studio_id'] = studioId;
+    if (artistId != null) data['artist_id'] = artistId;
+    if (notes != null) data['notes'] = notes;
+    if (createdAt != null) data['created_at'] = createdAt!.toUtc().toIso8601String();
+    return data;
+  }
+
+  AppointmentModel copyWith({
+    String? id,
+    String? studioId,
+    String? artistId,
+    String? customerId,
+    DateTime? appointmentDate,
+    String? status,
+    String? notes,
+    DateTime? createdAt,
+    CustomerModel? customer,
+    List<ConsentFormModel>? consentForms,
+  }) {
+    return AppointmentModel(
+      id: id ?? this.id,
+      studioId: studioId ?? this.studioId,
+      artistId: artistId ?? this.artistId,
+      customerId: customerId ?? this.customerId,
+      appointmentDate: appointmentDate ?? this.appointmentDate,
+      status: status ?? this.status,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      customer: customer ?? this.customer,
+      consentForms: consentForms ?? this.consentForms,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+        id,
+        studioId,
+        artistId,
+        customerId,
+        appointmentDate,
+        status,
+        notes,
+        createdAt,
+        customer,
+        consentForms,
+      ];
+}

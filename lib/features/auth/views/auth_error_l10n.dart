@@ -1,0 +1,26 @@
+import 'package:inkflow/features/auth/bloc/auth_state.dart';
+import 'package:inkflow/l10n/app_localizations.dart';
+
+/// Maps [AuthErrorCode] to a localized error message.
+extension AuthErrorCodeL10n on AuthErrorCode {
+  String localize(AppLocalizations l10n) {
+    switch (this) {
+      case AuthErrorCode.signInFailed:
+        return l10n.errorSignInFailed;
+      case AuthErrorCode.signUpFailed:
+        return l10n.errorSignUpFailed;
+      case AuthErrorCode.signOutFailed:
+        return l10n.errorSignOutFailed;
+      case AuthErrorCode.invalidCredentials:
+        return l10n.errorInvalidCredentials;
+      case AuthErrorCode.emailNotConfirmed:
+        return l10n.errorEmailNotConfirmed;
+      case AuthErrorCode.userAlreadyRegistered:
+        return l10n.errorUserAlreadyRegistered;
+      case AuthErrorCode.passwordTooShort:
+        return l10n.errorPasswordTooShort;
+      case AuthErrorCode.unexpected:
+        return l10n.errorUnexpected;
+    }
+  }
+}
