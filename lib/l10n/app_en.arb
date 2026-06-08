@@ -38,6 +38,8 @@
   "navCalendar": "Calendar",
   "navCustomers": "Customers",
   "navInbox": "Inbox",
+  "navInventory": "Inventory",
+  "navFinance": "Finance",
   "navSettings": "Settings",
   
   "settingsLogout": "Logout",
@@ -88,5 +90,25 @@
   "preferredDate": "Preferred Date",
   "tattooDescription": "Tattoo Description",
   "approve": "Approve",
-  "decline": "Decline"
+  "decline": "Decline",
+  
+  "inventory": "Inventory",
+  "addInk": "Add Ink",
+  "brand": "Brand",
+  "itemName": "Item Name",
+  "lotNumber": "Lot Number",
+  "expirationDate": "Expiration Date",
+  "hexColor": "Hex Color",
+  "finance": "Finance",
+  "monthlyRevenue": "Monthly Revenue",
+  "paymentHistory": "Payment History",
+  "takePayment": "Take Payment",
+  "selectUsedInks": "Select Used Inks",
+  "amount": "Amount",
+  "paymentType": "Payment Type",
+  "paymentMethod": "Payment Method",
+  "fullPayment": "Full Payment",
+  "deposit": "Deposit",
+  "cash": "Cash",
+  "creditCard": "Credit Card"
 }

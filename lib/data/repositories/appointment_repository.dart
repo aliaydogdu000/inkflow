@@ -16,7 +16,7 @@ class AppointmentRepository {
   ) async {
     final response = await _client
         .from('appointments')
-        .select('*, customers(*), consent_forms(*)')
+        .select('*, customers(*), consent_forms(*), appointment_inks(inventory(*))')
         .gte('appointment_date', start.toUtc().toIso8601String())
         .lte('appointment_date', end.toUtc().toIso8601String())
         .order('appointment_date', ascending: true);
@@ -33,7 +33,7 @@ class AppointmentRepository {
     final response = await _client
         .from('appointments')
         .insert(appointment.toJson())
-        .select('*, customers(*), consent_forms(*)')
+        .select('*, customers(*), consent_forms(*), appointment_inks(inventory(*))')
         .single();
 
     return AppointmentModel.fromJson(response);
@@ -48,7 +48,7 @@ class AppointmentRepository {
         .from('appointments')
         .update({'status': status})
         .eq('id', id)
-        .select('*, customers(*), consent_forms(*)')
+        .select('*, customers(*), consent_forms(*), appointment_inks(inventory(*))')
         .single();
 
     return AppointmentModel.fromJson(response);
@@ -57,5 +57,20 @@ class AppointmentRepository {
   /// Delete/cancel an appointment.
   Future<void> deleteAppointment(String id) async {
     await _client.from('appointments').delete().eq('id', id);
+  }
+
+  /// Link multiple inventory items (inks) to an appointment.
+  Future<void> linkInksToAppointment(String appointmentId, List<String> inventoryIds) async {
+    // First, clear existing inks for this appointment to handle updates easily
+    await _client.from('appointment_inks').delete().eq('appointment_id', appointmentId);
+    
+    if (inventoryIds.isEmpty) return;
+
+    final insertData = inventoryIds.map((inventoryId) => {
+      'appointment_id': appointmentId,
+      'inventory_id': inventoryId,
+    }).toList();
+
+    await _client.from('appointment_inks').insert(insertData);
   }
 }

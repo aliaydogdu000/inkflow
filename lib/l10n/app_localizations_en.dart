@@ -103,6 +103,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navInbox => 'Inbox';
 
   @override
+  String get navInventory => 'Inventory';
+
+  @override
+  String get navFinance => 'Finance';
+
+  @override
   String get navSettings => 'Settings';
 
   @override
@@ -250,4 +256,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get decline => 'Decline';
+
+  @override
+  String get inventory => 'Inventory';
+
+  @override
+  String get addInk => 'Add Ink';
+
+  @override
+  String get brand => 'Brand';
+
+  @override
+  String get itemName => 'Item Name';
+
+  @override
+  String get lotNumber => 'Lot Number';
+
+  @override
+  String get expirationDate => 'Expiration Date';
+
+  @override
+  String get hexColor => 'Hex Color';
+
+  @override
+  String get finance => 'Finance';
+
+  @override
+  String get monthlyRevenue => 'Monthly Revenue';
+
+  @override
+  String get paymentHistory => 'Payment History';
+
+  @override
+  String get takePayment => 'Take Payment';
+
+  @override
+  String get selectUsedInks => 'Select Used Inks';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get paymentType => 'Payment Type';
+
+  @override
+  String get paymentMethod => 'Payment Method';
+
+  @override
+  String get fullPayment => 'Full Payment';
+
+  @override
+  String get deposit => 'Deposit';
+
+  @override
+  String get cash => 'Cash';
+
+  @override
+  String get creditCard => 'Credit Card';
 }

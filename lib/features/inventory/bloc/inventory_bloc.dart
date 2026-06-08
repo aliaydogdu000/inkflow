@@ -1,0 +1,58 @@
+import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
+
+import '../../../data/models/inventory_model.dart';
+import '../../../data/repositories/inventory_repository.dart';
+
+part 'inventory_event.dart';
+part 'inventory_state.dart';
+
+class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
+  final InventoryRepository _inventoryRepository;
+
+  InventoryBloc({required InventoryRepository inventoryRepository})
+      : _inventoryRepository = inventoryRepository,
+        super(InventoryInitial()) {
+    on<LoadInventory>(_onLoadInventory);
+    on<AddInventoryItem>(_onAddInventoryItem);
+    on<UpdateInventoryItem>(_onUpdateInventoryItem);
+    on<DeleteInventoryItem>(_onDeleteInventoryItem);
+  }
+
+  Future<void> _onLoadInventory(LoadInventory event, Emitter<InventoryState> emit) async {
+    emit(InventoryLoading());
+    try {
+      final inventory = await _inventoryRepository.fetchInventory();
+      emit(InventoryLoaded(inventory));
+    } catch (e) {
+      emit(InventoryError(e.toString()));
+    }
+  }
+
+  Future<void> _onAddInventoryItem(AddInventoryItem event, Emitter<InventoryState> emit) async {
+    try {
+      await _inventoryRepository.addInventoryItem(event.item);
+      add(const LoadInventory());
+    } catch (e) {
+      emit(InventoryError(e.toString()));
+    }
+  }
+
+  Future<void> _onUpdateInventoryItem(UpdateInventoryItem event, Emitter<InventoryState> emit) async {
+    try {
+      await _inventoryRepository.updateInventoryItem(event.item);
+      add(const LoadInventory());
+    } catch (e) {
+      emit(InventoryError(e.toString()));
+    }
+  }
+
+  Future<void> _onDeleteInventoryItem(DeleteInventoryItem event, Emitter<InventoryState> emit) async {
+    try {
+      await _inventoryRepository.deleteInventoryItem(event.id);
+      add(const LoadInventory());
+    } catch (e) {
+      emit(InventoryError(e.toString()));
+    }
+  }
+}

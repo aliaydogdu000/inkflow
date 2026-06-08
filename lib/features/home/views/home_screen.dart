@@ -6,6 +6,8 @@ import '../../auth/bloc/auth_bloc.dart';
 import '../../customers/views/customers_screen.dart';
 import '../../appointments/views/calendar_screen.dart';
 import '../../inbox/views/inbox_screen.dart';
+import '../../inventory/views/inventory_screen.dart';
+import '../../finance/views/finance_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -45,6 +47,16 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIcon: Icons.inbox_rounded,
       ),
       _NavigationDestinationData(
+        label: l10n.navInventory,
+        icon: Icons.inventory_2_outlined,
+        selectedIcon: Icons.inventory_2_rounded,
+      ),
+      _NavigationDestinationData(
+        label: l10n.navFinance,
+        icon: Icons.account_balance_wallet_outlined,
+        selectedIcon: Icons.account_balance_wallet_rounded,
+      ),
+      _NavigationDestinationData(
         label: l10n.navSettings,
         icon: Icons.settings_outlined,
         selectedIcon: Icons.settings_rounded,
@@ -55,6 +67,8 @@ class _HomeScreenState extends State<HomeScreen> {
       const CalendarScreen(),
       const CustomersScreen(),
       const InboxScreen(),
+      const InventoryScreen(),
+      const FinanceScreen(),
       const _SettingsPage(),
     ];
 

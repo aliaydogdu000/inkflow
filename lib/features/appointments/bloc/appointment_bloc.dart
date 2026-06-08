@@ -18,6 +18,7 @@ class AppointmentBloc extends Bloc<AppointmentEvent, AppointmentState> {
     on<AddAppointment>(_onAddAppointment);
     on<UpdateAppointmentStatus>(_onUpdateAppointmentStatus);
     on<DeleteAppointment>(_onDeleteAppointment);
+    on<LinkInksToAppointment>(_onLinkInksToAppointment);
   }
 
   Future<void> _onLoadAppointments(
@@ -87,6 +88,23 @@ class AppointmentBloc extends Bloc<AppointmentEvent, AppointmentState> {
         await _repository.deleteAppointment(event.id);
         final updatedList = currentState.appointments.where((a) => a.id != event.id).toList();
         emit(AppointmentLoaded(updatedList, currentState.focusedDay));
+      } catch (e) {
+        emit(AppointmentError(e.toString()));
+        emit(currentState);
+      }
+    }
+  }
+
+  Future<void> _onLinkInksToAppointment(
+    LinkInksToAppointment event,
+    Emitter<AppointmentState> emit,
+  ) async {
+    final currentState = state;
+    if (currentState is AppointmentLoaded) {
+      emit(const AppointmentLoading());
+      try {
+        await _repository.linkInksToAppointment(event.appointmentId, event.inventoryIds);
+        add(LoadAppointments(event.date)); // Reload to get updated nested inks
       } catch (e) {
         emit(AppointmentError(e.toString()));
         emit(currentState);

@@ -45,3 +45,18 @@ class DeleteAppointment extends AppointmentEvent {
   @override
   List<Object?> get props => [id];
 }
+
+class LinkInksToAppointment extends AppointmentEvent {
+  final String appointmentId;
+  final List<String> inventoryIds;
+  final DateTime date;
+
+  const LinkInksToAppointment({
+    required this.appointmentId,
+    required this.inventoryIds,
+    required this.date,
+  });
+
+  @override
+  List<Object?> get props => [appointmentId, inventoryIds, date];
+}

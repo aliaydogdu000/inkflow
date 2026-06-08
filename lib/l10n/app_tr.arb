@@ -38,6 +38,8 @@
   "navCalendar": "Takvim",
   "navCustomers": "Müşteriler",
   "navInbox": "Gelen Kutusu",
+  "navInventory": "Envanter",
+  "navFinance": "Kasa",
   "navSettings": "Ayarlar",
 
   "settingsLogout": "Çıkış Yap",
@@ -88,5 +90,25 @@
   "preferredDate": "Tercih Edilen Tarih",
   "tattooDescription": "Dövme Açıklaması",
   "approve": "Onayla",
-  "decline": "Reddet"
+  "decline": "Reddet",
+  
+  "inventory": "Envanter",
+  "addInk": "Boya Ekle",
+  "brand": "Marka",
+  "itemName": "Ürün Adı",
+  "lotNumber": "LOT Numarası",
+  "expirationDate": "Son Kullanma Tarihi",
+  "hexColor": "Renk Kodu (Hex)",
+  "finance": "Kasa",
+  "monthlyRevenue": "Aylık Ciro",
+  "paymentHistory": "Ödeme Geçmişi",
+  "takePayment": "Ödeme Al",
+  "selectUsedInks": "Kullanılan Boyaları Seç",
+  "amount": "Miktar",
+  "paymentType": "Ödeme Türü",
+  "paymentMethod": "Ödeme Yöntemi",
+  "fullPayment": "Tam Ödeme",
+  "deposit": "Kaparo",
+  "cash": "Nakit",
+  "creditCard": "Kredi Kartı"
 }

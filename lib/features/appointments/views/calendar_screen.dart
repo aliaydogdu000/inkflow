@@ -10,6 +10,10 @@ import '../bloc/appointment_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../consent_forms/views/consent_form_screen.dart';
 import '../../consent_forms/bloc/consent_form_bloc.dart';
+import 'take_payment_dialog.dart';
+import 'select_inks_sheet.dart';
+import '../../inventory/bloc/inventory_bloc.dart';
+import '../../finance/bloc/payment_bloc.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -401,6 +405,27 @@ class _AppointmentCard extends StatelessWidget {
                 if (appointment.id != null) {
                   context.read<AppointmentBloc>().add(DeleteAppointment(appointment.id!));
                 }
+              } else if (value == 'take_payment') {
+                showDialog(
+                  context: context,
+                  builder: (_) => BlocProvider.value(
+                    value: context.read<PaymentBloc>(),
+                    child: TakePaymentDialog(appointment: appointment),
+                  ),
+                );
+              } else if (value == 'select_inks') {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (_) => MultiBlocProvider(
+                    providers: [
+                      BlocProvider.value(value: context.read<AppointmentBloc>()),
+                      BlocProvider.value(value: context.read<InventoryBloc>()),
+                    ],
+                    child: SelectInksSheet(appointment: appointment),
+                  ),
+                );
               } else {
                 if (appointment.id != null) {
                   context.read<AppointmentBloc>().add(
@@ -421,6 +446,15 @@ class _AppointmentCard extends StatelessWidget {
               PopupMenuItem(
                 value: 'cancelled',
                 child: Text(l10n.statusCancelled, style: const TextStyle(color: Colors.white54)),
+              ),
+              const PopupMenuDivider(),
+              PopupMenuItem(
+                value: 'take_payment',
+                child: Text(l10n.takePayment, style: const TextStyle(color: Color(0xFF03DAC6))),
+              ),
+              PopupMenuItem(
+                value: 'select_inks',
+                child: Text(l10n.selectUsedInks, style: const TextStyle(color: Color(0xFFBB86FC))),
               ),
               const PopupMenuDivider(),
               const PopupMenuItem(

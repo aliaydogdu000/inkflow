@@ -101,6 +101,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get navInbox => 'Gelen Kutusu';
 
   @override
+  String get navInventory => 'Envanter';
+
+  @override
+  String get navFinance => 'Kasa';
+
+  @override
   String get navSettings => 'Ayarlar';
 
   @override
@@ -248,4 +254,61 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get decline => 'Reddet';
+
+  @override
+  String get inventory => 'Envanter';
+
+  @override
+  String get addInk => 'Boya Ekle';
+
+  @override
+  String get brand => 'Marka';
+
+  @override
+  String get itemName => 'Ürün Adı';
+
+  @override
+  String get lotNumber => 'LOT Numarası';
+
+  @override
+  String get expirationDate => 'Son Kullanma Tarihi';
+
+  @override
+  String get hexColor => 'Renk Kodu (Hex)';
+
+  @override
+  String get finance => 'Kasa';
+
+  @override
+  String get monthlyRevenue => 'Aylık Ciro';
+
+  @override
+  String get paymentHistory => 'Ödeme Geçmişi';
+
+  @override
+  String get takePayment => 'Ödeme Al';
+
+  @override
+  String get selectUsedInks => 'Kullanılan Boyaları Seç';
+
+  @override
+  String get amount => 'Miktar';
+
+  @override
+  String get paymentType => 'Ödeme Türü';
+
+  @override
+  String get paymentMethod => 'Ödeme Yöntemi';
+
+  @override
+  String get fullPayment => 'Tam Ödeme';
+
+  @override
+  String get deposit => 'Kaparo';
+
+  @override
+  String get cash => 'Nakit';
+
+  @override
+  String get creditCard => 'Kredi Kartı';
 }

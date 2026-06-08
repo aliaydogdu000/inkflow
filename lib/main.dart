@@ -13,6 +13,10 @@ import 'features/appointments/bloc/appointment_bloc.dart';
 import 'features/consent_forms/bloc/consent_form_bloc.dart';
 import 'features/inbox/bloc/inbox_bloc.dart';
 import 'features/inbox/bloc/inbox_event.dart';
+import 'data/repositories/inventory_repository.dart';
+import 'data/repositories/payment_repository.dart';
+import 'features/inventory/bloc/inventory_bloc.dart';
+import 'features/finance/bloc/payment_bloc.dart';
 import 'features/auth/views/login_screen.dart';
 import 'features/home/views/home_screen.dart';
 import 'l10n/app_localizations.dart';
@@ -47,6 +51,12 @@ class InkFlowApp extends StatelessWidget {
         RepositoryProvider<InboxRepository>(
           create: (_) => InboxRepository(),
         ),
+        RepositoryProvider<InventoryRepository>(
+          create: (_) => InventoryRepository(),
+        ),
+        RepositoryProvider<PaymentRepository>(
+          create: (_) => PaymentRepository(),
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -73,6 +83,16 @@ class InkFlowApp extends StatelessWidget {
               inboxRepository: context.read<InboxRepository>(),
               customerRepository: context.read<CustomerRepository>(),
             )..add(const LoadRequests()),
+          ),
+          BlocProvider(
+            create: (context) => InventoryBloc(
+              inventoryRepository: context.read<InventoryRepository>(),
+            )..add(const LoadInventory()),
+          ),
+          BlocProvider(
+            create: (context) => PaymentBloc(
+              paymentRepository: context.read<PaymentRepository>(),
+            ),
           ),
         ],
       child: MaterialApp(

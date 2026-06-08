@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'customer_model.dart';
 import 'consent_form_model.dart';
+import 'inventory_model.dart';
 
 class AppointmentModel extends Equatable {
   final String? id;
@@ -14,6 +15,7 @@ class AppointmentModel extends Equatable {
   final DateTime? createdAt;
   final CustomerModel? customer; // nested join mapping
   final List<ConsentFormModel>? consentForms; // nested join mapping
+  final List<InventoryModel>? inks; // nested join mapping from appointment_inks
 
   const AppointmentModel({
     this.id,
@@ -26,6 +28,7 @@ class AppointmentModel extends Equatable {
     this.createdAt,
     this.customer,
     this.consentForms,
+    this.inks,
   });
 
   factory AppointmentModel.fromJson(Map<String, dynamic> json) {
@@ -45,6 +48,12 @@ class AppointmentModel extends Equatable {
           : null,
       consentForms: json['consent_forms'] != null
           ? (json['consent_forms'] as List).map((e) => ConsentFormModel.fromJson(e as Map<String, dynamic>)).toList()
+          : null,
+      inks: json['appointment_inks'] != null
+          ? (json['appointment_inks'] as List)
+              .map((e) => e['inventory'] != null ? InventoryModel.fromJson(e['inventory'] as Map<String, dynamic>) : null)
+              .whereType<InventoryModel>()
+              .toList()
           : null,
     );
   }
@@ -74,6 +83,7 @@ class AppointmentModel extends Equatable {
     DateTime? createdAt,
     CustomerModel? customer,
     List<ConsentFormModel>? consentForms,
+    List<InventoryModel>? inks,
   }) {
     return AppointmentModel(
       id: id ?? this.id,
@@ -86,6 +96,7 @@ class AppointmentModel extends Equatable {
       createdAt: createdAt ?? this.createdAt,
       customer: customer ?? this.customer,
       consentForms: consentForms ?? this.consentForms,
+      inks: inks ?? this.inks,
     );
   }
 
@@ -101,5 +112,6 @@ class AppointmentModel extends Equatable {
         createdAt,
         customer,
         consentForms,
+        inks,
       ];
 }
