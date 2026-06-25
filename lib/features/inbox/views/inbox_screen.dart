@@ -25,6 +25,7 @@ class InboxScreen extends StatelessWidget {
             ),
           );
         } else if (state is InboxError) {
+          debugPrint('InboxError: ${state.message}');
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.message),

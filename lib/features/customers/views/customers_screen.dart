@@ -52,6 +52,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
     return BlocListener<CustomerBloc, CustomerState>(
       listener: (context, state) {
         if (state is CustomerError) {
+          debugPrint('CustomerError: ${state.message}');
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
@@ -130,6 +131,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
           },
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'customers_fab',
           onPressed: _showAddCustomerModal,
           backgroundColor: const Color(0xFFBB86FC),
           icon: const Icon(Icons.add, color: Colors.white),

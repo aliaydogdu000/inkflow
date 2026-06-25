@@ -54,6 +54,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
               child: CircularProgressIndicator(color: Color(0xFFBB86FC)),
             );
           } else if (state is InventoryError) {
+            debugPrint('InventoryError: ${state.message}');
             return Center(
               child: Text(
                 state.message,
@@ -84,6 +85,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'inventory_fab',
         onPressed: _showAddInkModal,
         backgroundColor: const Color(0xFFBB86FC),
         icon: const Icon(Icons.add, color: Colors.white),

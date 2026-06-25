@@ -69,6 +69,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return BlocListener<AppointmentBloc, AppointmentState>(
       listener: (context, state) {
         if (state is AppointmentError) {
+          debugPrint('AppointmentError: ${state.message}');
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
@@ -212,6 +213,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           },
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'calendar_fab',
           onPressed: _showAddAppointmentModal,
           backgroundColor: const Color(0xFFBB86FC),
           icon: const Icon(Icons.add, color: Colors.white),
