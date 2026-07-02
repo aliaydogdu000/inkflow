@@ -301,7 +301,7 @@ class _AddInkFormState extends State<_AddInkForm> {
     if (_formKey.currentState?.validate() ?? false) {
       if (_selectedExpirationDate == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Please select an expiration date"), backgroundColor: Color(0xFFCF6679)),
+          SnackBar(content: Text(l10n.validationExpirationDateRequired), backgroundColor: const Color(0xFFCF6679)),
         );
         return;
       }

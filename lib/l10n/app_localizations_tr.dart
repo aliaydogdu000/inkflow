@@ -311,4 +311,112 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get creditCard => 'Kredi Kartı';
+
+  @override
+  String get retry => 'Tekrar Dene';
+
+  @override
+  String get validationExpirationDateRequired =>
+      'Lütfen bir son kullanma tarihi seçin';
+
+  @override
+  String get subscriptionCheckFailed =>
+      'Aboneliğiniz doğrulanamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.';
+
+  @override
+  String get paywallTitle => 'InkFlow Pro';
+
+  @override
+  String get paywallHeadline => 'Stüdyonuzun tüm potansiyelini açığa çıkarın';
+
+  @override
+  String get paywallFeatureAppointments => 'Sınırsız randevu ve müşteri';
+
+  @override
+  String get paywallFeatureConsent => 'E-imzalı dijital onam formları';
+
+  @override
+  String get paywallFeatureInventory => 'Mürekkep envanteri, lot ve SKT takibi';
+
+  @override
+  String get paywallFeatureFinance => 'Ödemeler ve finans özeti';
+
+  @override
+  String get paywallMonthly => 'Aylık';
+
+  @override
+  String get paywallYearly => 'Yıllık';
+
+  @override
+  String get paywallBestValue => 'En avantajlı';
+
+  @override
+  String get paywallPriceAtCheckout => 'Fiyat ödeme adımında gösterilir';
+
+  @override
+  String get paywallSubscribe => 'Abone Ol';
+
+  @override
+  String get paywallRestore => 'Satın Alımları Geri Yükle';
+
+  @override
+  String get paywallTerms => 'Kullanım Koşulları';
+
+  @override
+  String get paywallPrivacy => 'Gizlilik Politikası';
+
+  @override
+  String get paywallErrorStoreNotConfigured =>
+      'Mağaza bu sürümde kullanılamıyor.';
+
+  @override
+  String get paywallErrorPurchaseFailed =>
+      'Satın alma başarısız oldu. Lütfen tekrar deneyin.';
+
+  @override
+  String get paywallErrorRestoreFailed =>
+      'Geri yükleme başarısız oldu. Lütfen tekrar deneyin.';
+
+  @override
+  String get paywallErrorNothingToRestore =>
+      'Geri yüklenecek aktif abonelik bulunamadı.';
+
+  @override
+  String get settingsAccount => 'Hesap';
+
+  @override
+  String get settingsStudio => 'Stüdyo';
+
+  @override
+  String get settingsStudioName => 'Stüdyo Adı';
+
+  @override
+  String get settingsStudioLoadFailed => 'Stüdyo bilgisi yüklenemedi';
+
+  @override
+  String get settingsStudioUpdateFailed =>
+      'Stüdyo bilgisi güncellenemedi. Lütfen tekrar deneyin.';
+
+  @override
+  String get settingsSubscription => 'Abonelik';
+
+  @override
+  String get settingsSubscriptionStatus => 'Durum';
+
+  @override
+  String get settingsSubscriptionActive => 'Aktif';
+
+  @override
+  String get settingsSubscriptionExpired => 'Süresi Doldu';
+
+  @override
+  String settingsSubscriptionTrial(int days) {
+    return 'Deneme — $days gün kaldı';
+  }
+
+  @override
+  String get settingsLanguage => 'Dil';
+
+  @override
+  String get settingsLanguageAutomatic => 'Otomatik (cihaz dili)';
 }

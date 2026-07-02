@@ -691,6 +691,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Credit Card'**
   String get creditCard;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @validationExpirationDateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select an expiration date'**
+  String get validationExpirationDateRequired;
+
+  /// No description provided for @subscriptionCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify your subscription. Please check your connection and try again.'**
+  String get subscriptionCheckFailed;
+
+  /// No description provided for @paywallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'InkFlow Pro'**
+  String get paywallTitle;
+
+  /// No description provided for @paywallHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your studio\'s full potential'**
+  String get paywallHeadline;
+
+  /// No description provided for @paywallFeatureAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited appointments & customers'**
+  String get paywallFeatureAppointments;
+
+  /// No description provided for @paywallFeatureConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital consent forms with e-signature'**
+  String get paywallFeatureConsent;
+
+  /// No description provided for @paywallFeatureInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink inventory, lot & expiry tracking'**
+  String get paywallFeatureInventory;
+
+  /// No description provided for @paywallFeatureFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments & finance overview'**
+  String get paywallFeatureFinance;
+
+  /// No description provided for @paywallMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get paywallMonthly;
+
+  /// No description provided for @paywallYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get paywallYearly;
+
+  /// No description provided for @paywallBestValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Best value'**
+  String get paywallBestValue;
+
+  /// No description provided for @paywallPriceAtCheckout.
+  ///
+  /// In en, this message translates to:
+  /// **'Price shown at checkout'**
+  String get paywallPriceAtCheckout;
+
+  /// No description provided for @paywallSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get paywallSubscribe;
+
+  /// No description provided for @paywallRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Purchases'**
+  String get paywallRestore;
+
+  /// No description provided for @paywallTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get paywallTerms;
+
+  /// No description provided for @paywallPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get paywallPrivacy;
+
+  /// No description provided for @paywallErrorStoreNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'The store is not available in this build.'**
+  String get paywallErrorStoreNotConfigured;
+
+  /// No description provided for @paywallErrorPurchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase failed. Please try again.'**
+  String get paywallErrorPurchaseFailed;
+
+  /// No description provided for @paywallErrorRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore failed. Please try again.'**
+  String get paywallErrorRestoreFailed;
+
+  /// No description provided for @paywallErrorNothingToRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'No active subscription found to restore.'**
+  String get paywallErrorNothingToRestore;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsAccount;
+
+  /// No description provided for @settingsStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get settingsStudio;
+
+  /// No description provided for @settingsStudioName.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio Name'**
+  String get settingsStudioName;
+
+  /// No description provided for @settingsStudioLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load studio info'**
+  String get settingsStudioLoadFailed;
+
+  /// No description provided for @settingsStudioUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update studio info. Please try again.'**
+  String get settingsStudioUpdateFailed;
+
+  /// No description provided for @settingsSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get settingsSubscription;
+
+  /// No description provided for @settingsSubscriptionStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get settingsSubscriptionStatus;
+
+  /// No description provided for @settingsSubscriptionActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get settingsSubscriptionActive;
+
+  /// No description provided for @settingsSubscriptionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get settingsSubscriptionExpired;
+
+  /// No description provided for @settingsSubscriptionTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial — {days} days left'**
+  String settingsSubscriptionTrial(int days);
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsLanguageAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic (device language)'**
+  String get settingsLanguageAutomatic;
 }
 
 class _AppLocalizationsDelegate

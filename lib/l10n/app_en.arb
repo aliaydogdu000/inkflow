@@ -110,5 +110,48 @@
   "fullPayment": "Full Payment",
   "deposit": "Deposit",
   "cash": "Cash",
-  "creditCard": "Credit Card"
+  "creditCard": "Credit Card",
+
+  "retry": "Retry",
+  "validationExpirationDateRequired": "Please select an expiration date",
+  "subscriptionCheckFailed": "Could not verify your subscription. Please check your connection and try again.",
+
+  "paywallTitle": "InkFlow Pro",
+  "paywallHeadline": "Unlock your studio's full potential",
+  "paywallFeatureAppointments": "Unlimited appointments & customers",
+  "paywallFeatureConsent": "Digital consent forms with e-signature",
+  "paywallFeatureInventory": "Ink inventory, lot & expiry tracking",
+  "paywallFeatureFinance": "Payments & finance overview",
+  "paywallMonthly": "Monthly",
+  "paywallYearly": "Yearly",
+  "paywallBestValue": "Best value",
+  "paywallPriceAtCheckout": "Price shown at checkout",
+  "paywallSubscribe": "Subscribe",
+  "paywallRestore": "Restore Purchases",
+  "paywallTerms": "Terms of Use",
+  "paywallPrivacy": "Privacy Policy",
+  "paywallErrorStoreNotConfigured": "The store is not available in this build.",
+  "paywallErrorPurchaseFailed": "Purchase failed. Please try again.",
+  "paywallErrorRestoreFailed": "Restore failed. Please try again.",
+  "paywallErrorNothingToRestore": "No active subscription found to restore.",
+
+  "settingsAccount": "Account",
+  "settingsStudio": "Studio",
+  "settingsStudioName": "Studio Name",
+  "settingsStudioLoadFailed": "Could not load studio info",
+  "settingsStudioUpdateFailed": "Could not update studio info. Please try again.",
+  "settingsSubscription": "Subscription",
+  "settingsSubscriptionStatus": "Status",
+  "settingsSubscriptionActive": "Active",
+  "settingsSubscriptionExpired": "Expired",
+  "settingsSubscriptionTrial": "Trial — {days} days left",
+  "@settingsSubscriptionTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsLanguage": "Language",
+  "settingsLanguageAutomatic": "Automatic (device language)"
 }

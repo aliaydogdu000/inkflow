@@ -15,8 +15,13 @@ import 'features/inbox/bloc/inbox_bloc.dart';
 import 'features/inbox/bloc/inbox_event.dart';
 import 'data/repositories/inventory_repository.dart';
 import 'data/repositories/payment_repository.dart';
+import 'data/repositories/studio_repository.dart';
+import 'data/repositories/subscription_repository.dart';
 import 'features/inventory/bloc/inventory_bloc.dart';
 import 'features/finance/bloc/payment_bloc.dart';
+import 'features/settings/bloc/studio_bloc.dart';
+import 'features/subscription/bloc/subscription_bloc.dart';
+import 'features/subscription/views/paywall_screen.dart';
 import 'features/auth/views/login_screen.dart';
 import 'features/home/views/home_screen.dart';
 import 'l10n/app_localizations.dart';
@@ -57,6 +62,12 @@ class InkFlowApp extends StatelessWidget {
         RepositoryProvider<PaymentRepository>(
           create: (_) => PaymentRepository(),
         ),
+        RepositoryProvider<StudioRepository>(
+          create: (_) => StudioRepository(),
+        ),
+        RepositoryProvider<SubscriptionRepository>(
+          create: (_) => SubscriptionRepository(),
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -94,6 +105,17 @@ class InkFlowApp extends StatelessWidget {
               paymentRepository: context.read<PaymentRepository>(),
             ),
           ),
+          BlocProvider(
+            create: (context) => SubscriptionBloc(
+              studioRepository: context.read<StudioRepository>(),
+              subscriptionRepository: context.read<SubscriptionRepository>(),
+            ),
+          ),
+          BlocProvider(
+            create: (context) => StudioBloc(
+              repository: context.read<StudioRepository>(),
+            ),
+          ),
         ],
       child: MaterialApp(
         title: 'InkFlow',
@@ -128,28 +150,122 @@ class InkFlowApp extends StatelessWidget {
           ),
           fontFamily: 'Roboto',
         ),
-        home: const _AuthGate(),
+        home: const _AppGate(),
       ),
       ),
     );
   }
 }
 
-/// Decides which screen to show based on the current [AuthState].
-class _AuthGate extends StatelessWidget {
-  const _AuthGate();
+/// Single lock point of the app.
+///
+/// Decision chain (see PROJECT_MASTER_GUIDELINES.md §4.2):
+///   Unauthenticated              → LoginScreen
+///   Authenticated + Unknown      → SplashScreen (entitlement resolving)
+///   Authenticated + Trial/Active → HomeScreen
+///   Authenticated + Expired      → PaywallScreen (all tabs locked)
+class _AppGate extends StatelessWidget {
+  const _AppGate();
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AuthBloc, AuthState>(
-      builder: (context, state) {
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (previous, current) =>
+          previous.runtimeType != current.runtimeType,
+      listener: (context, state) {
+        final subscriptionBloc = context.read<SubscriptionBloc>();
         if (state is Authenticated) {
-          return const HomeScreen();
+          subscriptionBloc.add(const SubscriptionCheckRequested());
+        } else if (state is Unauthenticated) {
+          subscriptionBloc.add(const SubscriptionResetRequested());
         }
-        // For Initial, Loading, Unauthenticated, and AuthError
-        // show the login screen.
-        return const LoginScreen();
       },
+      child: BlocBuilder<AuthBloc, AuthState>(
+        builder: (context, authState) {
+          if (authState is! Authenticated) {
+            // For Initial, Loading, Unauthenticated, and AuthError
+            // show the login screen.
+            return const LoginScreen();
+          }
+          return BlocBuilder<SubscriptionBloc, SubscriptionState>(
+            builder: (context, subscriptionState) {
+              return switch (subscriptionState) {
+                SubscriptionTrial() ||
+                SubscriptionActive() =>
+                  const HomeScreen(),
+                SubscriptionExpired() => const PaywallScreen(),
+                SubscriptionCheckFailed() => const _SubscriptionRetryScreen(),
+                _ => const _SplashScreen(),
+              };
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Shown while the subscription entitlement is being resolved.
+class _SplashScreen extends StatelessWidget {
+  const _SplashScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      backgroundColor: Color(0xFF0D0D0D),
+      body: Center(
+        child: CircularProgressIndicator(color: Color(0xFFBB86FC)),
+      ),
+    );
+  }
+}
+
+/// Shown when the entitlement check failed (e.g. no network).
+class _SubscriptionRetryScreen extends StatelessWidget {
+  const _SubscriptionRetryScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      backgroundColor: const Color(0xFF0D0D0D),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.cloud_off_rounded,
+              size: 56,
+              color: Colors.white.withValues(alpha: 0.4),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.subscriptionCheckFailed,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFBB86FC),
+                foregroundColor: Colors.black,
+              ),
+              onPressed: () => context
+                  .read<SubscriptionBloc>()
+                  .add(const SubscriptionCheckRequested()),
+              child: Text(l10n.retry),
+            ),
+            TextButton(
+              onPressed: () =>
+                  context.read<AuthBloc>().add(const SignOutRequested()),
+              child: Text(
+                l10n.signOut,
+                style: const TextStyle(color: Color(0xFFCF6679)),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:inkflow/l10n/app_localizations.dart';
 
-import '../../auth/bloc/auth_bloc.dart';
 import '../../customers/views/customers_screen.dart';
 import '../../appointments/views/calendar_screen.dart';
 import '../../inbox/views/inbox_screen.dart';
 import '../../inventory/views/inventory_screen.dart';
 import '../../finance/views/finance_screen.dart';
+import '../../settings/views/settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -69,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
       const InboxScreen(),
       const InventoryScreen(),
       const FinanceScreen(),
-      const _SettingsPage(),
+      const SettingsScreen(),
     ];
 
     return Scaffold(
@@ -154,70 +153,4 @@ class _NavigationDestinationData {
     required this.icon,
     required this.selectedIcon,
   });
-}
-
-
-class _SettingsPage extends StatelessWidget {
-  const _SettingsPage();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final state = context.watch<AuthBloc>().state;
-    final email = state is Authenticated ? state.email : null;
-
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.settings_rounded,
-            size: 64,
-            color: const Color(0xFFBB86FC).withValues(alpha: 0.5),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.navSettings,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-              letterSpacing: 1.2,
-            ),
-          ),
-          if (email != null) ...[
-            const SizedBox(height: 16),
-            Text(
-              email,
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.white.withValues(alpha: 0.7),
-              ),
-            ),
-          ],
-          const SizedBox(height: 32),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFCF6679).withValues(alpha: 0.2),
-              foregroundColor: const Color(0xFFCF6679),
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: const Color(0xFFCF6679).withValues(alpha: 0.5)),
-              ),
-            ),
-            icon: const Icon(Icons.logout_rounded),
-            label: Text(
-              l10n.settingsLogout,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            onPressed: () {
-              context.read<AuthBloc>().add(const SignOutRequested());
-            },
-          ),
-        ],
-      ),
-    );
-  }
 }

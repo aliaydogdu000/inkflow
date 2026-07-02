@@ -93,7 +93,7 @@ class _TakePaymentDialogState extends State<TakePaymentDialog> {
               const SizedBox(height: 16),
               // Payment Type
               DropdownButtonFormField<String>(
-                value: _paymentType,
+                initialValue: _paymentType,
                 dropdownColor: const Color(0xFF1E1E1E),
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
@@ -114,7 +114,7 @@ class _TakePaymentDialogState extends State<TakePaymentDialog> {
               const SizedBox(height: 16),
               // Payment Method
               DropdownButtonFormField<String>(
-                value: _paymentMethod,
+                initialValue: _paymentMethod,
                 dropdownColor: const Color(0xFF1E1E1E),
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(

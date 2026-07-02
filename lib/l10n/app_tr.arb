@@ -110,5 +110,48 @@
   "fullPayment": "Tam Ödeme",
   "deposit": "Kaparo",
   "cash": "Nakit",
-  "creditCard": "Kredi Kartı"
+  "creditCard": "Kredi Kartı",
+
+  "retry": "Tekrar Dene",
+  "validationExpirationDateRequired": "Lütfen bir son kullanma tarihi seçin",
+  "subscriptionCheckFailed": "Aboneliğiniz doğrulanamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.",
+
+  "paywallTitle": "InkFlow Pro",
+  "paywallHeadline": "Stüdyonuzun tüm potansiyelini açığa çıkarın",
+  "paywallFeatureAppointments": "Sınırsız randevu ve müşteri",
+  "paywallFeatureConsent": "E-imzalı dijital onam formları",
+  "paywallFeatureInventory": "Mürekkep envanteri, lot ve SKT takibi",
+  "paywallFeatureFinance": "Ödemeler ve finans özeti",
+  "paywallMonthly": "Aylık",
+  "paywallYearly": "Yıllık",
+  "paywallBestValue": "En avantajlı",
+  "paywallPriceAtCheckout": "Fiyat ödeme adımında gösterilir",
+  "paywallSubscribe": "Abone Ol",
+  "paywallRestore": "Satın Alımları Geri Yükle",
+  "paywallTerms": "Kullanım Koşulları",
+  "paywallPrivacy": "Gizlilik Politikası",
+  "paywallErrorStoreNotConfigured": "Mağaza bu sürümde kullanılamıyor.",
+  "paywallErrorPurchaseFailed": "Satın alma başarısız oldu. Lütfen tekrar deneyin.",
+  "paywallErrorRestoreFailed": "Geri yükleme başarısız oldu. Lütfen tekrar deneyin.",
+  "paywallErrorNothingToRestore": "Geri yüklenecek aktif abonelik bulunamadı.",
+
+  "settingsAccount": "Hesap",
+  "settingsStudio": "Stüdyo",
+  "settingsStudioName": "Stüdyo Adı",
+  "settingsStudioLoadFailed": "Stüdyo bilgisi yüklenemedi",
+  "settingsStudioUpdateFailed": "Stüdyo bilgisi güncellenemedi. Lütfen tekrar deneyin.",
+  "settingsSubscription": "Abonelik",
+  "settingsSubscriptionStatus": "Durum",
+  "settingsSubscriptionActive": "Aktif",
+  "settingsSubscriptionExpired": "Süresi Doldu",
+  "settingsSubscriptionTrial": "Deneme — {days} gün kaldı",
+  "@settingsSubscriptionTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsLanguage": "Dil",
+  "settingsLanguageAutomatic": "Otomatik (cihaz dili)"
 }

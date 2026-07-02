@@ -313,4 +313,110 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creditCard => 'Credit Card';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get validationExpirationDateRequired =>
+      'Please select an expiration date';
+
+  @override
+  String get subscriptionCheckFailed =>
+      'Could not verify your subscription. Please check your connection and try again.';
+
+  @override
+  String get paywallTitle => 'InkFlow Pro';
+
+  @override
+  String get paywallHeadline => 'Unlock your studio\'s full potential';
+
+  @override
+  String get paywallFeatureAppointments => 'Unlimited appointments & customers';
+
+  @override
+  String get paywallFeatureConsent => 'Digital consent forms with e-signature';
+
+  @override
+  String get paywallFeatureInventory => 'Ink inventory, lot & expiry tracking';
+
+  @override
+  String get paywallFeatureFinance => 'Payments & finance overview';
+
+  @override
+  String get paywallMonthly => 'Monthly';
+
+  @override
+  String get paywallYearly => 'Yearly';
+
+  @override
+  String get paywallBestValue => 'Best value';
+
+  @override
+  String get paywallPriceAtCheckout => 'Price shown at checkout';
+
+  @override
+  String get paywallSubscribe => 'Subscribe';
+
+  @override
+  String get paywallRestore => 'Restore Purchases';
+
+  @override
+  String get paywallTerms => 'Terms of Use';
+
+  @override
+  String get paywallPrivacy => 'Privacy Policy';
+
+  @override
+  String get paywallErrorStoreNotConfigured =>
+      'The store is not available in this build.';
+
+  @override
+  String get paywallErrorPurchaseFailed => 'Purchase failed. Please try again.';
+
+  @override
+  String get paywallErrorRestoreFailed => 'Restore failed. Please try again.';
+
+  @override
+  String get paywallErrorNothingToRestore =>
+      'No active subscription found to restore.';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsStudio => 'Studio';
+
+  @override
+  String get settingsStudioName => 'Studio Name';
+
+  @override
+  String get settingsStudioLoadFailed => 'Could not load studio info';
+
+  @override
+  String get settingsStudioUpdateFailed =>
+      'Could not update studio info. Please try again.';
+
+  @override
+  String get settingsSubscription => 'Subscription';
+
+  @override
+  String get settingsSubscriptionStatus => 'Status';
+
+  @override
+  String get settingsSubscriptionActive => 'Active';
+
+  @override
+  String get settingsSubscriptionExpired => 'Expired';
+
+  @override
+  String settingsSubscriptionTrial(int days) {
+    return 'Trial — $days days left';
+  }
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageAutomatic => 'Automatic (device language)';
 }
