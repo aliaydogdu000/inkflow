@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:inkflow/l10n/app_localizations.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../bloc/auth_bloc.dart';
 import 'auth_error_l10n.dart';
 
@@ -59,9 +60,9 @@ class _RegisterScreenState extends State<RegisterScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D0D),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthError) {
@@ -70,7 +71,7 @@ class _RegisterScreenState extends State<RegisterScreen>
               ..showSnackBar(
                 SnackBar(
                   content: Text(state.code.localize(l10n)),
-                  backgroundColor: const Color(0xFFCF6679),
+                  backgroundColor: colors.error,
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -94,18 +95,18 @@ class _RegisterScreenState extends State<RegisterScreen>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // Logo / Brand
-                      _buildLogo(),
+                      _buildLogo(colors),
                       const SizedBox(height: 12),
                       Text(
                         l10n.appName,
                         style: TextStyle(
                           fontSize: 32,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: colors.onSurface,
                           letterSpacing: 2,
                           shadows: [
                             Shadow(
-                              color: const Color(0xFF03DAC6).withValues(alpha: 0.5),
+                              color: colors.secondary.withValues(alpha: 0.5),
                               blurRadius: 20,
                             ),
                           ],
@@ -116,7 +117,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                         l10n.createYourAccount,
                         style: TextStyle(
                           fontSize: 14,
-                          color: Colors.white.withValues(alpha: 0.5),
+                          color: colors.onSurfaceAt(0.5),
                           letterSpacing: 1,
                         ),
                       ),
@@ -131,10 +132,10 @@ class _RegisterScreenState extends State<RegisterScreen>
                             children: [
                               Text(
                                 l10n.signUp,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.white,
+                                  color: colors.onSurface,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -142,6 +143,7 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                               // Email
                               _buildTextField(
+                                colors: colors,
                                 controller: _emailController,
                                 label: l10n.email,
                                 icon: Icons.email_outlined,
@@ -160,6 +162,7 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                               // Password
                               _buildTextField(
+                                colors: colors,
                                 controller: _passwordController,
                                 label: l10n.password,
                                 icon: Icons.lock_outline,
@@ -169,7 +172,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                                     _obscurePassword
                                         ? Icons.visibility_off_outlined
                                         : Icons.visibility_outlined,
-                                    color: Colors.white38,
+                                    color: colors.onSurfaceAt(0.38),
                                     size: 20,
                                   ),
                                   onPressed: () => setState(() {
@@ -190,6 +193,7 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                               // Confirm Password
                               _buildTextField(
+                                colors: colors,
                                 controller: _confirmPasswordController,
                                 label: l10n.confirmPassword,
                                 icon: Icons.lock_outline,
@@ -199,7 +203,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                                     _obscureConfirm
                                         ? Icons.visibility_off_outlined
                                         : Icons.visibility_outlined,
-                                    color: Colors.white38,
+                                    color: colors.onSurfaceAt(0.38),
                                     size: 20,
                                   ),
                                   onPressed: () => setState(() {
@@ -224,11 +228,11 @@ class _RegisterScreenState extends State<RegisterScreen>
                                 label: l10n.signUp,
                                 isLoading: state is AuthLoading,
                                 onPressed: _submit,
-                                gradientColors: const [
-                                  Color(0xFF03DAC6),
-                                  Color(0xFF018786),
+                                gradientColors: [
+                                  colors.secondary,
+                                  const Color(0xFF018786),
                                 ],
-                                shadowColor: const Color(0xFF03DAC6),
+                                shadowColor: colors.secondary,
                               ),
                             ],
                           ),
@@ -243,7 +247,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                           Text(
                             l10n.hasAccountPrompt,
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.5),
+                              color: colors.onSurfaceAt(0.5),
                               fontSize: 14,
                             ),
                           ),
@@ -251,8 +255,8 @@ class _RegisterScreenState extends State<RegisterScreen>
                             onTap: () => Navigator.of(context).pop(),
                             child: Text(
                               l10n.signIn,
-                              style: const TextStyle(
-                                color: Color(0xFF03DAC6),
+                              style: TextStyle(
+                                color: colors.secondary,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
                               ),
@@ -272,20 +276,20 @@ class _RegisterScreenState extends State<RegisterScreen>
     );
   }
 
-  Widget _buildLogo() {
+  Widget _buildLogo(ColorScheme colors) {
     return Container(
       width: 80,
       height: 80,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          colors: [Color(0xFF03DAC6), Color(0xFF018786)],
+        gradient: LinearGradient(
+          colors: [colors.secondary, const Color(0xFF018786)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF03DAC6).withValues(alpha: 0.4),
+            color: colors.secondary.withValues(alpha: 0.4),
             blurRadius: 24,
             spreadRadius: 2,
           ),
@@ -300,6 +304,7 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   Widget _buildTextField({
+    required ColorScheme colors,
     required TextEditingController controller,
     required String label,
     required IconData icon,
@@ -315,15 +320,15 @@ class _RegisterScreenState extends State<RegisterScreen>
       keyboardType: keyboardType,
       validator: validator,
       onFieldSubmitted: onFieldSubmitted,
-      style: const TextStyle(color: Colors.white, fontSize: 15),
-      cursorColor: const Color(0xFF03DAC6),
+      style: TextStyle(color: colors.onSurface, fontSize: 15),
+      cursorColor: colors.secondary,
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 14),
-        prefixIcon: Icon(icon, color: Colors.white38, size: 20),
+        labelStyle: TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 14),
+        prefixIcon: Icon(icon, color: colors.onSurfaceAt(0.38), size: 20),
         suffixIcon: suffixIcon,
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.06),
+        fillColor: colors.onSurfaceAt(0.06),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -331,21 +336,21 @@ class _RegisterScreenState extends State<RegisterScreen>
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          borderSide: BorderSide(color: colors.onSurfaceAt(0.08)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFF03DAC6), width: 1.5),
+          borderSide: BorderSide(color: colors.secondary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFCF6679)),
+          borderSide: BorderSide(color: colors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFCF6679), width: 1.5),
+          borderSide: BorderSide(color: colors.error, width: 1.5),
         ),
-        errorStyle: const TextStyle(color: Color(0xFFCF6679), fontSize: 12),
+        errorStyle: TextStyle(color: colors.error, fontSize: 12),
       ),
     );
   }
@@ -359,12 +364,13 @@ class _GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: colors.onSurfaceAt(0.05),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: colors.onSurfaceAt(0.08)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.3),
@@ -389,8 +395,8 @@ class _PrimaryButton extends StatelessWidget {
     required this.label,
     required this.isLoading,
     required this.onPressed,
-    this.gradientColors = const [Color(0xFFBB86FC), Color(0xFF6200EE)],
-    this.shadowColor = const Color(0xFFBB86FC),
+    required this.gradientColors,
+    required this.shadowColor,
   });
 
   @override

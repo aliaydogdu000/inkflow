@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/enums/app_currency.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../../subscription/bloc/subscription_bloc.dart';
 import '../bloc/studio_bloc.dart';
-
-const _kPrimary = Color(0xFFBB86FC);
-const _kSecondary = Color(0xFF03DAC6);
-const _kError = Color(0xFFCF6679);
-const _kSurface = Color(0xFF1E1E1E);
+import '../bloc/theme_cubit.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -41,14 +39,120 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _showCurrencyPickerDialog(AppCurrency currentCurrency) async {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    final bloc = context.read<StudioBloc>();
+
+    final selected = await showDialog<AppCurrency>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        backgroundColor: colors.surfaceContainerHighest,
+        title: Text(l10n.settingsCurrency,
+            style: TextStyle(color: colors.onSurface)),
+        children: AppCurrency.values.map((currency) {
+          final isSelected = currency == currentCurrency;
+          return SimpleDialogOption(
+            onPressed: () => Navigator.of(dialogContext).pop(currency),
+            child: Row(
+              children: [
+                Text(currency.symbol,
+                    style: TextStyle(
+                        color: colors.primary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold)),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    _currencyLabel(l10n, currency),
+                    style: TextStyle(color: colors.onSurface),
+                  ),
+                ),
+                if (isSelected)
+                  Icon(Icons.check_rounded, color: colors.secondary, size: 20),
+              ],
+            ),
+          );
+        }).toList(),
+      ),
+    );
+
+    if (selected != null && selected != currentCurrency) {
+      bloc.add(UpdateStudioCurrency(selected));
+    }
+  }
+
+  Future<void> _showThemePickerDialog(ThemeMode currentMode) async {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    final cubit = context.read<ThemeCubit>();
+
+    const options = [
+      (ThemeMode.system, Icons.brightness_auto_rounded),
+      (ThemeMode.light, Icons.light_mode_rounded),
+      (ThemeMode.dark, Icons.dark_mode_rounded),
+    ];
+
+    final selected = await showDialog<ThemeMode>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        backgroundColor: colors.surfaceContainerHighest,
+        title:
+            Text(l10n.settingsTheme, style: TextStyle(color: colors.onSurface)),
+        children: options.map((option) {
+          final (mode, icon) = option;
+          final isSelected = mode == currentMode;
+          return SimpleDialogOption(
+            onPressed: () => Navigator.of(dialogContext).pop(mode),
+            child: Row(
+              children: [
+                Icon(icon, color: colors.primary, size: 20),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    _themeLabel(l10n, mode),
+                    style: TextStyle(color: colors.onSurface),
+                  ),
+                ),
+                if (isSelected)
+                  Icon(Icons.check_rounded, color: colors.secondary, size: 20),
+              ],
+            ),
+          );
+        }).toList(),
+      ),
+    );
+
+    if (selected != null && selected != currentMode) {
+      cubit.setThemeMode(selected);
+    }
+  }
+
+  String _currencyLabel(AppLocalizations l10n, AppCurrency currency) {
+    return switch (currency) {
+      AppCurrency.tryLira => l10n.currencyTRY,
+      AppCurrency.usDollar => l10n.currencyUSD,
+      AppCurrency.euro => l10n.currencyEUR,
+    };
+  }
+
+  String _themeLabel(AppLocalizations l10n, ThemeMode mode) {
+    return switch (mode) {
+      ThemeMode.system => l10n.themeSystem,
+      ThemeMode.light => l10n.themeLight,
+      ThemeMode.dark => l10n.themeDark,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     final authState = context.watch<AuthBloc>().state;
     final email = authState is Authenticated ? authState.email : null;
+    final themeMode = context.watch<ThemeCubit>().state;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D0D),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(
@@ -63,7 +167,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(l10n.settingsStudioUpdateFailed),
-              backgroundColor: _kError.withValues(alpha: 0.9),
+              backgroundColor: colors.error.withValues(alpha: 0.9),
             ),
           );
         },
@@ -103,23 +207,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       );
                     }
                     final loaded = state as StudioLoaded;
-                    return _SettingsTile(
-                      icon: Icons.storefront_outlined,
-                      title: l10n.settingsStudioName,
-                      subtitle: loaded.studio.name,
-                      trailing: loaded.isSaving
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: _kPrimary),
-                            )
-                          : const Icon(Icons.edit_outlined,
-                              size: 18, color: _kPrimary),
-                      onTap: loaded.isSaving
-                          ? null
-                          : () =>
-                              _showEditStudioNameDialog(loaded.studio.name),
+                    return Column(
+                      children: [
+                        _SettingsTile(
+                          icon: Icons.storefront_outlined,
+                          title: l10n.settingsStudioName,
+                          subtitle: loaded.studio.name,
+                          trailing: loaded.isSaving
+                              ? SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2, color: colors.primary),
+                                )
+                              : Icon(Icons.edit_outlined,
+                                  size: 18, color: colors.primary),
+                          onTap: loaded.isSaving
+                              ? null
+                              : () => _showEditStudioNameDialog(
+                                  loaded.studio.name),
+                        ),
+                        Divider(
+                            height: 1, color: colors.onSurfaceAt(0.06)),
+                        _SettingsTile(
+                          icon: loaded.studio.currency.icon,
+                          title: l10n.settingsCurrency,
+                          subtitle:
+                              '${loaded.studio.currency.symbol} ${_currencyLabel(l10n, loaded.studio.currency)}',
+                          trailing: loaded.isSaving
+                              ? SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2, color: colors.primary),
+                                )
+                              : Icon(Icons.chevron_right_rounded,
+                                  size: 20, color: colors.primary),
+                          onTap: loaded.isSaving
+                              ? null
+                              : () => _showCurrencyPickerDialog(
+                                  loaded.studio.currency),
+                        ),
+                      ],
                     );
                   },
                 ),
@@ -134,13 +263,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     final (label, color) = switch (state) {
                       SubscriptionActive() => (
                           l10n.settingsSubscriptionActive,
-                          _kSecondary
+                          colors.secondary
                         ),
                       SubscriptionTrial(info: final info) => (
                           l10n.settingsSubscriptionTrial(info.trialDaysLeft),
-                          _kPrimary
+                          colors.primary
                         ),
-                      _ => (l10n.settingsSubscriptionExpired, _kError),
+                      _ => (l10n.settingsSubscriptionExpired, colors.error),
                     };
                     return _SettingsTile(
                       icon: Icons.workspace_premium_outlined,
@@ -163,18 +292,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
+            const SizedBox(height: 24),
+            _SectionHeader(title: l10n.settingsAppearance),
+            _SettingsCard(
+              children: [
+                _SettingsTile(
+                  icon: Icons.palette_outlined,
+                  title: l10n.settingsTheme,
+                  subtitle: _themeLabel(l10n, themeMode),
+                  trailing: Icon(Icons.chevron_right_rounded,
+                      size: 20, color: colors.primary),
+                  onTap: () => _showThemePickerDialog(themeMode),
+                ),
+              ],
+            ),
             const SizedBox(height: 32),
             Center(
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _kError.withValues(alpha: 0.2),
-                  foregroundColor: _kError,
+                  backgroundColor: colors.error.withValues(alpha: 0.2),
+                  foregroundColor: colors.error,
                   elevation: 0,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: _kError.withValues(alpha: 0.5)),
+                    side: BorderSide(color: colors.error.withValues(alpha: 0.5)),
                   ),
                 ),
                 icon: const Icon(Icons.logout_rounded),
@@ -226,17 +369,18 @@ class _EditStudioNameDialogState extends State<_EditStudioNameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     return AlertDialog(
-      backgroundColor: _kSurface,
+      backgroundColor: colors.surfaceContainerHighest,
       title: Text(l10n.settingsStudioName,
-          style: const TextStyle(color: Colors.white)),
+          style: TextStyle(color: colors.onSurface)),
       content: TextField(
         controller: _controller,
         autofocus: true,
-        style: const TextStyle(color: Colors.white),
+        style: TextStyle(color: colors.onSurface),
         decoration: InputDecoration(
           filled: true,
-          fillColor: Colors.white.withValues(alpha: 0.06),
+          fillColor: colors.onSurfaceAt(0.06),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
@@ -246,12 +390,11 @@ class _EditStudioNameDialogState extends State<_EditStudioNameDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
+          child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-          child: Text(l10n.save, style: const TextStyle(color: _kPrimary)),
+          child: Text(l10n.save, style: TextStyle(color: colors.primary)),
         ),
       ],
     );
@@ -265,6 +408,7 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
@@ -273,7 +417,7 @@ class _SectionHeader extends StatelessWidget {
           fontSize: 12,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.2,
-          color: Colors.white.withValues(alpha: 0.5),
+          color: colors.onSurfaceAt(0.5),
         ),
       ),
     );
@@ -287,11 +431,12 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: colors.onSurfaceAt(0.05),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: colors.onSurfaceAt(0.08)),
       ),
       // Material(transparency) so ListTile ink splashes paint above the
       // DecoratedBox background instead of being hidden behind it.
@@ -324,19 +469,20 @@ class _SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return ListTile(
       onTap: onTap,
-      leading: Icon(icon, color: _kPrimary),
+      leading: Icon(icon, color: colors.primary),
       title: Text(
         title,
-        style: const TextStyle(color: Colors.white, fontSize: 15),
+        style: TextStyle(color: colors.onSurface, fontSize: 15),
       ),
       subtitle: subtitle.isEmpty
           ? null
           : Text(
               subtitle,
               style: TextStyle(
-                color: subtitleColor ?? Colors.white.withValues(alpha: 0.6),
+                color: subtitleColor ?? colors.onSurfaceAt(0.6),
                 fontSize: 13,
               ),
             ),

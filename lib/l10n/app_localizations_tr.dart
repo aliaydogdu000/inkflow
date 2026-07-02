@@ -419,4 +419,31 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsLanguageAutomatic => 'Otomatik (cihaz dili)';
+
+  @override
+  String get settingsCurrency => 'Para Birimi';
+
+  @override
+  String get currencyTRY => 'Türk Lirası';
+
+  @override
+  String get currencyUSD => 'Amerikan Doları';
+
+  @override
+  String get currencyEUR => 'Euro';
+
+  @override
+  String get settingsAppearance => 'Görünüm';
+
+  @override
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get themeSystem => 'Otomatik (cihaz ayarı)';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
 }

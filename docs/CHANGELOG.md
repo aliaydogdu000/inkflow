@@ -4,6 +4,38 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-07-02 — Para birimi seçimi (TRY/USD/EUR) + tam kapsamlı Light/Dark tema sistemi
+
+Kullanıcı isteği: Finance ekranındaki para birimi bir enum'a bağlanıp Settings'ten seçilebilir olsun; ardından uygulamaya Settings'ten değiştirilebilen bir açık (light) tema eklensin.
+
+### 1. Para birimi seçimi (TRY/USD/EUR)
+- **DB:** `studios.currency` kolonu eklendi (varchar, default `'TRY'`, check constraint), kolon-bazlı client GRANT listesine dahil edildi (`name, address, phone, currency`) — abonelik kolonları hâlâ korumalı.
+- **Flutter:** `lib/core/enums/app_currency.dart` — `AppCurrency` enum'u (TRY/USD/EUR), her biri sembol + ISO kodu + `NumberFormat` locale'i + platform ikonu (`currency_lira_rounded` / `attach_money_rounded` / `euro_symbol_rounded`) taşıyor.
+- `StudioModel`e `currency` alanı eklendi; `StudioBloc`'a `UpdateStudioCurrency` event'i eklendi (mevcut `UpdateStudioName` ile aynı `_saveStudio` helper'ını paylaşıyor, kod tekrarı yok).
+- Settings ekranına, Studio Name'in hemen altına, aynı seçim-dialog desenini (currency picker) kullanan bir **Currency** satırı eklendi.
+- `finance_screen.dart` ve `take_payment_dialog.dart`'taki hardcoded `symbol: '₺'` / `Icons.attach_money` kaldırıldı; artık `StudioBloc`'tan okunan `studio.currency`'ye göre dinamik.
+
+### 2. Tam kapsamlı Light/Dark tema sistemi
+Kullanıcı, sadece bir mekanizma değil **tüm ekranların gerçekten light temada çalışmasını** istedi (kapsam kararı bilinçli olarak genişletildi).
+
+- **`lib/core/theme/app_theme.dart`:** `AppTheme.light` / `AppTheme.dark` — marka renkleri (primary mor, secondary teal, error) her iki temada sabit; background/surface/onSurface ters çevrildi. `OnSurfaceOpacity` extension'ı (`colors.onSurfaceAt(x)`) tüm ekranlardaki eski `Colors.white.withValues(alpha: x)` kalıbının theme-aware karşılığı.
+- **`lib/features/settings/bloc/theme_cubit.dart`:** `Cubit<ThemeMode>`, tercih `shared_preferences` ile cihaz-yerel olarak saklanıyor (stüdyo/backend verisi değil — para biriminden farklı olarak bu kişisel bir cihaz tercihi). Varsayılan `ThemeMode.dark` (proje kuralı: dark mode varsayılan).
+- `main.dart`: `MaterialApp` artık `theme`/`darkTheme`/`themeMode` üçlüsünü kullanıyor, `ThemeCubit` `BlocBuilder` ile sarılı.
+- Settings ekranına, Language kartının altına yeni bir **Appearance** bölümü ve **Theme** seçici (System/Light/Dark) eklendi — currency picker ile aynı `SimpleDialog` deseni.
+- **14 dosyadaki tüm sabit renkler** (`lib/main.dart`, `home_screen.dart`, `login_screen.dart`, `register_screen.dart`, `calendar_screen.dart`, `select_inks_sheet.dart`, `take_payment_dialog.dart`, `customers_screen.dart`, `inventory_screen.dart`, `finance_screen.dart`, `inbox_screen.dart`, `consent_form_screen.dart`, `settings_screen.dart`, `paywall_screen.dart`) `Theme.of(context).colorScheme` üzerinden okuyacak şekilde yeniden yazıldı.
+- `showTimePicker`/`showDatePicker` çağrılarındaki zorla `ThemeData.dark()` veren `builder` override'ları kaldırıldı — artık ambient uygulama temasını otomatik miras alıyorlar.
+- `ConsentFormScreen`'deki imza kalemi rengi (`SignatureController.penColor`, `final` bir alan) artık `initState` yerine `didChangeDependencies`'te `Theme.of(context).colorScheme.onSurface` ile oluşturuluyor — `initState` içinde `Theme.of(context)` çağırmak güvenli değil (InheritedWidget henüz bağlı olmayabilir).
+
+### Test kapsamı
+- `flutter analyze`: sıfır uyarı.
+- Light tema Calendar ekranında (varsayılan sekme) simülatörde görsel olarak doğrulandı.
+- **Kalıcılık** (Settings'te Light seçip uygulamayı tamamen kapatıp yeniden açtığında hatırlanması) kullanıcı tarafından iPad simülatöründe bizzat test edildi ve doğrulandı — Claude'un kendi ortamında (Accessibility izni olmadan) dokunmadan test etme girişimleri NSUserDefaults/cfprefsd senkronizasyon tutarsızlıkları yüzünden güvenilir sonuç vermedi, bu yüzden nihai doğrulama kullanıcıya bırakıldı.
+
+### Notlar
+- Currency ve Theme aynı UI deseninde (`SimpleDialog` + seçenek listesi + check işareti) ama **farklı katmanlarda** saklanıyor: currency `studios` tablosunda (stüdyo çapında, tüm cihazlarda senkron), theme `shared_preferences`'ta (yalnızca bu cihaz). Bu ayrım bilinçli — para birimi iş verisi, tema kişisel bir tercih.
+
+---
+
 ## 2026-07-02 — Onboarding testinde bulunan hataların düzeltilmesi
 
 Faz 0 (60c717b) sonrası yapılan full feature test koşumunda ortaya çıkan gerçek kullanım hataları.

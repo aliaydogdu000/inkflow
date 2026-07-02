@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/enums/app_currency.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../data/models/appointment_model.dart';
 import '../../../data/models/payment_model.dart';
 import '../../finance/bloc/payment_bloc.dart';
+import '../../settings/bloc/studio_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 
 class TakePaymentDialog extends StatefulWidget {
@@ -58,9 +61,14 @@ class _TakePaymentDialogState extends State<TakePaymentDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    final studioState = context.watch<StudioBloc>().state;
+    final currency = studioState is StudioLoaded
+        ? studioState.studio.currency
+        : AppCurrency.tryLira;
 
     return Dialog(
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: colors.surfaceContainerHighest,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -72,20 +80,20 @@ class _TakePaymentDialogState extends State<TakePaymentDialog> {
             children: [
               Text(
                 l10n.takePayment,
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.onSurface),
               ),
               const SizedBox(height: 24),
               // Amount
               TextFormField(
                 controller: _amountController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: colors.onSurface),
                 decoration: InputDecoration(
                   labelText: l10n.amount,
-                  labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
-                  prefixIcon: const Icon(Icons.attach_money, color: Colors.white54),
+                  labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+                  prefixIcon: Icon(currency.icon, color: colors.onSurfaceAt(0.54)),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.05),
+                  fillColor: colors.onSurfaceAt(0.05),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 ),
                 validator: (v) => v == null || v.isEmpty ? '*' : null,
@@ -94,13 +102,13 @@ class _TakePaymentDialogState extends State<TakePaymentDialog> {
               // Payment Type
               DropdownButtonFormField<String>(
                 initialValue: _paymentType,
-                dropdownColor: const Color(0xFF1E1E1E),
-                style: const TextStyle(color: Colors.white),
+                dropdownColor: colors.surfaceContainerHighest,
+                style: TextStyle(color: colors.onSurface),
                 decoration: InputDecoration(
                   labelText: l10n.paymentType,
-                  labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                  labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.05),
+                  fillColor: colors.onSurfaceAt(0.05),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 ),
                 items: [
@@ -115,13 +123,13 @@ class _TakePaymentDialogState extends State<TakePaymentDialog> {
               // Payment Method
               DropdownButtonFormField<String>(
                 initialValue: _paymentMethod,
-                dropdownColor: const Color(0xFF1E1E1E),
-                style: const TextStyle(color: Colors.white),
+                dropdownColor: colors.surfaceContainerHighest,
+                style: TextStyle(color: colors.onSurface),
                 decoration: InputDecoration(
                   labelText: l10n.paymentMethod,
-                  labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                  labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.05),
+                  fillColor: colors.onSurfaceAt(0.05),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 ),
                 items: [
@@ -138,14 +146,14 @@ class _TakePaymentDialogState extends State<TakePaymentDialog> {
                   Expanded(
                     child: TextButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l10n.cancel, style: const TextStyle(color: Colors.white70)),
+                      child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF03DAC6),
+                        backgroundColor: colors.secondary,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),

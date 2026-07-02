@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../data/models/studio_model.dart';
 import '../../../data/repositories/studio_repository.dart';
 import 'studio_event.dart';
 import 'studio_state.dart';
@@ -15,6 +16,7 @@ class StudioBloc extends Bloc<StudioEvent, StudioState> {
         super(const StudioInitial()) {
     on<LoadStudio>(_onLoadStudio);
     on<UpdateStudioName>(_onUpdateStudioName);
+    on<UpdateStudioCurrency>(_onUpdateStudioCurrency);
   }
 
   Future<void> _onLoadStudio(
@@ -34,13 +36,32 @@ class StudioBloc extends Bloc<StudioEvent, StudioState> {
     UpdateStudioName event,
     Emitter<StudioState> emit,
   ) async {
+    await _saveStudio(
+      emit,
+      (studio) => studio.copyWith(name: event.name),
+    );
+  }
+
+  Future<void> _onUpdateStudioCurrency(
+    UpdateStudioCurrency event,
+    Emitter<StudioState> emit,
+  ) async {
+    await _saveStudio(
+      emit,
+      (studio) => studio.copyWith(currency: event.currency),
+    );
+  }
+
+  Future<void> _saveStudio(
+    Emitter<StudioState> emit,
+    StudioModel Function(StudioModel studio) apply,
+  ) async {
     final current = state;
     if (current is! StudioLoaded || current.isSaving) return;
 
     emit(StudioLoaded(current.studio, isSaving: true));
     try {
-      final updated = await _repository
-          .updateStudio(current.studio.copyWith(name: event.name));
+      final updated = await _repository.updateStudio(apply(current.studio));
       emit(StudioLoaded(updated));
     } catch (_) {
       // Keep the previous data; UI surfaces the failure via a snackbar.

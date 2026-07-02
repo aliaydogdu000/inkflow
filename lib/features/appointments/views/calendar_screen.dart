@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../data/models/appointment_model.dart';
 import '../../../data/models/customer_model.dart';
 import '../../customers/bloc/customer_bloc.dart';
@@ -65,6 +66,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
 
     return BlocListener<AppointmentBloc, AppointmentState>(
       listener: (context, state) {
@@ -75,7 +77,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ..showSnackBar(
               SnackBar(
                 content: Text(state.message),
-                backgroundColor: const Color(0xFFCF6679),
+                backgroundColor: colors.error,
                 behavior: SnackBarBehavior.floating,
               ),
             );
@@ -111,9 +113,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.03),
+                    color: colors.onSurfaceAt(0.03),
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+                    border: Border.all(color: colors.onSurfaceAt(0.05)),
                   ),
                   child: TableCalendar(
                     focusedDay: _focusedDay,
@@ -124,31 +126,31 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     onPageChanged: _onPageChanged,
                     calendarFormat: CalendarFormat.month,
                     startingDayOfWeek: StartingDayOfWeek.monday,
-                    headerStyle: const HeaderStyle(
+                    headerStyle: HeaderStyle(
                       formatButtonVisible: false,
                       titleCentered: true,
-                      titleTextStyle: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-                      leftChevronIcon: Icon(Icons.chevron_left, color: Colors.white70),
-                      rightChevronIcon: Icon(Icons.chevron_right, color: Colors.white70),
+                      titleTextStyle: TextStyle(color: colors.onSurface, fontSize: 16, fontWeight: FontWeight.bold),
+                      leftChevronIcon: Icon(Icons.chevron_left, color: colors.onSurfaceAt(0.7)),
+                      rightChevronIcon: Icon(Icons.chevron_right, color: colors.onSurfaceAt(0.7)),
                     ),
-                    daysOfWeekStyle: const DaysOfWeekStyle(
-                      weekdayStyle: TextStyle(color: Colors.white60, fontSize: 13),
-                      weekendStyle: TextStyle(color: Color(0xFFBB86FC), fontSize: 13),
+                    daysOfWeekStyle: DaysOfWeekStyle(
+                      weekdayStyle: TextStyle(color: colors.onSurfaceAt(0.6), fontSize: 13),
+                      weekendStyle: TextStyle(color: colors.primary, fontSize: 13),
                     ),
                     calendarStyle: CalendarStyle(
-                      defaultTextStyle: const TextStyle(color: Colors.white),
-                      weekendTextStyle: const TextStyle(color: Color(0xFFBB86FC)),
+                      defaultTextStyle: TextStyle(color: colors.onSurface),
+                      weekendTextStyle: TextStyle(color: colors.primary),
                       outsideDaysVisible: false,
-                      selectedDecoration: const BoxDecoration(
-                        color: Color(0xFFBB86FC),
+                      selectedDecoration: BoxDecoration(
+                        color: colors.primary,
                         shape: BoxShape.circle,
                       ),
                       todayDecoration: BoxDecoration(
-                        color: const Color(0xFFBB86FC).withValues(alpha: 0.25),
+                        color: colors.primary.withValues(alpha: 0.25),
                         shape: BoxShape.circle,
                       ),
-                      markerDecoration: const BoxDecoration(
-                        color: Color(0xFF03DAC6),
+                      markerDecoration: BoxDecoration(
+                        color: colors.secondary,
                         shape: BoxShape.circle,
                       ),
                       markersMaxCount: 4,
@@ -169,13 +171,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     children: [
                       Text(
                         DateFormat.yMMMMd(Localizations.localeOf(context).toString()).format(_selectedDay),
-                        style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.bold, fontSize: 15),
+                        style: TextStyle(color: colors.onSurfaceAt(0.7), fontWeight: FontWeight.bold, fontSize: 15),
                       ),
                       if (isLoading)
-                        const SizedBox(
+                        SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(color: Color(0xFFBB86FC), strokeWidth: 2),
+                          child: CircularProgressIndicator(color: colors.primary, strokeWidth: 2),
                         ),
                     ],
                   ),
@@ -188,11 +190,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.event_note, size: 48, color: Colors.white.withValues(alpha: 0.15)),
+                              Icon(Icons.event_note, size: 48, color: colors.onSurfaceAt(0.15)),
                               const SizedBox(height: 12),
                               Text(
                                 l10n.noAppointmentsToday,
-                                style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 14),
+                                style: TextStyle(color: colors.onSurfaceAt(0.4), fontSize: 14),
                                 textAlign: TextAlign.center,
                               ),
                             ],
@@ -215,7 +217,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         floatingActionButton: FloatingActionButton.extended(
           heroTag: 'calendar_fab',
           onPressed: _showAddAppointmentModal,
-          backgroundColor: const Color(0xFFBB86FC),
+          backgroundColor: colors.primary,
           icon: const Icon(Icons.add, color: Colors.white),
           label: Text(
             l10n.addAppointment,
@@ -232,12 +234,12 @@ class _AppointmentCard extends StatelessWidget {
 
   const _AppointmentCard({required this.appointment});
 
-  Color _getStatusColor(String status) {
+  Color _getStatusColor(ColorScheme colors, String status) {
     switch (status) {
       case 'confirmed':
-        return const Color(0xFF03DAC6);
+        return colors.secondary;
       case 'cancelled':
-        return const Color(0xFFCF6679);
+        return colors.error;
       case 'pending':
       default:
         return const Color(0xFFFFB74D);
@@ -257,7 +259,7 @@ class _AppointmentCard extends StatelessWidget {
     }
   }
 
-  Widget _buildConsentFormButton(BuildContext context, AppLocalizations l10n) {
+  Widget _buildConsentFormButton(BuildContext context, AppLocalizations l10n, ColorScheme colors) {
     final hasForm = appointment.consentForms?.isNotEmpty == true;
     final form = hasForm ? appointment.consentForms!.first : null;
 
@@ -284,10 +286,10 @@ class _AppointmentCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-          color: hasForm ? Colors.transparent : const Color(0xFFBB86FC).withValues(alpha: 0.15),
+          color: hasForm ? Colors.transparent : colors.primary.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-              color: hasForm ? Colors.white30 : const Color(0xFFBB86FC).withValues(alpha: 0.5),
+              color: hasForm ? colors.onSurfaceAt(0.3) : colors.primary.withValues(alpha: 0.5),
               width: 1),
         ),
         child: Row(
@@ -296,13 +298,13 @@ class _AppointmentCard extends StatelessWidget {
             Icon(
               hasForm ? Icons.remove_red_eye_outlined : Icons.edit_document,
               size: 12,
-              color: hasForm ? Colors.white70 : const Color(0xFFBB86FC),
+              color: hasForm ? colors.onSurfaceAt(0.7) : colors.primary,
             ),
             const SizedBox(width: 4),
             Text(
               hasForm ? l10n.viewConsentForm : l10n.fillConsentForm,
               style: TextStyle(
-                color: hasForm ? Colors.white70 : const Color(0xFFBB86FC),
+                color: hasForm ? colors.onSurfaceAt(0.7) : colors.primary,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
               ),
@@ -316,17 +318,18 @@ class _AppointmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     final timeStr = DateFormat.Hm(Localizations.localeOf(context).toString()).format(appointment.appointmentDate);
     final customerName = appointment.customer?.name ?? 'Unknown Customer';
-    final statusColor = _getStatusColor(appointment.status);
+    final statusColor = _getStatusColor(colors, appointment.status);
     final statusText = _getStatusText(context, appointment.status);
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: colors.onSurfaceAt(0.04),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: colors.onSurfaceAt(0.06)),
       ),
       child: Row(
         children: [
@@ -334,13 +337,13 @@ class _AppointmentCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFBB86FC).withValues(alpha: 0.1),
+              color: colors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
               timeStr,
-              style: const TextStyle(
-                color: Color(0xFFBB86FC),
+              style: TextStyle(
+                color: colors.primary,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
               ),
@@ -354,8 +357,8 @@ class _AppointmentCard extends StatelessWidget {
               children: [
                 Text(
                   customerName,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: colors.onSurface,
                     fontWeight: FontWeight.bold,
                     fontSize: 17,
                   ),
@@ -365,7 +368,7 @@ class _AppointmentCard extends StatelessWidget {
                   Text(
                     appointment.notes!,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: colors.onSurfaceAt(0.5),
                       fontSize: 13,
                     ),
                     maxLines: 2,
@@ -393,7 +396,7 @@ class _AppointmentCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    _buildConsentFormButton(context, l10n),
+                    _buildConsentFormButton(context, l10n, colors),
                   ],
                 ),
               ],
@@ -401,7 +404,7 @@ class _AppointmentCard extends StatelessWidget {
           ),
           // Actions Menu
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert, color: Colors.white70),
+            icon: Icon(Icons.more_vert, color: colors.onSurfaceAt(0.7)),
             onSelected: (value) {
               if (value == 'delete') {
                 if (appointment.id != null) {
@@ -439,7 +442,7 @@ class _AppointmentCard extends StatelessWidget {
             itemBuilder: (BuildContext context) => [
               PopupMenuItem(
                 value: 'confirmed',
-                child: Text(l10n.statusConfirmed, style: const TextStyle(color: Color(0xFF03DAC6))),
+                child: Text(l10n.statusConfirmed, style: TextStyle(color: colors.secondary)),
               ),
               PopupMenuItem(
                 value: 'pending',
@@ -447,21 +450,21 @@ class _AppointmentCard extends StatelessWidget {
               ),
               PopupMenuItem(
                 value: 'cancelled',
-                child: Text(l10n.statusCancelled, style: const TextStyle(color: Colors.white54)),
+                child: Text(l10n.statusCancelled, style: TextStyle(color: colors.onSurfaceAt(0.54))),
               ),
               const PopupMenuDivider(),
               PopupMenuItem(
                 value: 'take_payment',
-                child: Text(l10n.takePayment, style: const TextStyle(color: Color(0xFF03DAC6))),
+                child: Text(l10n.takePayment, style: TextStyle(color: colors.secondary)),
               ),
               PopupMenuItem(
                 value: 'select_inks',
-                child: Text(l10n.selectUsedInks, style: const TextStyle(color: Color(0xFFBB86FC))),
+                child: Text(l10n.selectUsedInks, style: TextStyle(color: colors.primary)),
               ),
               const PopupMenuDivider(),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'delete',
-                child: Text('Delete / Cancel', style: TextStyle(color: Color(0xFFCF6679))),
+                child: Text('Delete / Cancel', style: TextStyle(color: colors.error)),
               ),
             ],
           ),
@@ -500,20 +503,12 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   }
 
   Future<void> _pickTime() async {
+    // No custom builder: showTimePicker inherits the ambient app theme
+    // (AppTheme.light/dark) automatically, so it follows the user's
+    // light/dark preference instead of being locked to one mode.
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.now(),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFFBB86FC),
-              surface: Color(0xFF1E1E1E),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() {
@@ -524,15 +519,16 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
 
   void _submit() {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     if (_selectedCustomerId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.validationCustomerRequired), backgroundColor: const Color(0xFFCF6679)),
+        SnackBar(content: Text(l10n.validationCustomerRequired), backgroundColor: colors.error),
       );
       return;
     }
     if (_selectedTime == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.validationTimeRequired), backgroundColor: const Color(0xFFCF6679)),
+        SnackBar(content: Text(l10n.validationTimeRequired), backgroundColor: colors.error),
       );
       return;
     }
@@ -554,9 +550,9 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
       );
 
       context.read<AppointmentBloc>().add(AddAppointment(newAppointment));
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.appointmentAdded), backgroundColor: const Color(0xFFBB86FC)),
+        SnackBar(content: Text(l10n.appointmentAdded), backgroundColor: colors.primary),
       );
       Navigator.of(context).pop();
     }
@@ -565,12 +561,13 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     final keyboardSpace = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + keyboardSpace),
       child: Form(
@@ -581,7 +578,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
           children: [
             Text(
               l10n.addAppointment,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.onSurface),
             ),
             const SizedBox(height: 24),
             // Customer Dropdown
@@ -594,14 +591,14 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
 
                 return DropdownButtonFormField<String>(
                   initialValue: _selectedCustomerId,
-                  dropdownColor: const Color(0xFF1E1E1E),
-                  style: const TextStyle(color: Colors.white),
+                  dropdownColor: colors.surfaceContainerHighest,
+                  style: TextStyle(color: colors.onSurface),
                   decoration: InputDecoration(
                     labelText: l10n.selectCustomer,
-                    labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
-                    prefixIcon: const Icon(Icons.person_outline, color: Colors.white54),
+                    labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+                    prefixIcon: Icon(Icons.person_outline, color: colors.onSurfaceAt(0.54)),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.05),
+                    fillColor: colors.onSurfaceAt(0.05),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
@@ -629,19 +626,19 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.05),
+                  color: colors.onSurfaceAt(0.05),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.access_time, color: Colors.white54),
+                    Icon(Icons.access_time, color: colors.onSurfaceAt(0.54)),
                     const SizedBox(width: 12),
                     Text(
                       _selectedTime == null
                           ? l10n.selectTime
                           : _selectedTime!.format(context),
                       style: TextStyle(
-                        color: _selectedTime == null ? Colors.white.withValues(alpha: 0.5) : Colors.white,
+                        color: _selectedTime == null ? colors.onSurfaceAt(0.5) : colors.onSurface,
                         fontSize: 16,
                       ),
                     ),
@@ -654,13 +651,13 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
             TextFormField(
               controller: _notesController,
               maxLines: 3,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: colors.onSurface),
               decoration: InputDecoration(
                 labelText: l10n.notes,
-                labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
-                prefixIcon: const Icon(Icons.note_alt_outlined, color: Colors.white54),
+                labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+                prefixIcon: Icon(Icons.note_alt_outlined, color: colors.onSurfaceAt(0.54)),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.05),
+                fillColor: colors.onSurfaceAt(0.05),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -673,14 +670,14 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                 Expanded(
                   child: TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text(l10n.cancel, style: const TextStyle(color: Colors.white70)),
+                    child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
                   ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFBB86FC),
+                      backgroundColor: colors.primary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),

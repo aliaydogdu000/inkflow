@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../data/models/inventory_model.dart';
 import '../bloc/inventory_bloc.dart';
 import '../../../l10n/app_localizations.dart';
@@ -35,6 +36,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -50,15 +52,15 @@ class _InventoryScreenState extends State<InventoryScreen> {
       body: BlocBuilder<InventoryBloc, InventoryState>(
         builder: (context, state) {
           if (state is InventoryLoading) {
-            return const Center(
-              child: CircularProgressIndicator(color: Color(0xFFBB86FC)),
+            return Center(
+              child: CircularProgressIndicator(color: colors.primary),
             );
           } else if (state is InventoryError) {
             debugPrint('InventoryError: ${state.message}');
             return Center(
               child: Text(
                 state.message,
-                style: const TextStyle(color: Color(0xFFCF6679)),
+                style: TextStyle(color: colors.error),
               ),
             );
           } else if (state is InventoryLoaded) {
@@ -67,7 +69,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
               return Center(
                 child: Text(
                   l10n.noAppointmentsToday, // using a fallback or create a specific empty message
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                  style: TextStyle(color: colors.onSurfaceAt(0.4)),
                 ),
               );
             }
@@ -87,7 +89,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'inventory_fab',
         onPressed: _showAddInkModal,
-        backgroundColor: const Color(0xFFBB86FC),
+        backgroundColor: colors.primary,
         icon: const Icon(Icons.add, color: Colors.white),
         label: Text(
           l10n.addInk,
@@ -106,11 +108,12 @@ class _InkCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+    final colors = Theme.of(context).colorScheme;
+
     // Determine expiration status
     bool isExpired = false;
     bool isExpiringSoon = false;
-    
+
     if (item.expirationDate != null) {
       final now = DateTime.now();
       final diff = item.expirationDate!.difference(now).inDays;
@@ -131,9 +134,9 @@ class _InkCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: colors.onSurfaceAt(0.04),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: colors.onSurfaceAt(0.06)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,7 +148,7 @@ class _InkCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: hexColor,
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white24, width: 2),
+              border: Border.all(color: colors.onSurfaceAt(0.24), width: 2),
             ),
           ),
           const SizedBox(width: 16),
@@ -160,8 +163,8 @@ class _InkCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         "${item.brand ?? ''} - ${item.itemName}",
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: colors.onSurface,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -171,13 +174,13 @@ class _InkCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: isExpired 
-                              ? const Color(0xFFCF6679).withValues(alpha: 0.15)
+                          color: isExpired
+                              ? colors.error.withValues(alpha: 0.15)
                               : const Color(0xFFFFB74D).withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: isExpired 
-                                ? const Color(0xFFCF6679).withValues(alpha: 0.5)
+                            color: isExpired
+                                ? colors.error.withValues(alpha: 0.5)
                                 : const Color(0xFFFFB74D).withValues(alpha: 0.5),
                           ),
                         ),
@@ -187,7 +190,7 @@ class _InkCard extends StatelessWidget {
                             Icon(
                               Icons.warning_amber_rounded,
                               size: 14,
-                              color: isExpired ? const Color(0xFFCF6679) : const Color(0xFFFFB74D),
+                              color: isExpired ? colors.error : const Color(0xFFFFB74D),
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -195,7 +198,7 @@ class _InkCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: isExpired ? const Color(0xFFCF6679) : const Color(0xFFFFB74D),
+                                color: isExpired ? colors.error : const Color(0xFFFFB74D),
                               ),
                             ),
                           ],
@@ -206,23 +209,23 @@ class _InkCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(Icons.numbers, size: 14, color: Colors.white54),
+                    Icon(Icons.numbers, size: 14, color: colors.onSurfaceAt(0.54)),
                     const SizedBox(width: 4),
                     Text(
                       "${l10n.lotNumber}: ${item.lotNumber ?? l10n.notSpecified}",
-                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 13),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(Icons.date_range, size: 14, color: Colors.white54),
+                    Icon(Icons.date_range, size: 14, color: colors.onSurfaceAt(0.54)),
                     const SizedBox(width: 4),
                     Text(
                       "${l10n.expirationDate}: ${item.expirationDate != null ? DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(item.expirationDate!) : l10n.notSpecified}",
                       style: TextStyle(
-                        color: isExpired ? const Color(0xFFCF6679) : Colors.white70, 
+                        color: isExpired ? colors.error : colors.onSurfaceAt(0.7),
                         fontSize: 13,
                         fontWeight: isExpired ? FontWeight.bold : FontWeight.normal,
                       ),
@@ -234,7 +237,7 @@ class _InkCard extends StatelessWidget {
           ),
           // Delete button
           IconButton(
-            icon: const Icon(Icons.delete_outline, color: Colors.white54),
+            icon: Icon(Icons.delete_outline, color: colors.onSurfaceAt(0.54)),
             onPressed: () {
               if (item.id != null) {
                 context.read<InventoryBloc>().add(DeleteInventoryItem(item.id!));
@@ -272,22 +275,14 @@ class _AddInkFormState extends State<_AddInkForm> {
   }
 
   Future<void> _pickDate() async {
+    // No custom builder: showDatePicker inherits the ambient app theme
+    // (AppTheme.light/dark) automatically, so it follows the user's
+    // light/dark preference instead of being locked to one mode.
     final picked = await showDatePicker(
       context: context,
       initialDate: DateTime.now().add(const Duration(days: 365)),
       firstDate: DateTime.now().subtract(const Duration(days: 365)),
       lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFFBB86FC),
-              surface: Color(0xFF1E1E1E),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() {
@@ -298,10 +293,11 @@ class _AddInkFormState extends State<_AddInkForm> {
 
   void _submit() {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     if (_formKey.currentState?.validate() ?? false) {
       if (_selectedExpirationDate == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.validationExpirationDateRequired), backgroundColor: const Color(0xFFCF6679)),
+          SnackBar(content: Text(l10n.validationExpirationDateRequired), backgroundColor: colors.error),
         );
         return;
       }
@@ -322,12 +318,13 @@ class _AddInkFormState extends State<_AddInkForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     final keyboardSpace = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + keyboardSpace),
       child: Form(
@@ -339,7 +336,7 @@ class _AddInkFormState extends State<_AddInkForm> {
             children: [
               Text(
                 l10n.addInk,
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.onSurface),
               ),
               const SizedBox(height: 24),
               // Brand & Name
@@ -348,12 +345,12 @@ class _AddInkFormState extends State<_AddInkForm> {
                   Expanded(
                     child: TextFormField(
                       controller: _brandController,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: colors.onSurface),
                       decoration: InputDecoration(
                         labelText: l10n.brand,
-                        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                        labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: colors.onSurfaceAt(0.05),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       ),
                       validator: (v) => v == null || v.isEmpty ? '*' : null,
@@ -363,12 +360,12 @@ class _AddInkFormState extends State<_AddInkForm> {
                   Expanded(
                     child: TextFormField(
                       controller: _nameController,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: colors.onSurface),
                       decoration: InputDecoration(
                         labelText: l10n.itemName,
-                        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                        labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: colors.onSurfaceAt(0.05),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       ),
                       validator: (v) => v == null || v.isEmpty ? '*' : null,
@@ -384,12 +381,12 @@ class _AddInkFormState extends State<_AddInkForm> {
                     flex: 2,
                     child: TextFormField(
                       controller: _lotController,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: colors.onSurface),
                       decoration: InputDecoration(
                         labelText: l10n.lotNumber,
-                        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                        labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: colors.onSurfaceAt(0.05),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       ),
                       validator: (v) => v == null || v.isEmpty ? '*' : null,
@@ -400,12 +397,12 @@ class _AddInkFormState extends State<_AddInkForm> {
                     flex: 1,
                     child: TextFormField(
                       controller: _hexController,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: colors.onSurface),
                       decoration: InputDecoration(
                         labelText: l10n.hexColor,
-                        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                        labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: colors.onSurfaceAt(0.05),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       ),
                     ),
@@ -420,19 +417,19 @@ class _AddInkFormState extends State<_AddInkForm> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
+                    color: colors.onSurfaceAt(0.05),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.date_range, color: Colors.white54),
+                      Icon(Icons.date_range, color: colors.onSurfaceAt(0.54)),
                       const SizedBox(width: 12),
                       Text(
                         _selectedExpirationDate == null
                             ? l10n.expirationDate
                             : DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(_selectedExpirationDate!),
                         style: TextStyle(
-                          color: _selectedExpirationDate == null ? Colors.white.withValues(alpha: 0.5) : Colors.white,
+                          color: _selectedExpirationDate == null ? colors.onSurfaceAt(0.5) : colors.onSurface,
                           fontSize: 16,
                         ),
                       ),
@@ -446,14 +443,14 @@ class _AddInkFormState extends State<_AddInkForm> {
                   Expanded(
                     child: TextButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l10n.cancel, style: const TextStyle(color: Colors.white70)),
+                      child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFBB86FC),
+                        backgroundColor: colors.primary,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),

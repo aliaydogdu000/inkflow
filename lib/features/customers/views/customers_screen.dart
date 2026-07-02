@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:inkflow/l10n/app_localizations.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../data/models/customer_model.dart';
 import '../bloc/customer_bloc.dart';
 
@@ -48,6 +49,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
 
     return BlocListener<CustomerBloc, CustomerState>(
       listener: (context, state) {
@@ -58,7 +60,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
             ..showSnackBar(
               SnackBar(
                 content: Text(state.message),
-                backgroundColor: const Color(0xFFCF6679),
+                backgroundColor: colors.error,
                 behavior: SnackBarBehavior.floating,
               ),
             );
@@ -72,18 +74,18 @@ class _CustomersScreenState extends State<CustomersScreen> {
           title: Container(
             height: 48,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: colors.onSurfaceAt(0.05),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              border: Border.all(color: colors.onSurfaceAt(0.1)),
             ),
             child: TextField(
               controller: _searchController,
               onChanged: _onSearchChanged,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: colors.onSurface),
               decoration: InputDecoration(
                 hintText: l10n.searchCustomers,
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
-                prefixIcon: const Icon(Icons.search, color: Colors.white54),
+                hintStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+                prefixIcon: Icon(Icons.search, color: colors.onSurfaceAt(0.54)),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
@@ -93,8 +95,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
         body: BlocBuilder<CustomerBloc, CustomerState>(
           builder: (context, state) {
             if (state is CustomerLoading) {
-              return const Center(
-                child: CircularProgressIndicator(color: Color(0xFFBB86FC)),
+              return Center(
+                child: CircularProgressIndicator(color: colors.primary),
               );
             } else if (state is CustomerLoaded) {
               final customers = state.customers;
@@ -104,11 +106,11 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.people_outline, size: 64, color: Colors.white.withValues(alpha: 0.2)),
+                      Icon(Icons.people_outline, size: 64, color: colors.onSurfaceAt(0.2)),
                       const SizedBox(height: 16),
                       Text(
                         l10n.noCustomersFound,
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 16),
+                        style: TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 16),
                       ),
                     ],
                   ),
@@ -133,7 +135,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
         floatingActionButton: FloatingActionButton.extended(
           heroTag: 'customers_fab',
           onPressed: _showAddCustomerModal,
-          backgroundColor: const Color(0xFFBB86FC),
+          backgroundColor: colors.primary,
           icon: const Icon(Icons.add, color: Colors.white),
           label: Text(
             l10n.addCustomer,
@@ -152,22 +154,23 @@ class _CustomerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: colors.onSurfaceAt(0.05),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: colors.onSurfaceAt(0.08)),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 24,
-            backgroundColor: const Color(0xFFBB86FC).withValues(alpha: 0.2),
+            backgroundColor: colors.primary.withValues(alpha: 0.2),
             child: Text(
               customer.name.isNotEmpty ? customer.name[0].toUpperCase() : '?',
-              style: const TextStyle(
-                color: Color(0xFFBB86FC),
+              style: TextStyle(
+                color: colors.primary,
                 fontWeight: FontWeight.bold,
                 fontSize: 20,
               ),
@@ -180,8 +183,8 @@ class _CustomerCard extends StatelessWidget {
               children: [
                 Text(
                   customer.name,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: colors.onSurface,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -190,11 +193,11 @@ class _CustomerCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Icon(Icons.phone, size: 14, color: Colors.white.withValues(alpha: 0.5)),
+                      Icon(Icons.phone, size: 14, color: colors.onSurfaceAt(0.5)),
                       const SizedBox(width: 6),
                       Text(
                         customer.phone!,
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 14),
+                        style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 14),
                       ),
                     ],
                   ),
@@ -203,11 +206,11 @@ class _CustomerCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Icon(Icons.email_outlined, size: 14, color: Colors.white.withValues(alpha: 0.5)),
+                      Icon(Icons.email_outlined, size: 14, color: colors.onSurfaceAt(0.5)),
                       const SizedBox(width: 6),
                       Text(
                         customer.email!,
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 14),
+                        style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 14),
                       ),
                     ],
                   ),
@@ -216,7 +219,7 @@ class _CustomerCard extends StatelessWidget {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline, color: Color(0xFFCF6679)),
+            icon: Icon(Icons.delete_outline, color: colors.error),
             onPressed: () {
               if (customer.id != null) {
                 context.read<CustomerBloc>().add(DeleteCustomer(customer.id!));
@@ -259,12 +262,13 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
       );
 
       context.read<CustomerBloc>().add(AddCustomer(newCustomer));
-      
+
       final l10n = AppLocalizations.of(context)!;
+      final colors = Theme.of(context).colorScheme;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.customerAdded),
-          backgroundColor: const Color(0xFFBB86FC),
+          backgroundColor: colors.primary,
         )
       );
 
@@ -275,12 +279,13 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     final keyboardSpace = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + keyboardSpace),
       child: Form(
@@ -291,10 +296,11 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
           children: [
             Text(
               l10n.addCustomer,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.onSurface),
             ),
             const SizedBox(height: 24),
             _buildTextField(
+              colors: colors,
               controller: _nameController,
               label: l10n.name,
               icon: Icons.person_outline,
@@ -305,6 +311,7 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
             ),
             const SizedBox(height: 16),
             _buildTextField(
+              colors: colors,
               controller: _phoneController,
               label: l10n.phone,
               icon: Icons.phone_outlined,
@@ -312,6 +319,7 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
             ),
             const SizedBox(height: 16),
             _buildTextField(
+              colors: colors,
               controller: _emailController,
               label: l10n.email,
               icon: Icons.email_outlined,
@@ -323,14 +331,14 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
                 Expanded(
                   child: TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text(l10n.cancel, style: const TextStyle(color: Colors.white70)),
+                    child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
                   ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFBB86FC),
+                      backgroundColor: colors.primary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -347,6 +355,7 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
   }
 
   Widget _buildTextField({
+    required ColorScheme colors,
     required TextEditingController controller,
     required String label,
     required IconData icon,
@@ -357,13 +366,13 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
       controller: controller,
       keyboardType: keyboardType,
       validator: validator,
-      style: const TextStyle(color: Colors.white),
+      style: TextStyle(color: colors.onSurface),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
-        prefixIcon: Icon(icon, color: Colors.white54),
+        labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+        prefixIcon: Icon(icon, color: colors.onSurfaceAt(0.54)),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.05),
+        fillColor: colors.onSurfaceAt(0.05),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../data/models/appointment_model.dart';
 import '../../inventory/bloc/inventory_bloc.dart';
 import '../bloc/appointment_bloc.dart';
@@ -47,11 +48,12 @@ class _SelectInksSheetState extends State<SelectInksSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+    final colors = Theme.of(context).colorScheme;
+
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.all(24),
       height: MediaQuery.of(context).size.height * 0.7,
@@ -64,26 +66,26 @@ class _SelectInksSheetState extends State<SelectInksSheet> {
         children: [
           Text(
             l10n.selectUsedInks,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.onSurface),
           ),
           const SizedBox(height: 16),
           Expanded(
             child: BlocBuilder<InventoryBloc, InventoryState>(
               builder: (context, state) {
                 if (state is InventoryLoading) {
-                  return const Center(child: CircularProgressIndicator(color: Color(0xFFBB86FC)));
+                  return Center(child: CircularProgressIndicator(color: colors.primary));
                 } else if (state is InventoryLoaded) {
                   final items = state.inventory;
                   if (items.isEmpty) {
-                    return Center(child: Text("No inks found in inventory.", style: TextStyle(color: Colors.white.withValues(alpha: 0.5))));
+                    return Center(child: Text("No inks found in inventory.", style: TextStyle(color: colors.onSurfaceAt(0.5))));
                   }
-                  
+
                   return ListView.builder(
                     itemCount: items.length,
                     itemBuilder: (context, index) {
                       final ink = items[index];
                       final isSelected = _selectedInkIds.contains(ink.id);
-                      
+
                       Color hexColor = Colors.grey;
                       if (ink.hexColor != null && ink.hexColor!.length >= 6) {
                         try {
@@ -93,17 +95,17 @@ class _SelectInksSheetState extends State<SelectInksSheet> {
 
                       return CheckboxListTile(
                         value: isSelected,
-                        activeColor: const Color(0xFFBB86FC),
+                        activeColor: colors.primary,
                         checkColor: Colors.white,
-                        title: Text("${ink.brand ?? ''} - ${ink.itemName}", style: const TextStyle(color: Colors.white)),
-                        subtitle: Text("LOT: ${ink.lotNumber ?? ''}", style: const TextStyle(color: Colors.white54)),
+                        title: Text("${ink.brand ?? ''} - ${ink.itemName}", style: TextStyle(color: colors.onSurface)),
+                        subtitle: Text("LOT: ${ink.lotNumber ?? ''}", style: TextStyle(color: colors.onSurfaceAt(0.54))),
                         secondary: Container(
                           width: 24,
                           height: 24,
                           decoration: BoxDecoration(
                             color: hexColor,
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white24),
+                            border: Border.all(color: colors.onSurfaceAt(0.24)),
                           ),
                         ),
                         onChanged: (val) {
@@ -126,7 +128,7 @@ class _SelectInksSheetState extends State<SelectInksSheet> {
           const SizedBox(height: 16),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFBB86FC),
+              backgroundColor: colors.primary,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),

@@ -4,15 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../data/models/subscription_info.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../bloc/subscription_bloc.dart';
-
-const _kBackground = Color(0xFF0D0D0D);
-const _kPrimary = Color(0xFFBB86FC);
-const _kSecondary = Color(0xFF03DAC6);
-const _kError = Color(0xFFCF6679);
 
 // TODO: replace with the real hosted legal documents before store submission.
 const _kTermsUrl = 'https://inkflow.app/terms';
@@ -50,16 +46,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: _kBackground,
       body: BlocConsumer<SubscriptionBloc, SubscriptionState>(
         listener: (context, state) {
           if (state is SubscriptionExpired && state.error != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(_errorText(l10n, state.error!)),
-                backgroundColor: _kError.withValues(alpha: 0.9),
+                backgroundColor: colors.error.withValues(alpha: 0.9),
               ),
             );
           }
@@ -79,13 +75,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _buildHeader(l10n),
+                        _buildHeader(l10n, colors),
                         const SizedBox(height: 24),
-                        _buildFeatureList(l10n),
+                        _buildFeatureList(l10n, colors),
                         const SizedBox(height: 24),
-                        _buildPlanSelector(l10n, expired),
+                        _buildPlanSelector(l10n, colors, expired),
                         const SizedBox(height: 24),
-                        _buildSubscribeButton(l10n, expired, isBusy),
+                        _buildSubscribeButton(l10n, colors, expired, isBusy),
                         const SizedBox(height: 12),
                         TextButton(
                           onPressed: isBusy
@@ -96,12 +92,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           child: Text(
                             l10n.paywallRestore,
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.7),
+                              color: colors.onSurfaceAt(0.7),
                             ),
                           ),
                         ),
                         const SizedBox(height: 8),
-                        _buildFooter(l10n, isBusy),
+                        _buildFooter(l10n, colors, isBusy),
                       ],
                     ),
                   ),
@@ -114,31 +110,31 @@ class _PaywallScreenState extends State<PaywallScreen> {
     );
   }
 
-  Widget _buildHeader(AppLocalizations l10n) {
+  Widget _buildHeader(AppLocalizations l10n, ColorScheme colors) {
     return Column(
       children: [
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: _kPrimary.withValues(alpha: 0.1),
+            color: colors.primary.withValues(alpha: 0.1),
             boxShadow: [
               BoxShadow(
-                color: _kPrimary.withValues(alpha: 0.4),
+                color: colors.primary.withValues(alpha: 0.4),
                 blurRadius: 24,
               ),
             ],
           ),
-          child: const Icon(Icons.workspace_premium_rounded,
-              size: 48, color: _kPrimary),
+          child: Icon(Icons.workspace_premium_rounded,
+              size: 48, color: colors.primary),
         ),
         const SizedBox(height: 16),
         Text(
           l10n.paywallTitle,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: colors.onSurface,
             letterSpacing: 1.2,
           ),
         ),
@@ -148,14 +144,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 15,
-            color: Colors.white.withValues(alpha: 0.7),
+            color: colors.onSurfaceAt(0.7),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildFeatureList(AppLocalizations l10n) {
+  Widget _buildFeatureList(AppLocalizations l10n, ColorScheme colors) {
     final features = [
       l10n.paywallFeatureAppointments,
       l10n.paywallFeatureConsent,
@@ -169,15 +165,15 @@ class _PaywallScreenState extends State<PaywallScreen> {
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
               children: [
-                const Icon(Icons.check_circle_rounded,
-                    size: 20, color: _kSecondary),
+                Icon(Icons.check_circle_rounded,
+                    size: 20, color: colors.secondary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     feature,
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: colors.onSurfaceAt(0.85),
                     ),
                   ),
                 ),
@@ -188,7 +184,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
     );
   }
 
-  Widget _buildPlanSelector(AppLocalizations l10n, SubscriptionExpired state) {
+  Widget _buildPlanSelector(
+      AppLocalizations l10n, ColorScheme colors, SubscriptionExpired state) {
     SubscriptionOffer? offerFor(SubscriptionPlan plan) {
       for (final offer in state.offers) {
         if (offer.plan == plan) return offer;
@@ -206,13 +203,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
             decoration: BoxDecoration(
               color: selected
-                  ? _kPrimary.withValues(alpha: 0.15)
-                  : Colors.white.withValues(alpha: 0.04),
+                  ? colors.primary.withValues(alpha: 0.15)
+                  : colors.onSurfaceAt(0.04),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: selected
-                    ? _kPrimary
-                    : Colors.white.withValues(alpha: 0.08),
+                    ? colors.primary
+                    : colors.onSurfaceAt(0.08),
                 width: selected ? 1.5 : 1,
               ),
             ),
@@ -223,15 +220,15 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: _kSecondary.withValues(alpha: 0.15),
+                      color: colors.secondary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       badge,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: _kSecondary,
+                        color: colors.secondary,
                       ),
                     ),
                   ),
@@ -243,8 +240,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: selected
-                        ? Colors.white
-                        : Colors.white.withValues(alpha: 0.8),
+                        ? colors.onSurface
+                        : colors.onSurfaceAt(0.8),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -256,8 +253,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         ? FontWeight.bold
                         : FontWeight.normal,
                     color: selected
-                        ? _kPrimary
-                        : Colors.white.withValues(alpha: 0.6),
+                        ? colors.primary
+                        : colors.onSurfaceAt(0.6),
                   ),
                 ),
               ],
@@ -279,6 +276,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   Widget _buildSubscribeButton(
     AppLocalizations l10n,
+    ColorScheme colors,
     SubscriptionExpired state,
     bool isBusy,
   ) {
@@ -294,14 +292,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: _kPrimary.withValues(alpha: 0.3),
+            color: colors.primary.withValues(alpha: 0.3),
             blurRadius: 16,
           ),
         ],
       ),
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: _kPrimary,
+          backgroundColor: colors.primary,
           foregroundColor: Colors.black,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -329,12 +327,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
     );
   }
 
-  Widget _buildFooter(AppLocalizations l10n, bool isBusy) {
+  Widget _buildFooter(AppLocalizations l10n, ColorScheme colors, bool isBusy) {
     final linkStyle = TextStyle(
       fontSize: 12,
-      color: Colors.white.withValues(alpha: 0.5),
+      color: colors.onSurfaceAt(0.5),
       decoration: TextDecoration.underline,
-      decorationColor: Colors.white.withValues(alpha: 0.3),
+      decorationColor: colors.onSurfaceAt(0.3),
     );
 
     return Column(
@@ -359,10 +357,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
               ? null
               : () =>
                   context.read<AuthBloc>().add(const SignOutRequested()),
-          icon: const Icon(Icons.logout_rounded, size: 16, color: _kError),
+          icon: Icon(Icons.logout_rounded, size: 16, color: colors.error),
           label: Text(
             l10n.signOut,
-            style: const TextStyle(fontSize: 13, color: _kError),
+            style: TextStyle(fontSize: 13, color: colors.error),
           ),
         ),
       ],
@@ -377,6 +375,7 @@ class _GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
@@ -384,9 +383,9 @@ class _GlassCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(28),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: colors.onSurfaceAt(0.05),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: colors.onSurfaceAt(0.08)),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.3),

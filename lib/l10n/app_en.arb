@@ -153,5 +153,14 @@
     }
   },
   "settingsLanguage": "Language",
-  "settingsLanguageAutomatic": "Automatic (device language)"
+  "settingsLanguageAutomatic": "Automatic (device language)",
+  "settingsCurrency": "Currency",
+  "currencyTRY": "Turkish Lira",
+  "currencyUSD": "US Dollar",
+  "currencyEUR": "Euro",
+  "settingsAppearance": "Appearance",
+  "settingsTheme": "Theme",
+  "themeSystem": "Automatic (device setting)",
+  "themeLight": "Light",
+  "themeDark": "Dark"
 }

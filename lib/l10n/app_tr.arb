@@ -153,5 +153,14 @@
     }
   },
   "settingsLanguage": "Dil",
-  "settingsLanguageAutomatic": "Otomatik (cihaz dili)"
+  "settingsLanguageAutomatic": "Otomatik (cihaz dili)",
+  "settingsCurrency": "Para Birimi",
+  "currencyTRY": "Türk Lirası",
+  "currencyUSD": "Amerikan Doları",
+  "currencyEUR": "Euro",
+  "settingsAppearance": "Görünüm",
+  "settingsTheme": "Tema",
+  "themeSystem": "Otomatik (cihaz ayarı)",
+  "themeLight": "Açık",
+  "themeDark": "Koyu"
 }

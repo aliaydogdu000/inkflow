@@ -19,7 +19,9 @@ import 'data/repositories/studio_repository.dart';
 import 'data/repositories/subscription_repository.dart';
 import 'features/inventory/bloc/inventory_bloc.dart';
 import 'features/finance/bloc/payment_bloc.dart';
+import 'core/theme/app_theme.dart';
 import 'features/settings/bloc/studio_bloc.dart';
+import 'features/settings/bloc/theme_cubit.dart';
 import 'features/subscription/bloc/subscription_bloc.dart';
 import 'features/subscription/views/paywall_screen.dart';
 import 'features/auth/views/login_screen.dart';
@@ -116,41 +118,38 @@ class InkFlowApp extends StatelessWidget {
               repository: context.read<StudioRepository>(),
             ),
           ),
+          BlocProvider(create: (_) => ThemeCubit()),
         ],
-      child: MaterialApp(
-        title: 'InkFlow',
-        debugShowCheckedModeBanner: false,
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, themeMode) {
+          return MaterialApp(
+            title: 'InkFlow',
+            debugShowCheckedModeBanner: false,
 
-        // ── Localization ──
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-        ],
-        supportedLocales: const [
-          Locale('en'),
-          Locale('tr'),
-        ],
-        localeResolutionCallback: (deviceLocale, supportedLocales) {
-          if (deviceLocale != null && deviceLocale.languageCode == 'tr') {
-            return const Locale('tr');
-          }
-          return const Locale('en');
+            // ── Localization ──
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            supportedLocales: const [
+              Locale('en'),
+              Locale('tr'),
+            ],
+            localeResolutionCallback: (deviceLocale, supportedLocales) {
+              if (deviceLocale != null && deviceLocale.languageCode == 'tr') {
+                return const Locale('tr');
+              }
+              return const Locale('en');
+            },
+
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: themeMode,
+            home: const _AppGate(),
+          );
         },
-
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          scaffoldBackgroundColor: const Color(0xFF0D0D0D),
-          colorScheme: const ColorScheme.dark(
-            primary: Color(0xFFBB86FC),
-            secondary: Color(0xFF03DAC6),
-            surface: Color(0xFF1E1E1E),
-            error: Color(0xFFCF6679),
-          ),
-          fontFamily: 'Roboto',
-        ),
-        home: const _AppGate(),
       ),
       ),
     );
@@ -211,10 +210,10 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Color(0xFF0D0D0D),
+    final colors = Theme.of(context).colorScheme;
+    return Scaffold(
       body: Center(
-        child: CircularProgressIndicator(color: Color(0xFFBB86FC)),
+        child: CircularProgressIndicator(color: colors.primary),
       ),
     );
   }
@@ -227,8 +226,8 @@ class _SubscriptionRetryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D0D),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -236,19 +235,19 @@ class _SubscriptionRetryScreen extends StatelessWidget {
             Icon(
               Icons.cloud_off_rounded,
               size: 56,
-              color: Colors.white.withValues(alpha: 0.4),
+              color: colors.onSurfaceAt(0.4),
             ),
             const SizedBox(height: 16),
             Text(
               l10n.subscriptionCheckFailed,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+              style: TextStyle(color: colors.onSurfaceAt(0.7)),
             ),
             const SizedBox(height: 24),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFBB86FC),
-                foregroundColor: Colors.black,
+                backgroundColor: colors.primary,
+                foregroundColor: colors.onPrimary,
               ),
               onPressed: () => context
                   .read<SubscriptionBloc>()
@@ -260,7 +259,7 @@ class _SubscriptionRetryScreen extends StatelessWidget {
                   context.read<AuthBloc>().add(const SignOutRequested()),
               child: Text(
                 l10n.signOut,
-                style: const TextStyle(color: Color(0xFFCF6679)),
+                style: TextStyle(color: colors.error),
               ),
             ),
           ],

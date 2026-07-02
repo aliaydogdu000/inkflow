@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:inkflow/l10n/app_localizations.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../customers/views/customers_screen.dart';
 import '../../appointments/views/calendar_screen.dart';
 import '../../inbox/views/inbox_screen.dart';
@@ -27,6 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
 
     // Define the destinations with labels and icons
     final destinations = [
@@ -72,7 +74,6 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D0D),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWideScreen = constraints.maxWidth >= 600;
@@ -81,15 +82,18 @@ class _HomeScreenState extends State<HomeScreen> {
             return Row(
               children: [
                 NavigationRail(
-                  backgroundColor: const Color(0xFF121212),
+                  backgroundColor: colors.surfaceContainerHighest,
                   selectedIndex: _selectedIndex,
                   onDestinationSelected: _onDestinationSelected,
                   labelType: NavigationRailLabelType.all,
-                  indicatorColor: const Color(0xFFBB86FC).withValues(alpha: 0.2),
-                  selectedIconTheme: const IconThemeData(color: Color(0xFFBB86FC)),
-                  unselectedIconTheme: const IconThemeData(color: Colors.white70),
-                  selectedLabelTextStyle: const TextStyle(color: Color(0xFFBB86FC), fontWeight: FontWeight.bold),
-                  unselectedLabelTextStyle: const TextStyle(color: Colors.white70),
+                  indicatorColor: colors.primary.withValues(alpha: 0.2),
+                  selectedIconTheme: IconThemeData(color: colors.primary),
+                  unselectedIconTheme:
+                      IconThemeData(color: colors.onSurfaceAt(0.7)),
+                  selectedLabelTextStyle:
+                      TextStyle(color: colors.primary, fontWeight: FontWeight.bold),
+                  unselectedLabelTextStyle:
+                      TextStyle(color: colors.onSurfaceAt(0.7)),
                   destinations: destinations.map((dest) {
                     return NavigationRailDestination(
                       icon: Icon(dest.icon),
@@ -99,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   }).toList(),
                 ),
                 // Divider
-                Container(width: 1, color: Colors.white.withValues(alpha: 0.1)),
+                Container(width: 1, color: colors.onSurfaceAt(0.1)),
                 // Main content
                 Expanded(
                   child: IndexedStack(
@@ -125,14 +129,14 @@ class _HomeScreenState extends State<HomeScreen> {
           }
 
           return NavigationBar(
-            backgroundColor: const Color(0xFF121212),
-            indicatorColor: const Color(0xFFBB86FC).withValues(alpha: 0.2),
+            backgroundColor: colors.surfaceContainerHighest,
+            indicatorColor: colors.primary.withValues(alpha: 0.2),
             selectedIndex: _selectedIndex,
             onDestinationSelected: _onDestinationSelected,
             destinations: destinations.map((dest) {
               return NavigationDestination(
-                icon: Icon(dest.icon, color: Colors.white70),
-                selectedIcon: Icon(dest.selectedIcon, color: const Color(0xFFBB86FC)),
+                icon: Icon(dest.icon, color: colors.onSurfaceAt(0.7)),
+                selectedIcon: Icon(dest.selectedIcon, color: colors.primary),
                 label: dest.label,
               );
             }).toList(),

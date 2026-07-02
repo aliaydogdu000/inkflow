@@ -419,4 +419,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguageAutomatic => 'Automatic (device language)';
+
+  @override
+  String get settingsCurrency => 'Currency';
+
+  @override
+  String get currencyTRY => 'Turkish Lira';
+
+  @override
+  String get currencyUSD => 'US Dollar';
+
+  @override
+  String get currencyEUR => 'Euro';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get themeSystem => 'Automatic (device setting)';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 }

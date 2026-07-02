@@ -68,7 +68,8 @@ UI (views)  →  BLoC (event/state)  →  Repository  →  Supabase (PostgREST +
 | Inbox (appointment_requests, onay/red) | ✅ |
 | Inventory (mürekkep: marka, lot no, SKT, açılma tarihi, soft delete) | ✅ |
 | Finance (payments: tutar, tip, yöntem) | ✅ |
-| Settings | 🔶 iskelet |
+| Settings | ✅ (hesap, stüdyo adı, para birimi, abonelik durumu, dil, tema, sign-out) |
+| Tema (Light/Dark) | ✅ Settings'ten seçilebilir, tüm ekranlar theme-aware |
 
 ---
 
