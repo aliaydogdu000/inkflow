@@ -152,7 +152,7 @@ AuthState kontrolü:
 ### 5.3 Geliştirme Yol Haritası
 
 **Faz 0 — Monetizasyon Temeli (İlk sprint'ler)** ✅ TAMAMLANDI (2026-07-02)
-1. ✅ RevenueCat + PaywallScreen + `_AppGate` (Bölüm 4 mimarisi). API key'ler `--dart-define=REVENUECAT_APPLE_KEY / REVENUECAT_GOOGLE_KEY` ile verilir; key yokken DB-tabanlı 14 gün trial fallback çalışır. `studios` tablosuna `subscription_status/trial_ends_at/subscription_expires_at` eklendi; client bu kolonları GÜNCELLEYEMEZ (kolon-bazlı GRANT). Bekleyen: RevenueCat hesabı + ürünlerin oluşturulması, webhook → Edge Function senkronu, gerçek Terms/Privacy URL'leri (`paywall_screen.dart` içindeki TODO).
+1. ✅ RevenueCat + PaywallScreen + `_AppGate` (Bölüm 4 mimarisi). API key'ler `--dart-define=REVENUECAT_APPLE_KEY / REVENUECAT_GOOGLE_KEY` ile verilir; key yokken DB-tabanlı 14 gün trial fallback çalışır. `studios` tablosuna `subscription_status/trial_ends_at/subscription_expires_at` eklendi; client bu kolonları GÜNCELLEYEMEZ (kolon-bazlı GRANT). RevenueCat Test Store üzerinden uçtan uca doğrulandı (2026-07-02): trial bitişi → paywall kilidi → satın alma → otomatik kilit açma. Bekleyen: gerçek App Store Connect / Google Play Console ürünleri (şu an yalnızca RevenueCat Test Store bağlı), webhook → Edge Function senkronu, gerçek Terms/Privacy URL'leri (`paywall_screen.dart` içindeki TODO).
 2. ✅ Settings ekranı: hesap (email), stüdyo adı düzenleme (`StudioBloc`), abonelik durumu, dil, sign-out.
 
 **Faz 1 — Parite Kritikleri (MVP+)**
@@ -180,10 +180,22 @@ AuthState kontrolü:
 
 ## 6. YENİ TABLO / ÖZELLİK EKLEME KONTROL LİSTESİ
 1. [ ] Tabloda `studio_id uuid DEFAULT current_studio_id()` var mı? (public booking gibi anon akışlar hariç)
-2. [ ] RLS aktif + 4 CRUD policy + `authenticated` GRANT yazıldı mı?
+2. [ ] RLS aktif + 4 CRUD policy + `authenticated` GRANT yazıldı mı? **Yeni bir Storage bucket'ı kullanılıyorsa `storage.objects` için de aynı kural geçerli** — bucket `public: true` olsa bile yazma (insert/update/delete) işlemleri RLS policy olmadan reddedilir (bkz. `docs/CHANGELOG.md` 2026-07-02, imza yükleme hatası).
 3. [ ] Migration `apply_migration` ile isimlendirilerek uygulandı mı? Supabase advisors (security) tarandı mı?
 4. [ ] Model: Equatable + fromJson/toJson/copyWith, toJson null alan göndermiyor mu?
 5. [ ] Repository → BLoC → View zinciri kuruldu mu, UI'da business logic sızıntısı yok mu?
 6. [ ] EN + TR l10n anahtarları eklendi mi?
 7. [ ] Loading/Error/Empty durumları işlendi mi? `context.mounted` kontrolleri var mı?
-8. [ ] Compliance matrisi (Bölüm 3) etkileniyor mu? Etkileniyorsa hangi maddeyle karşılandı?
+8. [ ] Yeni bir `showDialog`/`showModalBottomSheet` içeriği kendi `TextEditingController`'ını mı yönetiyor? Öyleyse controller'ı ayrı bir `StatefulWidget`'ta `initState`/`dispose` ile yönet — `await showDialog()` döndükten hemen sonra dispose etmek, kapanış animasyonu sürerken widget'ı kırar.
+9. [ ] Yeni bir `ListTile`/`CheckboxListTile`/`SwitchListTile`, arka plan rengi olan bir `Container`/`DecoratedBox`'a doğrudan mı sarılıyor? Öyleyse `Material(type: MaterialType.transparency)` ile sarmala (aksi halde ripple efekti görünmez olur).
+10. [ ] Yeni ekran diğer sekmelerle tutarlı `Scaffold` + `AppBar` kullanıyor mu? (AppBar olmadan dynamic island/status bar ile içerik çakışır.)
+11. [ ] Compliance matrisi (Bölüm 3) etkileniyor mu? Etkileniyorsa hangi maddeyle karşılandı?
+
+---
+
+## 7. COMMIT ÖNCESİ DÖKÜMANTASYON KURALI (ZORUNLU)
+**Her `git commit`'ten önce `docs/CHANGELOG.md`'ye bir girdi eklenir.** Girdi formatı: tarih başlığı, ne değişti/neden değişti (kullanıcı-görünür özet, kod diff'i değil), hangi katmanları etkilediği (Flutter / DB / Storage), ve varsa test kapsamı. En yeni girdi dosyanın en üstüne eklenir.
+
+- Bu adım commit'ten AYRI bir adım değildir — commit akışının bir parçasıdır. Commit hazırlanırken CHANGELOG girdisi de aynı commit'e dahil edilir.
+- Amaç: `git log` mesajları teknik/kısa kalabilir; CHANGELOG ise "neden" ve "hangi hata neydi, nasıl bulundu" gibi bağlamı kalıcı olarak taşır — özellikle bu oturumdaki gibi test sırasında bulunan gerçek hatalar için.
+- Bu kural bizzat bu oturumda, kullanıcının isteğiyle eklenmiştir (2026-07-02).

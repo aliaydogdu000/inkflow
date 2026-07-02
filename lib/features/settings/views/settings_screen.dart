@@ -29,45 +29,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _showEditStudioNameDialog(String currentName) async {
-    final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController(text: currentName);
     final bloc = context.read<StudioBloc>();
 
     final newName = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: _kSurface,
-        title: Text(l10n.settingsStudioName,
-            style: const TextStyle(color: Colors.white)),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.06),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.cancel,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
-          ),
-          TextButton(
-            onPressed: () =>
-                Navigator.of(dialogContext).pop(controller.text.trim()),
-            child: Text(l10n.save, style: const TextStyle(color: _kPrimary)),
-          ),
-        ],
-      ),
+      builder: (_) => _EditStudioNameDialog(currentName: currentName),
     );
 
-    controller.dispose();
     if (newName != null && newName.isNotEmpty && newName != currentName) {
       bloc.add(UpdateStudioName(newName));
     }
@@ -227,6 +195,69 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
+/// Owns its TextEditingController's lifecycle via State.dispose(), which
+/// Flutter calls only once the dialog's exit transition truly finishes —
+/// unlike disposing a controller right after `await showDialog()` returns,
+/// which races the still-animating TextField and crashes.
+class _EditStudioNameDialog extends StatefulWidget {
+  final String currentName;
+
+  const _EditStudioNameDialog({required this.currentName});
+
+  @override
+  State<_EditStudioNameDialog> createState() => _EditStudioNameDialogState();
+}
+
+class _EditStudioNameDialogState extends State<_EditStudioNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.currentName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      backgroundColor: _kSurface,
+      title: Text(l10n.settingsStudioName,
+          style: const TextStyle(color: Colors.white)),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        style: const TextStyle(color: Colors.white),
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: Colors.white.withValues(alpha: 0.06),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel,
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: Text(l10n.save, style: const TextStyle(color: _kPrimary)),
+        ),
+      ],
+    );
+  }
+}
+
 class _SectionHeader extends StatelessWidget {
   final String title;
 
@@ -262,7 +293,14 @@ class _SettingsCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
-      child: Column(children: children),
+      // Material(transparency) so ListTile ink splashes paint above the
+      // DecoratedBox background instead of being hidden behind it.
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: children),
+      ),
     );
   }
 }

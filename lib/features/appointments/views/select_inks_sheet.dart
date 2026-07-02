@@ -55,7 +55,11 @@ class _SelectInksSheetState extends State<SelectInksSheet> {
       ),
       padding: const EdgeInsets.all(24),
       height: MediaQuery.of(context).size.height * 0.7,
-      child: Column(
+      // Material(transparency) so CheckboxListTile ink splashes paint above
+      // the DecoratedBox background instead of being hidden behind it.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
@@ -130,6 +134,7 @@ class _SelectInksSheetState extends State<SelectInksSheet> {
             child: Text(l10n.save, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           ),
         ],
+        ),
       ),
     );
   }

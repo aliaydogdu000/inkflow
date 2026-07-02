@@ -14,7 +14,18 @@ class InboxScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return BlocConsumer<InboxBloc, InboxState>(
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          l10n.navInbox,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        centerTitle: true,
+      ),
+      body: BlocConsumer<InboxBloc, InboxState>(
       listener: (context, state) {
         if (state is InboxActionSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -164,6 +175,7 @@ class InboxScreen extends StatelessWidget {
 
         return const SizedBox.shrink();
       },
+      ),
     );
   }
 }

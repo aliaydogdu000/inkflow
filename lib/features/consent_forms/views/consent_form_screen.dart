@@ -247,11 +247,16 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
       ),
-      child: SwitchListTile(
+      // Material(transparency) so SwitchListTile ink splashes paint above
+      // the DecoratedBox background instead of being hidden behind it.
+      child: Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile(
         title: Text(title, style: const TextStyle(color: Colors.white, fontSize: 15)),
         value: value,
         onChanged: onChanged,
         activeThumbColor: const Color(0xFF03DAC6),
+        ),
       ),
     );
   }
