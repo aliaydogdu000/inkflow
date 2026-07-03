@@ -4,6 +4,31 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-07-03 — Faz 1: Email randevu hatırlatıcıları (Resend + pg_cron)
+
+Kullanıcı Faz 1 kapsamını değiştirdi: depozito ödemesi şimdilik uygulamadan tamamen çıkarıldı, hatırlatıcılar SMS yerine Email + WhatsApp olacak. Bu turda yalnızca Email tarafı ele alındı (kullanıcı isteğiyle WhatsApp sonraya bırakıldı).
+
+### Mimari
+- **DB:** `pg_cron` + `pg_net` extension'ları etkinleştirildi. `appointments.reminder_sent_at timestamptz` kolonu eklendi (hatırlatma gönderilen randevuları işaretlemek ve tekrar göndermemek için).
+- **Secret yönetimi (Supabase Vault):** PostgREST `vault` şemasını hiç expose etmiyor, bu yüzden Edge Function'ların secret okuyabilmesi için `public.get_vault_secret(secret_name text)` adında SECURITY DEFINER bir RPC köprüsü yazıldı — yalnızca `service_role` EXECUTE edebiliyor (`anon`/`authenticated`'dan REVOKE edildi). İki secret Vault'a eklendi: `cron_secret` (rastgele üretilen, cron çağrısını doğrulamak için) ve `resend_api_key` (kullanıcının kendi Resend hesabından, yalnızca bir kez `vault.create_secret()` ile yazıldı — bir daha hiç SELECT ile geri okunmadı/gösterilmedi).
+- **Edge Function `send-appointment-reminders`** (`verify_jwt=false`, custom `x-cron-secret` header ile korunuyor): 23-25 saat sonrasına düşen, `status='confirmed'` ve `reminder_sent_at IS NULL` randevuları tarar (saatte bir çalıştığı için örtüşen pencere — kaçırma riskini engelliyor). Her randevu için müşterinin email'i varsa Resend API'ye (`https://api.resend.com/emails`) bilingual (TR/EN, `studios.currency`'den türetilen locale) bir HTML email gönderiyor, başarılıysa `reminder_sent_at`'i güncelliyor. Email'i olmayan müşteriler `skippedNoEmail` olarak sayılıp atlanıyor (WhatsApp tarafı gelince onlar için ikinci bir kanal denenecek).
+- **`pg_cron` job'ı** (`send-appointment-reminders-hourly`, `0 * * * *`): `net.http_post` ile Edge Function'ı tetikliyor, `x-cron-secret` header'ını Vault'tan alt sorguyla dolduruyor — secret hiçbir sorgu sonucunda görünür hale gelmiyor.
+- **GRANT'ler:** bu projede hiçbir role varsayılan tablo erişimi olmadığı kuralı gereği, `service_role`'a `appointments` (select, update) ve `customers` (select) için açık GRANT eklendi.
+
+### Güvenlik notu (önemli ders)
+- Kullanıcı Resend API key'ini paylaşırken açıkça "bu key'i bir daha asla gösterme" talimatı verdi. Bu talimat uygulama süresince (ve sonrasında) korundu: key yalnızca `vault.create_secret()` çağrısının parametresi olarak bir kez kullanıldı, hiçbir committed dosyaya, transcript'e veya SQL SELECT sonucuna yazılmadı.
+- Test sırasında Vault'tan okunan `cron_secret`'ı bir curl komutuna gömmeye çalışıldığında, Claude Code'un otomatik credential-leakage sınıflandırıcısı bunu reddetti. Bunun üzerine test yöntemi tamamen SQL-only bir yaklaşıma çevrildi: secret `net.http_post`'un `headers` parametresine alt sorgu olarak veriliyor (asla SELECT ile ekrana basılmadan), sonuç `net._http_response` tablosundan yalnızca `request_id` ile ayrı bir sorguda okunuyor. Bu pattern, secret gerektiren her test için standart hale getirildi.
+
+### Test kapsamı
+- Gerçek bir test randevusu (`test@example.com` müşteri email'i, randevu tarihi `now() + 24h`, status `confirmed`) oluşturulup fonksiyon SQL-only yöntemle tetiklendi: `{"sent":1,"skippedNoEmail":0,"failed":0,"total":1}`, HTTP 200. `appointments.reminder_sent_at` doğru şekilde güncellendi. Test verileri (geçici müşteri + randevu) sonrasında DB'den silindi.
+- `flutter analyze`: bu turda Dart tarafında değişiklik yapılmadı (tamamen DB + Edge Function).
+
+### Notlar
+- `FROM_ADDRESS` şu an `onboarding@resend.dev` (Resend'in doğrulanmamış domain'ler için verdiği test adresi) — gerçek bir doğrulanmış domain eklendiğinde `send-appointment-reminders` Edge Function'ındaki `FROM_ADDRESS` sabiti güncellenmeli (kodda TODO ile işaretli).
+- WhatsApp hatırlatıcıları ve sağlayıcı seçimi (Twilio vs Meta Cloud API) henüz ele alınmadı, roadmap'te bekliyor.
+
+---
+
 ## 2026-07-03 — Faz 1: Public booking linki + KVKK/GDPR/CCPA compliance paketi
 
 Roadmap'in Faz 1 maddeleri (3) ve (6): (4) SMS/Email hatırlatıcılar ve (5) depozito akışı, kullanıcının Twilio/Resend/Stripe hesabı henüz olmadığı için bilinçli olarak ertelendi.
