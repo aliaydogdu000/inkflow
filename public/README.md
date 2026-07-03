@@ -2,23 +2,22 @@
 
 `booking.html` tek dosyalık, bağımsız bir statik sayfadır — hiçbir build adımı gerektirmez. Doğrudan InkFlow'un Supabase Edge Function'larına (`get-studio-info`, `create-booking-request`) fetch ile bağlanır.
 
-## Deploy
+## Canlı deploy (2026-07-03'ten beri)
 
-Herhangi bir statik hosting'e yüklenebilir:
-
-- **Vercel / Netlify:** bu klasörü sürükleyip bırakın (drag & drop deploy), veya `vercel --prod` / `netlify deploy` ile deploy edin.
-- **GitHub Pages:** `public/` klasörünü bir repo'nun `gh-pages` dalına veya `docs/` klasörüne kopyalayın.
-- **Herhangi bir statik dosya sunucusu:** `booking.html` dosyasını olduğu gibi sunun.
+**https://booking.inkflowpro.studio** — GitHub Pages üzerinden yayında:
+- Repo: `github.com/aliaydogdu000/inkflow-booking` (public; `booking.html` orada `index.html` adıyla durur)
+- Özel alan adı: Squarespace DNS'te `booking` → `aliaydogdu000.github.io` CNAME kaydı + repodaki `CNAME` dosyası, Enforce HTTPS açık.
+- **Bu dosya (`public/booking.html`) doğruluk kaynağıdır** — değiştirdiğinizde `inkflow-booking` reposundaki `index.html`'e kopyalayıp push'lamak gerekir; Pages otomatik yeniden yayınlar.
 
 ## Link formatı
 
 Her stüdyonun kendi benzersiz bağlantısı, `studios.slug` kolonundan gelir (uygulama içinde Settings > Public Booking Link'te gösterilir):
 
 ```
-https://<deploy-domaininiz>/booking.html?studio=<slug>
+https://booking.inkflowpro.studio/?studio=<slug>
 ```
 
-Örnek: `https://book.inkflow.app/booking.html?studio=ali-s-studio`
+Örnek: `https://booking.inkflowpro.studio/?studio=ali-s-studio`
 
 ## Nasıl çalışır
 

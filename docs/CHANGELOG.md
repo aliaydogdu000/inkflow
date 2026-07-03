@@ -4,6 +4,17 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-07-03 — Public booking sayfası canlıya alındı (booking.inkflowpro.studio)
+
+Faz 1'den beri bekleyen deploy tamamlandı. `public/booking.html`, `inkflow-booking` adlı ayrı bir public GitHub reposunda (`index.html` olarak) GitHub Pages ile yayınlandı; özel alan adı `booking.inkflowpro.studio` (Squarespace DNS'te CNAME → `aliaydogdu000.github.io`), Enforce HTTPS açık. Sayfa hiçbir API anahtarı içermediği için public repoda durması güvenli.
+
+- **Flutter:** `settings_screen.dart`'taki `_kBookingPageBaseUrl` placeholder'ı (`book.inkflow.app/booking.html`) gerçek adresle (`https://booking.inkflowpro.studio/`) değiştirildi — Settings'teki "Public Booking Link" artık paylaşılabilir gerçek bir link.
+- **Docs:** `public/README.md` canlı deploy bilgisi + güncelleme prosedürüyle yenilendi (doğruluk kaynağı `public/booking.html`, değişiklikte `inkflow-booking` reposuna kopyalanır).
+- **Test:** Canlı sayfa 200 dönüyor; formun kullandığı akış birebir aynı payload ile doğrulandı — `get-studio-info` stüdyo adını döndürdü, `create-booking-request` gerçek bir talep oluşturdu (`success:true`, uygulamanın Inbox'ına düştü).
+- **Not:** İlk Pages deployment'ı GitHub Actions kuyruğunda ~20 dk takılı kaldı; boş bir commit ile taze run tetiklenerek çözüldü (bilinen GitHub aksaklığı, kod sorunu değil).
+
+---
+
 ## 2026-07-03 — Faz 2: Personel Yönetimi (Staff Management)
 
 Faz 2'nin ilk maddesi: sanatçı davet akışı, çalışma saatleri, takvimde sanatçı filtresi, owner/artist rol ayrımı. `artists` tablosu ve `appointments.artist_id` şemada zaten vardı ama hiçbir Flutter kodu bunlara dokunmuyordu — bu turda uçtan uca inşa edildi.

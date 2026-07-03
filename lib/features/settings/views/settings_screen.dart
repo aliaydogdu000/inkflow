@@ -10,9 +10,10 @@ import '../../subscription/bloc/subscription_bloc.dart';
 import '../bloc/studio_bloc.dart';
 import '../bloc/theme_cubit.dart';
 
-// TODO: replace with the real hosted booking page domain once public/
-// booking.html is deployed (see public/README.md for deploy instructions).
-const _kBookingPageBaseUrl = 'https://book.inkflow.app/booking.html';
+// Live GitHub Pages deployment (repo: aliaydogdu000/inkflow-booking, custom
+// domain via Squarespace DNS CNAME). Source of truth is public/booking.html —
+// republish there when it changes.
+const _kBookingPageBaseUrl = 'https://booking.inkflowpro.studio/';
 
 String bookingUrlForSlug(String slug) => '$_kBookingPageBaseUrl?studio=$slug';
 
