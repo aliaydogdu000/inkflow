@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:inkflow/l10n/app_localizations.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -8,6 +9,8 @@ import '../../inbox/views/inbox_screen.dart';
 import '../../inventory/views/inventory_screen.dart';
 import '../../finance/views/finance_screen.dart';
 import '../../settings/views/settings_screen.dart';
+import '../../staff/bloc/staff_bloc.dart';
+import '../../staff/views/staff_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -29,8 +32,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
+    final staffState = context.watch<StaffBloc>().state;
+    final isOwner = staffState is StaffLoaded && staffState.isOwner;
 
-    // Define the destinations with labels and icons
+    // Define the destinations with labels and icons. Finance is owner-only
+    // (revenue visibility); Staff stays visible to everyone (working-hours
+    // list is useful to all), with owner-only actions gated inside the
+    // screen itself rather than hiding the whole tab.
     final destinations = [
       _NavigationDestinationData(
         label: l10n.navCalendar,
@@ -53,10 +61,16 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIcon: Icons.inventory_2_rounded,
       ),
       _NavigationDestinationData(
-        label: l10n.navFinance,
-        icon: Icons.account_balance_wallet_outlined,
-        selectedIcon: Icons.account_balance_wallet_rounded,
+        label: l10n.navStaff,
+        icon: Icons.badge_outlined,
+        selectedIcon: Icons.badge_rounded,
       ),
+      if (isOwner)
+        _NavigationDestinationData(
+          label: l10n.navFinance,
+          icon: Icons.account_balance_wallet_outlined,
+          selectedIcon: Icons.account_balance_wallet_rounded,
+        ),
       _NavigationDestinationData(
         label: l10n.navSettings,
         icon: Icons.settings_outlined,
@@ -69,9 +83,14 @@ class _HomeScreenState extends State<HomeScreen> {
       const CustomersScreen(),
       const InboxScreen(),
       const InventoryScreen(),
-      const FinanceScreen(),
+      const StaffScreen(),
+      if (isOwner) const FinanceScreen(),
       const SettingsScreen(),
     ];
+
+    final selectedIndex = _selectedIndex >= destinations.length
+        ? destinations.length - 1
+        : _selectedIndex;
 
     return Scaffold(
       body: LayoutBuilder(
@@ -83,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 NavigationRail(
                   backgroundColor: colors.surfaceContainerHighest,
-                  selectedIndex: _selectedIndex,
+                  selectedIndex: selectedIndex,
                   onDestinationSelected: _onDestinationSelected,
                   labelType: NavigationRailLabelType.all,
                   indicatorColor: colors.primary.withValues(alpha: 0.2),
@@ -107,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 // Main content
                 Expanded(
                   child: IndexedStack(
-                    index: _selectedIndex,
+                    index: selectedIndex,
                     children: pages,
                   ),
                 ),
@@ -115,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           } else {
             return IndexedStack(
-              index: _selectedIndex,
+              index: selectedIndex,
               children: pages,
             );
           }
@@ -131,7 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
           return NavigationBar(
             backgroundColor: colors.surfaceContainerHighest,
             indicatorColor: colors.primary.withValues(alpha: 0.2),
-            selectedIndex: _selectedIndex,
+            selectedIndex: selectedIndex,
             onDestinationSelected: _onDestinationSelected,
             destinations: destinations.map((dest) {
               return NavigationDestination(

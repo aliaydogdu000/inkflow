@@ -5,11 +5,13 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 import 'data/repositories/customer_repository.dart';
 import 'data/repositories/appointment_repository.dart';
+import 'data/repositories/artist_repository.dart';
 import 'data/repositories/consent_form_repository.dart';
 import 'data/repositories/inbox_repository.dart';
 import 'features/auth/bloc/auth_bloc.dart';
 import 'features/customers/bloc/customer_bloc.dart';
 import 'features/appointments/bloc/appointment_bloc.dart';
+import 'features/staff/bloc/staff_bloc.dart';
 import 'features/consent_forms/bloc/consent_form_bloc.dart';
 import 'features/inbox/bloc/inbox_bloc.dart';
 import 'features/inbox/bloc/inbox_event.dart';
@@ -52,6 +54,9 @@ class InkFlowApp extends StatelessWidget {
         RepositoryProvider<AppointmentRepository>(
           create: (_) => AppointmentRepository(),
         ),
+        RepositoryProvider<ArtistRepository>(
+          create: (_) => ArtistRepository(),
+        ),
         RepositoryProvider<ConsentFormRepository>(
           create: (_) => ConsentFormRepository(),
         ),
@@ -80,6 +85,11 @@ class InkFlowApp extends StatelessWidget {
             create: (context) => CustomerBloc(
               repository: context.read<CustomerRepository>(),
             )..add(const LoadCustomers()),
+          ),
+          BlocProvider(
+            create: (context) => StaffBloc(
+              repository: context.read<ArtistRepository>(),
+            )..add(const LoadArtists()),
           ),
           BlocProvider(
             create: (context) => AppointmentBloc(
@@ -175,6 +185,17 @@ class _AppGate extends StatelessWidget {
         final subscriptionBloc = context.read<SubscriptionBloc>();
         if (state is Authenticated) {
           subscriptionBloc.add(const SubscriptionCheckRequested());
+          // Blocs live above this gate for the whole app lifetime, so their
+          // caches survive sign-out. Without these reloads, signing into a
+          // different account kept showing the previous session's data
+          // (stale staff list, wrong isOwner → Finance tab visible to a
+          // plain artist, previous studio's customers, ...).
+          context.read<StaffBloc>().add(const LoadArtists());
+          context.read<CustomerBloc>().add(const LoadCustomers());
+          context.read<AppointmentBloc>().add(LoadAppointments(DateTime.now()));
+          context.read<InboxBloc>().add(const LoadRequests());
+          context.read<InventoryBloc>().add(const LoadInventory());
+          context.read<StudioBloc>().add(const LoadStudio());
         } else if (state is Unauthenticated) {
           subscriptionBloc.add(const SubscriptionResetRequested());
         }

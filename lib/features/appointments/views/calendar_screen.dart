@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/models/appointment_model.dart';
 import '../../../data/models/customer_model.dart';
 import '../../customers/bloc/customer_bloc.dart';
+import '../../staff/bloc/staff_bloc.dart';
 import '../bloc/appointment_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../consent_forms/views/consent_form_screen.dart';
@@ -26,6 +27,7 @@ class CalendarScreen extends StatefulWidget {
 class _CalendarScreenState extends State<CalendarScreen> {
   DateTime _focusedDay = DateTime.now();
   DateTime _selectedDay = DateTime.now();
+  String? _artistFilter;
 
   @override
   void initState() {
@@ -57,6 +59,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         providers: [
           BlocProvider.value(value: context.read<AppointmentBloc>()),
           BlocProvider.value(value: context.read<CustomerBloc>()),
+          BlocProvider.value(value: context.read<StaffBloc>()),
         ],
         child: _AddAppointmentForm(selectedDate: _selectedDay),
       ),
@@ -104,7 +107,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
             }
 
             final dayAppointments = allAppointments.where((a) {
-              return isSameDay(a.appointmentDate, _selectedDay);
+              return isSameDay(a.appointmentDate, _selectedDay) &&
+                  (_artistFilter == null || a.artistId == _artistFilter);
             }).toList();
 
             return Column(
@@ -183,6 +187,58 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
+                // Artist filter chips
+                BlocBuilder<StaffBloc, StaffState>(
+                  builder: (context, staffState) {
+                    final artists =
+                        staffState is StaffLoaded ? staffState.artists : const [];
+                    if (artists.length < 2) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: SizedBox(
+                        height: 36,
+                        child: ListView(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: FilterChip(
+                                label: Text(l10n.filterAllArtists),
+                                selected: _artistFilter == null,
+                                onSelected: (_) =>
+                                    setState(() => _artistFilter = null),
+                                selectedColor: colors.primary.withValues(alpha: 0.2),
+                                labelStyle: TextStyle(
+                                  color: _artistFilter == null
+                                      ? colors.primary
+                                      : colors.onSurfaceAt(0.7),
+                                ),
+                              ),
+                            ),
+                            for (final artist in artists)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: FilterChip(
+                                  label: Text(artist.name),
+                                  selected: _artistFilter == artist.id,
+                                  onSelected: (_) => setState(
+                                      () => _artistFilter = artist.id),
+                                  selectedColor:
+                                      colors.primary.withValues(alpha: 0.2),
+                                  labelStyle: TextStyle(
+                                    color: _artistFilter == artist.id
+                                        ? colors.primary
+                                        : colors.onSurfaceAt(0.7),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
                 // Appointments List
                 Expanded(
                   child: dayAppointments.isEmpty
@@ -487,6 +543,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   final _formKey = GlobalKey<FormState>();
   final _notesController = TextEditingController();
   String? _selectedCustomerId;
+  String? _selectedArtistId;
   TimeOfDay? _selectedTime;
 
   @override
@@ -544,6 +601,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
 
       final newAppointment = AppointmentModel(
         customerId: _selectedCustomerId!,
+        artistId: _selectedArtistId,
         appointmentDate: appointmentDateTime,
         notes: _notesController.text.trim(),
         status: 'pending',
@@ -613,6 +671,41 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                   onChanged: (value) {
                     setState(() {
                       _selectedCustomerId = value;
+                    });
+                  },
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+            // Artist Dropdown (optional)
+            BlocBuilder<StaffBloc, StaffState>(
+              builder: (context, state) {
+                final artists = state is StaffLoaded ? state.artists : const [];
+
+                return DropdownButtonFormField<String>(
+                  initialValue: _selectedArtistId,
+                  dropdownColor: colors.surfaceContainerHighest,
+                  style: TextStyle(color: colors.onSurface),
+                  decoration: InputDecoration(
+                    labelText: l10n.selectArtist,
+                    labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+                    prefixIcon: Icon(Icons.badge_outlined, color: colors.onSurfaceAt(0.54)),
+                    filled: true,
+                    fillColor: colors.onSurfaceAt(0.05),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  items: artists.map((a) {
+                    return DropdownMenuItem<String>(
+                      value: a.id,
+                      child: Text(a.name),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedArtistId = value;
                     });
                   },
                 );

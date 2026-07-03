@@ -478,4 +478,91 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get consentRegionUS =>
       'I acknowledge this studio\'s health information handling practices for my personal data.';
+
+  @override
+  String get navStaff => 'Staff';
+
+  @override
+  String get staffInviteArtist => 'Invite Artist';
+
+  @override
+  String get staffArtistName => 'Name';
+
+  @override
+  String get staffArtistEmail => 'Email';
+
+  @override
+  String get staffInviteSent => 'Invite sent.';
+
+  @override
+  String get staffInviteFailed => 'Could not send invite.';
+
+  @override
+  String get staffInviteEmailNotSent =>
+      'Invite saved, but the email could not be delivered. Verify a custom domain in Resend to email invitees, or share the sign-up instructions manually.';
+
+  @override
+  String get staffRoleOwner => 'Owner';
+
+  @override
+  String get staffRoleArtist => 'Artist';
+
+  @override
+  String get staffStatusInvited => 'Pending';
+
+  @override
+  String get staffChangeRole => 'Change Role';
+
+  @override
+  String get staffRemoveArtist => 'Remove';
+
+  @override
+  String get staffRemoveConfirmTitle => 'Remove Staff Member';
+
+  @override
+  String staffRemoveConfirmMessage(String name) {
+    return '$name will be removed from this studio. This cannot be undone.';
+  }
+
+  @override
+  String get staffWorkingHours => 'Working Hours';
+
+  @override
+  String get staffEditWorkingHours => 'Edit Working Hours';
+
+  @override
+  String get staffDayMon => 'Mon';
+
+  @override
+  String get staffDayTue => 'Tue';
+
+  @override
+  String get staffDayWed => 'Wed';
+
+  @override
+  String get staffDayThu => 'Thu';
+
+  @override
+  String get staffDayFri => 'Fri';
+
+  @override
+  String get staffDaySat => 'Sat';
+
+  @override
+  String get staffDaySun => 'Sun';
+
+  @override
+  String get staffEmptyState => 'No staff yet.';
+
+  @override
+  String get selectArtist => 'Assigned Artist (optional)';
+
+  @override
+  String get filterAllArtists => 'All';
+
+  @override
+  String get validationArtistNameRequired => 'Name is required';
+
+  @override
+  String get validationArtistEmailRequired => 'Email is required';
 }

@@ -4,6 +4,52 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-07-03 — Faz 2: Personel Yönetimi (Staff Management)
+
+Faz 2'nin ilk maddesi: sanatçı davet akışı, çalışma saatleri, takvimde sanatçı filtresi, owner/artist rol ayrımı. `artists` tablosu ve `appointments.artist_id` şemada zaten vardı ama hiçbir Flutter kodu bunlara dokunmuyordu — bu turda uçtan uca inşa edildi.
+
+### Davet akışı (deep-link altyapısı olmadan)
+Uygulamada URL scheme / Info.plist / AndroidManifest deep-link kurulumu hiç yok. Bunu şimdi kurmak yerine (kullanıcı kararı) basit bir yol seçildi: `invite_artist` RPC'si stüdyoya bekleyen (`user_id IS NULL`, `status='invited'`) bir `artists` satırı ekliyor, `invite-artist` Edge Function'ı (`verify_jwt=true`, çağıranın kendi JWT'sini forward ediyor — owner kontrolü RPC içinde, server-side) Resend üzerinden salt bilgilendirici bir email gönderiyor ("şu email ile kayıt ol"). Davetli kişi normal Register ekranından (hiç değişmeden) kaydolunca, yeniden yazılan `handle_new_user` tetikleyicisi email'i eşleştirip onu doğru stüdyoya otomatik bağlıyor — yeni stüdyo açmıyor. Normal (davetsiz) signup akışı regresyona uğramadı; her iki senaryo da canlı DB'de gerçek `auth.users` satırları eklenip silinerek test edildi.
+
+### Bulunan ve düzeltilen güvenlik açığı
+`artists_update_own` RLS policy'si yalnızca satır sahipliğini kontrol ediyordu (`user_id = auth.uid()`), hangi kolonların değişebileceğini kısıtlamıyordu — ve `authenticated` rolüne tablo genelinde (role, studio_id, user_id dahil) UPDATE grant'i açık durumdaydı. Yani herhangi bir sanatçı kendi `role` alanını `'owner'`'a çevirip kendini yükseltebilirdi. Column-level GRANT ile kapatıldı (`studios` tablosundaki aynı desen tekrarlandı): `authenticated` artık yalnızca `name`/`working_hours` kolonlarını UPDATE edebiliyor; `role`/`status`/`studio_id`/`user_id`/`email` yalnızca SECURITY DEFINER RPC'ler (`invite_artist`, `remove_artist`, `update_artist_role`) üzerinden değişebiliyor. Düzeltme canlı DB'de doğrulandı: owner kendi `role`'unu UPDATE etmeye çalışınca "permission denied" hatası alındı.
+
+### DB
+- `artists` tablosuna `email`, `status` ('invited'/'active'), `working_hours` (jsonb, haftalık tekrar eden basit program) kolonları eklendi.
+- `current_user_role()` RPC'si (`current_studio_id()` ile aynı stil) — rol kontrolü için tek kaynak.
+- `invite_artist` / `remove_artist` / `update_artist_role` SECURITY DEFINER RPC'leri, `anonymize_customer` stiliyle (studio-scoped, owner-only, yetkisizlikte exception).
+- `handle_new_user()` tetikleyicisi davet-eşleştirme mantığıyla yeniden yazıldı (yukarıda detaylandırıldı).
+
+### Edge Function
+- `invite-artist` (yeni, `verify_jwt=true`) — çağıranın JWT'sini forward eden bir client ile `invite_artist` RPC'sini çağırıyor, başarılıysa `send-appointment-reminders`'daki Vault/Resend deseniyle bilingual (TR/EN) bir davet emaili gönderiyor.
+
+### Flutter
+- Yeni `lib/features/staff/` modülü: `ArtistModel`, `ArtistRepository`, `StaffBloc` (CustomerBloc ile aynı iskelet), `StaffScreen` (personel listesi, davet dialogu, çalışma saati editörü, rol değiştirme, kaldırma — hepsi owner-only, non-owner'a salt-okunur liste).
+- `home_screen.dart`: yeni "Staff" tab'ı (herkese görünür), "Finance" tab'ı artık yalnızca owner'a görünür.
+- `calendar_screen.dart`: randevu formuna opsiyonel "Assigned Artist" dropdown'ı, takvim gününün üstüne sanatçı bazlı `FilterChip` filtresi (2+ sanatçı varsa görünür).
+- Rol-gating için ayrı bir Cubit icat edilmedi — `StaffBloc` zaten mevcut kullanıcının kendi `artists` satırını yüklüyor, `StaffLoaded.isOwner` tek kaynak.
+
+### Kullanıcı testinde bulunan ve düzeltilen 4 sorun
+1. **Owner başkasının çalışma saatini düzenleyemiyordu (RLS eksiği):** `artists_update_own` policy'si yalnızca `user_id = auth.uid()` satırlarını kapsıyordu; bekleyen davetlerin `user_id`'si NULL olduğu için owner'ın güncellemesi 0 satıra denk gelip `.single()` hata fırlatıyordu. Yeni `artists_owner_update_policy` migration'ı: owner kendi stüdyosundaki her satırı güncelleyebilir — kolom kısıtları (yalnızca name/working_hours) aynen yerinde, self-promotion kapısı açılmadı. Canlı DB'de owner-as-authenticated testiyle doğrulandı.
+2. **Hesap değişiminde bayat veri (gerçek bir cross-account sızıntı):** Bloc'lar uygulama açılışında bir kez yükleniyor ve `_AppGate` üstünde yaşadıkları için logout/login'de yenilenmiyordu — davetli sanatçı hesabıyla girildiğinde önceki owner oturumunun verisi (yanlış `isOwner` → Finance sekmesi görünür, bayat "Bekliyor" rozeti, önceki stüdyonun müşteri listesi) ekranda kalıyordu. `_AppGate`'in auth listener'ına `Authenticated` olayında tüm ilgili bloc'ların (Staff/Customer/Appointment/Inbox/Inventory/Studio) yeniden yüklenmesi eklendi.
+3. **Davet emaili sessizce gitmiyordu (Resend test kısıtı):** Domain doğrulanmadan Resend yalnızca hesap sahibinin kendi adresine gönderiyor; diğer adresler reddediliyordu ama UI "Davet gönderildi" diyordu. Çözüm iki katmanlı: (a) kullanıcı `inkflowpro.studio` domain'ini satın alıp Resend'de doğruladı (Squarespace DNS'e DKIM/SPF/MX kayıtları), her iki Edge Function'ın `FROM_ADDRESS`'i `no-reply@inkflowpro.studio` yapıldı; (b) Edge Function artık Resend hatasını logluyor ve `emailSent:false` dönüyor, UI bu durumda turuncu "Davet kaydedildi ama email iletilemedi" uyarısı gösteriyor (`StaffBloc.inviteEmailNotSent` marker + l10n).
+4. **Çalışma saati özeti farklı saatli günlerde jenerik kalıyordu:** Özet artık aynı saatli günlerde "Pzt, Çar 10:00–19:00", karışık programlarda gün gün döküm ("Pzt 10:00–19:00 · Çar 09:00–18:00"), boşken "—" gösteriyor.
+
+### Kullanıcı isteğiyle eklenen: herkes kendi saatini düzenleyebilir
+Sunucu tarafı zaten izin veriyordu (`artists_update_own` + kolom kısıtları); UI hizalandı: sanatçılar artık kendi kartlarına dokunup yalnızca "Çalışma Saatlerini Düzenle" aksiyonunu görüyor — rol değiştirme/kaldırma owner-only kalmaya devam ediyor, başkalarının kartları sanatçılara salt-okunur.
+
+### Test kapsamı
+- `flutter analyze`: sıfır uyarı.
+- `get_advisors(type: security)`: yeni RPC'lerin tek bulgusu `anonymize_customer`/`current_studio_id()`'de zaten kabul edilmiş "authenticated tarafından çağrılabilir SECURITY DEFINER" deseni (bilinçli, iç rol kontrolü asıl kapı) — aksiyon gerekmedi.
+- `handle_new_user` regresyon testi: normal signup (yeni stüdyo + owner) ve davetli signup (mevcut stüdyoya bağlanma, yeni stüdyo YOK) önce canlı DB'de sentetik `auth.users` satırlarıyla, sonra kullanıcı tarafından gerçek cihaz akışıyla (davet emaili → Register ekranından kayıt → doğru stüdyoya otomatik bağlanma) uçtan uca doğrulandı.
+- `invite_artist` owner/non-owner yetki kontrolü ve duplicate-email reddi canlı DB'de doğrulandı.
+- Kullanıcı iPad simülatöründe iki hesapla (owner + davetli sanatçı) tam tur attı: davet, rozet geçişi, Finance'ın sanatçıya gizlenmesi, çalışma saati düzenleme (owner→başkası ve sanatçı→kendisi) — hepsi geçti.
+
+### Notlar
+- Resend domain'i artık `inkflowpro.studio` (doğrulandı, 2026-07-03). Sıradaki domain işleri: `public/booking.html`'i bu domain'e deploy etmek + `_kBookingPageBaseUrl` güncellemek, App Store için Terms/Privacy sayfalarını barındırmak (paywall_screen.dart TODO).
+
+---
+
 ## 2026-07-03 — Faz 1: Email randevu hatırlatıcıları (Resend + pg_cron)
 
 Kullanıcı Faz 1 kapsamını değiştirdi: depozito ödemesi şimdilik uygulamadan tamamen çıkarıldı, hatırlatıcılar SMS yerine Email + WhatsApp olacak. Bu turda yalnızca Email tarafı ele alındı (kullanıcı isteğiyle WhatsApp sonraya bırakıldı).

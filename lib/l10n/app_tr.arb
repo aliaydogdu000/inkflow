@@ -181,5 +181,41 @@
   "dataPrivacyConsent": "Veri Gizliliği",
   "consentRegionTR": "6698 sayılı KVKK kapsamında kişisel verilerimin bu stüdyo tarafından işlenmesini onaylıyorum.",
   "consentRegionEU": "Kişisel verilerimin bu stüdyo tarafından GDPR'a uygun şekilde işlenmesini onaylıyorum.",
-  "consentRegionUS": "Bu stüdyonun kişisel sağlık verilerimi işleme uygulamalarını kabul ediyorum."
+  "consentRegionUS": "Bu stüdyonun kişisel sağlık verilerimi işleme uygulamalarını kabul ediyorum.",
+
+  "navStaff": "Personel",
+  "staffInviteArtist": "Sanatçı Davet Et",
+  "staffArtistName": "İsim",
+  "staffArtistEmail": "Email",
+  "staffInviteSent": "Davet gönderildi.",
+  "staffInviteFailed": "Davet gönderilemedi.",
+  "staffInviteEmailNotSent": "Davet kaydedildi ama email iletilemedi. Davetlilere email gidebilmesi için Resend'de kendi domain'inizi doğrulayın, ya da kayıt talimatını kendiniz iletin.",
+  "staffRoleOwner": "Sahip",
+  "staffRoleArtist": "Sanatçı",
+  "staffStatusInvited": "Bekliyor",
+  "staffChangeRole": "Rol Değiştir",
+  "staffRemoveArtist": "Kaldır",
+  "staffRemoveConfirmTitle": "Personeli Kaldır",
+  "staffRemoveConfirmMessage": "{name} bu stüdyodan kaldırılacak. Bu işlem geri alınamaz.",
+  "@staffRemoveConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffWorkingHours": "Çalışma Saatleri",
+  "staffEditWorkingHours": "Çalışma Saatlerini Düzenle",
+  "staffDayMon": "Pzt",
+  "staffDayTue": "Sal",
+  "staffDayWed": "Çar",
+  "staffDayThu": "Per",
+  "staffDayFri": "Cum",
+  "staffDaySat": "Cmt",
+  "staffDaySun": "Paz",
+  "staffEmptyState": "Henüz personel yok.",
+  "selectArtist": "Atanan Sanatçı (opsiyonel)",
+  "filterAllArtists": "Tümü",
+  "validationArtistNameRequired": "İsim gerekli",
+  "validationArtistEmailRequired": "Email gerekli"
 }

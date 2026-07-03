@@ -997,6 +997,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I acknowledge this studio\'s health information handling practices for my personal data.'**
   String get consentRegionUS;
+
+  /// No description provided for @navStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get navStaff;
+
+  /// No description provided for @staffInviteArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Artist'**
+  String get staffInviteArtist;
+
+  /// No description provided for @staffArtistName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get staffArtistName;
+
+  /// No description provided for @staffArtistEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get staffArtistEmail;
+
+  /// No description provided for @staffInviteSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite sent.'**
+  String get staffInviteSent;
+
+  /// No description provided for @staffInviteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send invite.'**
+  String get staffInviteFailed;
+
+  /// No description provided for @staffInviteEmailNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite saved, but the email could not be delivered. Verify a custom domain in Resend to email invitees, or share the sign-up instructions manually.'**
+  String get staffInviteEmailNotSent;
+
+  /// No description provided for @staffRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get staffRoleOwner;
+
+  /// No description provided for @staffRoleArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get staffRoleArtist;
+
+  /// No description provided for @staffStatusInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get staffStatusInvited;
+
+  /// No description provided for @staffChangeRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Role'**
+  String get staffChangeRole;
+
+  /// No description provided for @staffRemoveArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get staffRemoveArtist;
+
+  /// No description provided for @staffRemoveConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Staff Member'**
+  String get staffRemoveConfirmTitle;
+
+  /// No description provided for @staffRemoveConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be removed from this studio. This cannot be undone.'**
+  String staffRemoveConfirmMessage(String name);
+
+  /// No description provided for @staffWorkingHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Working Hours'**
+  String get staffWorkingHours;
+
+  /// No description provided for @staffEditWorkingHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Working Hours'**
+  String get staffEditWorkingHours;
+
+  /// No description provided for @staffDayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get staffDayMon;
+
+  /// No description provided for @staffDayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get staffDayTue;
+
+  /// No description provided for @staffDayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get staffDayWed;
+
+  /// No description provided for @staffDayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get staffDayThu;
+
+  /// No description provided for @staffDayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get staffDayFri;
+
+  /// No description provided for @staffDaySat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get staffDaySat;
+
+  /// No description provided for @staffDaySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get staffDaySun;
+
+  /// No description provided for @staffEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'No staff yet.'**
+  String get staffEmptyState;
+
+  /// No description provided for @selectArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned Artist (optional)'**
+  String get selectArtist;
+
+  /// No description provided for @filterAllArtists.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAllArtists;
+
+  /// No description provided for @validationArtistNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required'**
+  String get validationArtistNameRequired;
+
+  /// No description provided for @validationArtistEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Email is required'**
+  String get validationArtistEmailRequired;
 }
 
 class _AppLocalizationsDelegate

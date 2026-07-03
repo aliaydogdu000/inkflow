@@ -478,4 +478,91 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get consentRegionUS =>
       'Bu stüdyonun kişisel sağlık verilerimi işleme uygulamalarını kabul ediyorum.';
+
+  @override
+  String get navStaff => 'Personel';
+
+  @override
+  String get staffInviteArtist => 'Sanatçı Davet Et';
+
+  @override
+  String get staffArtistName => 'İsim';
+
+  @override
+  String get staffArtistEmail => 'Email';
+
+  @override
+  String get staffInviteSent => 'Davet gönderildi.';
+
+  @override
+  String get staffInviteFailed => 'Davet gönderilemedi.';
+
+  @override
+  String get staffInviteEmailNotSent =>
+      'Davet kaydedildi ama email iletilemedi. Davetlilere email gidebilmesi için Resend\'de kendi domain\'inizi doğrulayın, ya da kayıt talimatını kendiniz iletin.';
+
+  @override
+  String get staffRoleOwner => 'Sahip';
+
+  @override
+  String get staffRoleArtist => 'Sanatçı';
+
+  @override
+  String get staffStatusInvited => 'Bekliyor';
+
+  @override
+  String get staffChangeRole => 'Rol Değiştir';
+
+  @override
+  String get staffRemoveArtist => 'Kaldır';
+
+  @override
+  String get staffRemoveConfirmTitle => 'Personeli Kaldır';
+
+  @override
+  String staffRemoveConfirmMessage(String name) {
+    return '$name bu stüdyodan kaldırılacak. Bu işlem geri alınamaz.';
+  }
+
+  @override
+  String get staffWorkingHours => 'Çalışma Saatleri';
+
+  @override
+  String get staffEditWorkingHours => 'Çalışma Saatlerini Düzenle';
+
+  @override
+  String get staffDayMon => 'Pzt';
+
+  @override
+  String get staffDayTue => 'Sal';
+
+  @override
+  String get staffDayWed => 'Çar';
+
+  @override
+  String get staffDayThu => 'Per';
+
+  @override
+  String get staffDayFri => 'Cum';
+
+  @override
+  String get staffDaySat => 'Cmt';
+
+  @override
+  String get staffDaySun => 'Paz';
+
+  @override
+  String get staffEmptyState => 'Henüz personel yok.';
+
+  @override
+  String get selectArtist => 'Atanan Sanatçı (opsiyonel)';
+
+  @override
+  String get filterAllArtists => 'Tümü';
+
+  @override
+  String get validationArtistNameRequired => 'İsim gerekli';
+
+  @override
+  String get validationArtistEmailRequired => 'Email gerekli';
 }

@@ -1,0 +1,80 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../models/artist_model.dart';
+
+class ArtistRepository {
+  final SupabaseClient _client;
+
+  ArtistRepository({SupabaseClient? client})
+      : _client = client ?? Supabase.instance.client;
+
+  /// Fetch all staff (owner + artists) in the caller's studio. RLS already
+  /// scopes this to `studio_id = current_studio_id()`, no client-side filter
+  /// needed.
+  Future<List<ArtistModel>> fetchArtists() async {
+    final response =
+        await _client.from('artists').select().order('created_at');
+
+    return (response as List<dynamic>)
+        .map((json) => ArtistModel.fromJson(json as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// Returns the current signed-in user's own artist row from an already
+  /// fetched list — the single source of truth for role-gating in the UI.
+  ArtistModel? findCurrentArtist(List<ArtistModel> artists) {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) return null;
+    for (final artist in artists) {
+      if (artist.userId == uid) return artist;
+    }
+    return null;
+  }
+
+  /// Invites a new staff member by email. Creates a pending artist row and
+  /// sends an informational email (no link/token — the invited person joins
+  /// by signing up normally with this email; `handle_new_user` links them).
+  /// Server-side owner check happens inside the Edge Function's forwarded
+  /// RPC call, not on the client.
+  ///
+  /// Returns whether the email was actually delivered — Resend refuses
+  /// recipients other than the account owner until a custom domain is
+  /// verified, so the invite row can succeed while the email silently fails.
+  Future<bool> inviteArtist(String email, String name) async {
+    final response = await _client.functions.invoke('invite-artist', body: {
+      'email': email,
+      'name': name,
+    });
+    final data = response.data;
+    return data is Map && data['emailSent'] == true;
+  }
+
+  /// Self-service update (name + working hours only — column grants block
+  /// anything else for non-owners, see fix_artists_self_update_column_grants).
+  Future<ArtistModel> updateWorkingHours(
+    String id,
+    Map<String, dynamic> workingHours,
+  ) async {
+    final response = await _client
+        .from('artists')
+        .update({'working_hours': workingHours})
+        .eq('id', id)
+        .select()
+        .single();
+
+    return ArtistModel.fromJson(response);
+  }
+
+  /// Owner-only role change, enforced server-side by update_artist_role.
+  Future<void> updateRole(String id, String role) async {
+    await _client.rpc('update_artist_role', params: {
+      'target_artist_id': id,
+      'new_role': role,
+    });
+  }
+
+  /// Owner-only staff removal, enforced server-side by remove_artist.
+  Future<void> removeArtist(String id) async {
+    await _client.rpc('remove_artist', params: {'target_artist_id': id});
+  }
+}

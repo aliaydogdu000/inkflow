@@ -181,5 +181,41 @@
   "dataPrivacyConsent": "Data Privacy",
   "consentRegionTR": "6698 sayılı KVKK kapsamında kişisel verilerimin bu stüdyo tarafından işlenmesini onaylıyorum.",
   "consentRegionEU": "I consent to the processing of my personal data by this studio in accordance with the GDPR.",
-  "consentRegionUS": "I acknowledge this studio's health information handling practices for my personal data."
+  "consentRegionUS": "I acknowledge this studio's health information handling practices for my personal data.",
+
+  "navStaff": "Staff",
+  "staffInviteArtist": "Invite Artist",
+  "staffArtistName": "Name",
+  "staffArtistEmail": "Email",
+  "staffInviteSent": "Invite sent.",
+  "staffInviteFailed": "Could not send invite.",
+  "staffInviteEmailNotSent": "Invite saved, but the email could not be delivered. Verify a custom domain in Resend to email invitees, or share the sign-up instructions manually.",
+  "staffRoleOwner": "Owner",
+  "staffRoleArtist": "Artist",
+  "staffStatusInvited": "Pending",
+  "staffChangeRole": "Change Role",
+  "staffRemoveArtist": "Remove",
+  "staffRemoveConfirmTitle": "Remove Staff Member",
+  "staffRemoveConfirmMessage": "{name} will be removed from this studio. This cannot be undone.",
+  "@staffRemoveConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffWorkingHours": "Working Hours",
+  "staffEditWorkingHours": "Edit Working Hours",
+  "staffDayMon": "Mon",
+  "staffDayTue": "Tue",
+  "staffDayWed": "Wed",
+  "staffDayThu": "Thu",
+  "staffDayFri": "Fri",
+  "staffDaySat": "Sat",
+  "staffDaySun": "Sun",
+  "staffEmptyState": "No staff yet.",
+  "selectArtist": "Assigned Artist (optional)",
+  "filterAllArtists": "All",
+  "validationArtistNameRequired": "Name is required",
+  "validationArtistEmailRequired": "Email is required"
 }
