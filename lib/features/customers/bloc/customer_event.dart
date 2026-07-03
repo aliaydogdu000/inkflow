@@ -36,10 +36,12 @@ class UpdateCustomer extends CustomerEvent {
   List<Object?> get props => [customer];
 }
 
-class DeleteCustomer extends CustomerEvent {
+/// GDPR/KVKK right-to-erasure — anonymizes the customer's PII rather than
+/// hard-deleting the row (see CustomerRepository.anonymizeCustomer).
+class AnonymizeCustomer extends CustomerEvent {
   final String id;
 
-  const DeleteCustomer(this.id);
+  const AnonymizeCustomer(this.id);
 
   @override
   List<Object?> get props => [id];

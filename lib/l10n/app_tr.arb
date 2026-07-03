@@ -162,5 +162,24 @@
   "settingsTheme": "Tema",
   "themeSystem": "Otomatik (cihaz ayarı)",
   "themeLight": "Açık",
-  "themeDark": "Koyu"
+  "themeDark": "Koyu",
+
+  "settingsBookingLink": "Genel Randevu Linki",
+  "settingsBookingLinkCopied": "Randevu linki panoya kopyalandı",
+
+  "customersAnonymizeDialogTitle": "Kişisel Verileri Sil",
+  "customersAnonymizeDialogBody": "Bu işlem {name} adlı müşterinin adını, e-postasını ve telefon numarasını kalıcı olarak siler (KVKK/GDPR silme hakkı). Randevu ve ödeme geçmişi iş kayıtları için saklanır ama kişisel bilgiler artık görünmez. Bu işlem geri alınamaz.",
+  "@customersAnonymizeDialogBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customersAnonymizeConfirm": "Verileri Sil",
+
+  "dataPrivacyConsent": "Veri Gizliliği",
+  "consentRegionTR": "6698 sayılı KVKK kapsamında kişisel verilerimin bu stüdyo tarafından işlenmesini onaylıyorum.",
+  "consentRegionEU": "Kişisel verilerimin bu stüdyo tarafından GDPR'a uygun şekilde işlenmesini onaylıyorum.",
+  "consentRegionUS": "Bu stüdyonun kişisel sağlık verilerimi işleme uygulamalarını kabul ediyorum."
 }

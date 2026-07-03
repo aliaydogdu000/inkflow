@@ -3,12 +3,31 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:signature/signature.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/models/consent_form_model.dart';
+import '../../settings/bloc/studio_bloc.dart';
 import '../bloc/consent_form_bloc.dart';
 import '../bloc/consent_form_event.dart';
 import '../bloc/consent_form_state.dart';
+
+/// Data-privacy region, derived from the studio's currency (a reasonable
+/// proxy already collected — TRY studios operate under KVKK, EUR under
+/// GDPR, USD under CCPA/HIPAA-lite) rather than adding a separate column.
+enum ComplianceRegion { tr, eu, us }
+
+ComplianceRegion _regionForCurrency(AppCurrency currency) {
+  return switch (currency) {
+    AppCurrency.tryLira => ComplianceRegion.tr,
+    AppCurrency.euro => ComplianceRegion.eu,
+    AppCurrency.usDollar => ComplianceRegion.us,
+  };
+}
+
+/// Bump when the region-specific consent text changes, so historical
+/// consent_forms rows record exactly which wording the customer agreed to.
+const _kConsentTextVersion = 1;
 
 class ConsentFormScreen extends StatefulWidget {
   final String appointmentId;
@@ -34,18 +53,24 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
   bool _noBloodDisease = false;
   bool _noSkinDisease = false;
   bool _confirmSterile = false;
+  bool _regionConsent = false;
 
   bool get _isReadOnly => widget.existingForm != null;
 
   @override
   void initState() {
     super.initState();
+    final studioState = context.read<StudioBloc>().state;
+    if (studioState is! StudioLoaded) {
+      context.read<StudioBloc>().add(const LoadStudio());
+    }
     if (_isReadOnly) {
       final data = widget.existingForm!.formData;
       _isAdult = data['isAdult'] ?? false;
       _noBloodDisease = data['noBloodDisease'] ?? false;
       _noSkinDisease = data['noSkinDisease'] ?? false;
       _confirmSterile = data['confirmSterile'] ?? false;
+      _regionConsent = data['regionConsent']?['accepted'] ?? false;
     }
   }
 
@@ -74,7 +99,11 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
   void _submitForm() async {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    if (!_isAdult || !_noBloodDisease || !_noSkinDisease || !_confirmSterile) {
+    if (!_isAdult ||
+        !_noBloodDisease ||
+        !_noSkinDisease ||
+        !_confirmSterile ||
+        !_regionConsent) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.consentValidationAllRequired), backgroundColor: colors.error),
       );
@@ -93,6 +122,11 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
 
     if (!mounted) return;
 
+    final studioState = context.read<StudioBloc>().state;
+    final region = studioState is StudioLoaded
+        ? _regionForCurrency(studioState.studio.currency)
+        : ComplianceRegion.tr;
+
     final form = ConsentFormModel(
       customerId: widget.customerId,
       appointmentId: widget.appointmentId,
@@ -101,6 +135,12 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
         'noBloodDisease': _noBloodDisease,
         'noSkinDisease': _noSkinDisease,
         'confirmSterile': _confirmSterile,
+        'regionConsent': {
+          'region': region.name,
+          'accepted': _regionConsent,
+          'consentTextVersion': _kConsentTextVersion,
+          'acceptedAt': DateTime.now().toUtc().toIso8601String(),
+        },
       },
     );
 
@@ -113,10 +153,22 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
     );
   }
 
+  String _regionConsentText(AppLocalizations l10n, ComplianceRegion region) {
+    return switch (region) {
+      ComplianceRegion.tr => l10n.consentRegionTR,
+      ComplianceRegion.eu => l10n.consentRegionEU,
+      ComplianceRegion.us => l10n.consentRegionUS,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
+    final studioState = context.watch<StudioBloc>().state;
+    final region = studioState is StudioLoaded
+        ? _regionForCurrency(studioState.studio.currency)
+        : ComplianceRegion.tr;
 
     return BlocListener<ConsentFormBloc, ConsentFormState>(
       listener: (context, state) {
@@ -170,6 +222,18 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
                 title: l10n.questionSterile,
                 value: _confirmSterile,
                 onChanged: _isReadOnly ? null : (v) => setState(() => _confirmSterile = v),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.dataPrivacyConsent,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colors.primary),
+              ),
+              const SizedBox(height: 16),
+              _buildSwitchListTile(
+                colors: colors,
+                title: _regionConsentText(l10n, region),
+                value: _regionConsent,
+                onChanged: _isReadOnly ? null : (v) => setState(() => _regionConsent = v),
               ),
               const SizedBox(height: 32),
               Text(

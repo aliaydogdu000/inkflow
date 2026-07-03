@@ -162,5 +162,24 @@
   "settingsTheme": "Theme",
   "themeSystem": "Automatic (device setting)",
   "themeLight": "Light",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+
+  "settingsBookingLink": "Public Booking Link",
+  "settingsBookingLinkCopied": "Booking link copied to clipboard",
+
+  "customersAnonymizeDialogTitle": "Erase Personal Data",
+  "customersAnonymizeDialogBody": "This will permanently remove {name}'s name, email, and phone number (GDPR / KVKK right to erasure). Their appointment and payment history is kept for business records, but will no longer show personal details. This cannot be undone.",
+  "@customersAnonymizeDialogBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customersAnonymizeConfirm": "Erase Data",
+
+  "dataPrivacyConsent": "Data Privacy",
+  "consentRegionTR": "6698 sayılı KVKK kapsamında kişisel verilerimin bu stüdyo tarafından işlenmesini onaylıyorum.",
+  "consentRegionEU": "I consent to the processing of my personal data by this studio in accordance with the GDPR.",
+  "consentRegionUS": "I acknowledge this studio's health information handling practices for my personal data."
 }

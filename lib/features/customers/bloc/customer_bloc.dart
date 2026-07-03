@@ -18,7 +18,7 @@ class CustomerBloc extends Bloc<CustomerEvent, CustomerState> {
     on<LoadCustomers>(_onLoadCustomers);
     on<AddCustomer>(_onAddCustomer);
     on<UpdateCustomer>(_onUpdateCustomer);
-    on<DeleteCustomer>(_onDeleteCustomer);
+    on<AnonymizeCustomer>(_onAnonymizeCustomer);
   }
 
   Future<void> _onLoadCustomers(
@@ -93,15 +93,15 @@ class CustomerBloc extends Bloc<CustomerEvent, CustomerState> {
     }
   }
 
-  Future<void> _onDeleteCustomer(
-    DeleteCustomer event,
+  Future<void> _onAnonymizeCustomer(
+    AnonymizeCustomer event,
     Emitter<CustomerState> emit,
   ) async {
     final currentState = state;
-    
+
     emit(const CustomerLoading());
     try {
-      await _repository.deleteCustomer(event.id);
+      await _repository.anonymizeCustomer(event.id);
       _allCustomers.removeWhere((c) => c.id == event.id);
       
       emit(CustomerLoaded(_allCustomers));

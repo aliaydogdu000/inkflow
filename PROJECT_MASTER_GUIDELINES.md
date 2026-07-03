@@ -157,10 +157,10 @@ AuthState kontrolü:
 2. ✅ Settings ekranı: hesap (email), stüdyo adı düzenleme (`StudioBloc`), abonelik durumu, dil, sign-out.
 
 **Faz 1 — Parite Kritikleri (MVP+)**
-3. **Public booking linki:** `inkflow.app/book/<studio_slug>` → web formu → `appointment_requests`'e `anon` INSERT policy'li kayıt (yalnızca INSERT, SELECT yok; rate-limit Edge Function ile). Inbox modülü zaten hazır — bu özellik Inbox'ı gerçek değere dönüştürür.
-4. **SMS/Email hatırlatıcılar:** Supabase Edge Function + cron (`pg_cron`) → Twilio/Resend. `appointments.reminder_sent_at` kolonu. TR pazarı için İYS uyumluluğu notu.
-5. **Depozito akışı:** Booking talebine Stripe Payment Link; `payments.payment_type = 'deposit'` zaten şemada mevcut — UI + link üretimi eklenecek.
-6. **Compliance paketi:** Bölge-farkındalıklı consent form (KVKK/GDPR checkbox'ları), GDPR silme/anonimleştirme aksiyonu, SKT uyarı rozetleri (REACH).
+3. ✅ **Public booking linki** (2026-07-03): `public/booking.html` (bağımsız statik sayfa, deploy talimatları `public/README.md`'de) → `create-booking-request` Edge Function (`service_role` ile tek kontrollü yazma yolu — literal roadmap metnindeki "anon INSERT policy" yerine, honeypot + IP-hash rate limit + doğrulamayı tek noktada toplayan daha güvenli bir mimari tercih edildi) → `appointment_requests`. `studios.slug` ile stüdyo bazlı link. Inbox modülü bu talepleri zaten okuyor. Bekleyen: statik sayfanın gerçek bir domain'e deploy edilmesi (Claude'un bu ortamda `service_role` anahtarı yok, canlı hosting yapılamadı).
+4. **SMS/Email hatırlatıcılar:** Supabase Edge Function + cron (`pg_cron`) → Twilio/Resend. `appointments.reminder_sent_at` kolonu. TR pazarı için İYS uyumluluğu notu. **Bekliyor:** kullanıcının Twilio/Resend hesabı yok.
+5. **Depozito akışı:** Booking talebine Stripe Payment Link; `payments.payment_type = 'deposit'` zaten şemada mevcut — UI + link üretimi eklenecek. **Bekliyor:** kullanıcının Stripe hesabı yok.
+6. ✅ **Compliance paketi** (2026-07-03): Bölge-farkındalıklı consent form onay kutusu (KVKK/GDPR/CCPA — `studios.currency`'den türetilen bölge), GDPR/KVKK silme→anonimleştirme aksiyonu (`anonymize_customer` RPC + `deletion_log` audit + `customers.is_anonymized`; bu arada hard-delete'in CASCADE ile randevu/onam geçmişini sessizce sildiği bir bug da düzeltildi), SKT uyarı rozetleri (REACH) zaten önceki bir oturumda tamamlanmıştı.
 
 **Faz 2 — Operasyonel Derinlik**
 7. **Personel yönetimi:** Artist davet akışı (invite → artists'e user bağlama), çalışma saatleri, takvimde artist filtresi, rol bazlı yetki (owner/artist RLS ayrımı).

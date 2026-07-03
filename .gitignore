@@ -46,3 +46,6 @@ app.*.map.json
 
 # FVM
 .fvm/
+
+# Claude Code local permission settings (machine-specific, not shared)
+.claude/settings.local.json

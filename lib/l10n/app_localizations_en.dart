@@ -446,4 +446,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeDark => 'Dark';
+
+  @override
+  String get settingsBookingLink => 'Public Booking Link';
+
+  @override
+  String get settingsBookingLinkCopied => 'Booking link copied to clipboard';
+
+  @override
+  String get customersAnonymizeDialogTitle => 'Erase Personal Data';
+
+  @override
+  String customersAnonymizeDialogBody(String name) {
+    return 'This will permanently remove $name\'s name, email, and phone number (GDPR / KVKK right to erasure). Their appointment and payment history is kept for business records, but will no longer show personal details. This cannot be undone.';
+  }
+
+  @override
+  String get customersAnonymizeConfirm => 'Erase Data';
+
+  @override
+  String get dataPrivacyConsent => 'Data Privacy';
+
+  @override
+  String get consentRegionTR =>
+      '6698 sayılı KVKK kapsamında kişisel verilerimin bu stüdyo tarafından işlenmesini onaylıyorum.';
+
+  @override
+  String get consentRegionEU =>
+      'I consent to the processing of my personal data by this studio in accordance with the GDPR.';
+
+  @override
+  String get consentRegionUS =>
+      'I acknowledge this studio\'s health information handling practices for my personal data.';
 }

@@ -943,6 +943,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get themeDark;
+
+  /// No description provided for @settingsBookingLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Booking Link'**
+  String get settingsBookingLink;
+
+  /// No description provided for @settingsBookingLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking link copied to clipboard'**
+  String get settingsBookingLinkCopied;
+
+  /// No description provided for @customersAnonymizeDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase Personal Data'**
+  String get customersAnonymizeDialogTitle;
+
+  /// No description provided for @customersAnonymizeDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will permanently remove {name}\'s name, email, and phone number (GDPR / KVKK right to erasure). Their appointment and payment history is kept for business records, but will no longer show personal details. This cannot be undone.'**
+  String customersAnonymizeDialogBody(String name);
+
+  /// No description provided for @customersAnonymizeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase Data'**
+  String get customersAnonymizeConfirm;
+
+  /// No description provided for @dataPrivacyConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Data Privacy'**
+  String get dataPrivacyConsent;
+
+  /// No description provided for @consentRegionTR.
+  ///
+  /// In en, this message translates to:
+  /// **'6698 sayılı KVKK kapsamında kişisel verilerimin bu stüdyo tarafından işlenmesini onaylıyorum.'**
+  String get consentRegionTR;
+
+  /// No description provided for @consentRegionEU.
+  ///
+  /// In en, this message translates to:
+  /// **'I consent to the processing of my personal data by this studio in accordance with the GDPR.'**
+  String get consentRegionEU;
+
+  /// No description provided for @consentRegionUS.
+  ///
+  /// In en, this message translates to:
+  /// **'I acknowledge this studio\'s health information handling practices for my personal data.'**
+  String get consentRegionUS;
 }
 
 class _AppLocalizationsDelegate

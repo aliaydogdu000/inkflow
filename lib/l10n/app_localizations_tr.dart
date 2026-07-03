@@ -446,4 +446,36 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get themeDark => 'Koyu';
+
+  @override
+  String get settingsBookingLink => 'Genel Randevu Linki';
+
+  @override
+  String get settingsBookingLinkCopied => 'Randevu linki panoya kopyalandı';
+
+  @override
+  String get customersAnonymizeDialogTitle => 'Kişisel Verileri Sil';
+
+  @override
+  String customersAnonymizeDialogBody(String name) {
+    return 'Bu işlem $name adlı müşterinin adını, e-postasını ve telefon numarasını kalıcı olarak siler (KVKK/GDPR silme hakkı). Randevu ve ödeme geçmişi iş kayıtları için saklanır ama kişisel bilgiler artık görünmez. Bu işlem geri alınamaz.';
+  }
+
+  @override
+  String get customersAnonymizeConfirm => 'Verileri Sil';
+
+  @override
+  String get dataPrivacyConsent => 'Veri Gizliliği';
+
+  @override
+  String get consentRegionTR =>
+      '6698 sayılı KVKK kapsamında kişisel verilerimin bu stüdyo tarafından işlenmesini onaylıyorum.';
+
+  @override
+  String get consentRegionEU =>
+      'Kişisel verilerimin bu stüdyo tarafından GDPR\'a uygun şekilde işlenmesini onaylıyorum.';
+
+  @override
+  String get consentRegionUS =>
+      'Bu stüdyonun kişisel sağlık verilerimi işleme uygulamalarını kabul ediyorum.';
 }

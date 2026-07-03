@@ -8,6 +8,9 @@ class StudioModel extends Equatable {
   final String? address;
   final String? phone;
   final AppCurrency currency;
+  /// Server-generated, immutable from the client (no column grant) — used
+  /// to build the public booking link (`?studio=<slug>`).
+  final String slug;
   final String subscriptionStatus; // 'trial', 'active', 'expired', 'cancelled'
   final DateTime? trialEndsAt;
   final DateTime? subscriptionExpiresAt;
@@ -19,6 +22,7 @@ class StudioModel extends Equatable {
     this.address,
     this.phone,
     this.currency = AppCurrency.tryLira,
+    this.slug = '',
     this.subscriptionStatus = 'trial',
     this.trialEndsAt,
     this.subscriptionExpiresAt,
@@ -32,6 +36,7 @@ class StudioModel extends Equatable {
       address: json['address'] as String?,
       phone: json['phone'] as String?,
       currency: AppCurrency.fromCode(json['currency'] as String?),
+      slug: json['slug'] as String? ?? '',
       subscriptionStatus: json['subscription_status'] as String? ?? 'trial',
       trialEndsAt: json['trial_ends_at'] != null
           ? DateTime.parse(json['trial_ends_at'] as String).toLocal()
@@ -62,6 +67,7 @@ class StudioModel extends Equatable {
     String? address,
     String? phone,
     AppCurrency? currency,
+    String? slug,
     String? subscriptionStatus,
     DateTime? trialEndsAt,
     DateTime? subscriptionExpiresAt,
@@ -73,6 +79,7 @@ class StudioModel extends Equatable {
       address: address ?? this.address,
       phone: phone ?? this.phone,
       currency: currency ?? this.currency,
+      slug: slug ?? this.slug,
       subscriptionStatus: subscriptionStatus ?? this.subscriptionStatus,
       trialEndsAt: trialEndsAt ?? this.trialEndsAt,
       subscriptionExpiresAt: subscriptionExpiresAt ?? this.subscriptionExpiresAt,
@@ -87,6 +94,7 @@ class StudioModel extends Equatable {
         address,
         phone,
         currency,
+        slug,
         subscriptionStatus,
         trialEndsAt,
         subscriptionExpiresAt,

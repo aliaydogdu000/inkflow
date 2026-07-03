@@ -220,15 +220,51 @@ class _CustomerCard extends StatelessWidget {
           ),
           IconButton(
             icon: Icon(Icons.delete_outline, color: colors.error),
-            onPressed: () {
-              if (customer.id != null) {
-                context.read<CustomerBloc>().add(DeleteCustomer(customer.id!));
-              }
-            },
+            onPressed: () => _confirmAnonymize(context, customer),
           )
         ],
       ),
     );
+  }
+
+  /// GDPR/KVKK erasure requires an explicit, informed confirmation — this
+  /// isn't a plain delete, it's a data-processing decision, so a one-tap
+  /// trash icon isn't appropriate on its own.
+  Future<void> _confirmAnonymize(
+      BuildContext context, CustomerModel customer) async {
+    if (customer.id == null) return;
+    final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    final bloc = context.read<CustomerBloc>();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: colors.surfaceContainerHighest,
+        title: Text(l10n.customersAnonymizeDialogTitle,
+            style: TextStyle(color: colors.onSurface)),
+        content: Text(
+          l10n.customersAnonymizeDialogBody(customer.name),
+          style: TextStyle(color: colors.onSurfaceAt(0.8)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel,
+                style: TextStyle(color: colors.onSurfaceAt(0.7))),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.customersAnonymizeConfirm,
+                style: TextStyle(color: colors.error)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      bloc.add(AnonymizeCustomer(customer.id!));
+    }
   }
 }
 

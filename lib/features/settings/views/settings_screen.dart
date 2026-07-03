@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/enums/app_currency.dart';
@@ -8,6 +9,12 @@ import '../../auth/bloc/auth_bloc.dart';
 import '../../subscription/bloc/subscription_bloc.dart';
 import '../bloc/studio_bloc.dart';
 import '../bloc/theme_cubit.dart';
+
+// TODO: replace with the real hosted booking page domain once public/
+// booking.html is deployed (see public/README.md for deploy instructions).
+const _kBookingPageBaseUrl = 'https://book.inkflow.app/booking.html';
+
+String bookingUrlForSlug(String slug) => '$_kBookingPageBaseUrl?studio=$slug';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -126,6 +133,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (selected != null && selected != currentMode) {
       cubit.setThemeMode(selected);
     }
+  }
+
+  Future<void> _copyBookingLink(String slug) async {
+    await Clipboard.setData(ClipboardData(text: bookingUrlForSlug(slug)));
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.settingsBookingLinkCopied)),
+    );
   }
 
   String _currencyLabel(AppLocalizations l10n, AppCurrency currency) {
@@ -247,6 +263,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ? null
                               : () => _showCurrencyPickerDialog(
                                   loaded.studio.currency),
+                        ),
+                        Divider(
+                            height: 1, color: colors.onSurfaceAt(0.06)),
+                        _SettingsTile(
+                          icon: Icons.link_rounded,
+                          title: l10n.settingsBookingLink,
+                          subtitle: bookingUrlForSlug(loaded.studio.slug),
+                          trailing: Icon(Icons.copy_rounded,
+                              size: 18, color: colors.primary),
+                          onTap: () => _copyBookingLink(loaded.studio.slug),
                         ),
                       ],
                     );

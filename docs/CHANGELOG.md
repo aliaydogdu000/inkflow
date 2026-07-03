@@ -4,6 +4,34 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-07-03 — Faz 1: Public booking linki + KVKK/GDPR/CCPA compliance paketi
+
+Roadmap'in Faz 1 maddeleri (3) ve (6): (4) SMS/Email hatırlatıcılar ve (5) depozito akışı, kullanıcının Twilio/Resend/Stripe hesabı henüz olmadığı için bilinçli olarak ertelendi.
+
+### 1. Public booking linki
+- **DB:** `studios.slug` kolonu — `generate_studio_slug()` + `BEFORE INSERT` trigger ile otomatik, benzersiz, URL-güvenli slug üretir (örn. "ali's Studio" → `ali-s-studio`). Mevcut stüdyo geriye dönük dolduruldu.
+- **Edge Functions (Deno, `verify_jwt=false`, tamamen public):**
+  - `get-studio-info` — `?slug=` alır, yalnızca stüdyo adını döndürür, PII yok.
+  - `create-booking-request` — asıl anon yazma yolu. Roadmap "anon INSERT policy'li kayıt" öneriyordu; bunun yerine **daha güvenli bir mimari** seçildi: `appointment_requests`'e hiçbir anon/authenticated GRANT açılmadı, tüm yazma tek bir kontrollü Edge Function üzerinden `service_role` ile yapılıyor. Fonksiyon: gizli "honeypot" alanıyla botları sessizce yok sayar, IP başına stüdyo başına saatte 3 istekle rate limit uygular (IP asla ham saklanmaz — yalnızca SHA-256 hash'i, `booking_request_log` tablosunda), girdi doğrular, `appointment_requests`'e ekler.
+  - Geliştirme sırasında bulundu: bu projede `service_role`'a bile hiçbir tabloda varsayılan GRANT yokmuş (her rol için açıkça yönetiliyor) — `studios`/`appointment_requests`/`booking_request_log` için gerekli minimum GRANT'ler eklendi.
+- **Statik sayfa:** `public/booking.html` — bağımsız, tek dosyalık, build gerektirmeyen, iki dilli (EN/TR, `navigator.language`) form. Hiçbir Supabase API anahtarı içermez, yalnızca public Edge Function URL'lerine fetch atar. Deploy talimatları `public/README.md`'de (Claude'un bu ortamda `service_role` anahtarı olmadığı için canlı hosting yapılamadı — dosya hazır, kullanıcı herhangi bir statik hosting'e deploy edebilir).
+- **Settings:** yeni "Public Booking Link" satırı, slug'dan URL üretip panoya kopyalıyor.
+- **Test:** curl ile canlı uçtan uca doğrulandı — geçerli istek, honeypot (bot kaydı hiç DB'ye düşmedi), eksik alan, bilinmeyen stüdyo, 4. istekte rate limit (429). Preview aracıyla `booking.html` gerçek Edge Function'lara bağlanarak tarayıcıda da test edildi, Türkçe karakterler dahil DB'ye doğru düştü.
+
+### 2. KVKK/GDPR/CCPA compliance paketi
+- **GDPR/KVKK silme hakkı — gerçek bir bug'ı da düzeltti:** Araştırma sırasında bulundu: `customers` silindiğinde `appointments` ve `consent_forms` FK'leri **CASCADE** ile ayarlanmış — yani eski "sil" butonu bir müşteriyi silerken tüm randevu/onam geçmişini sessizce yok ediyordu. Çözüm: `customers.is_anonymized` kolonu + `anonymize_customer()` (SECURITY DEFINER, studio-scoped, `deletion_log`'a atomik audit kaydı düşer) RPC fonksiyonu. UI artık silme yerine anonimleştirme yapıyor: isim/e-posta/telefon temizleniyor, randevu/ödeme geçmişi korunuyor, anonimleştirilmiş kayıtlar listeden gizleniyor. Silme ikonuna dokununca artık KVKK/GDPR açıklamalı bir onay dialogu çıkıyor (tek dokunuşla geri dönüşsüz veri kaybı yok).
+- **Bölge-farkındalıklı onam formu:** Ayrı bir `studios.region` kolonu eklemek yerine mevcut `studios.currency`'den türetildi (TRY→KVKK, EUR→GDPR, USD→CCPA/HIPAA-lite) — zaten toplanan veriyi yeniden kullanan bilinçli bir tasarım kararı. Onam formuna 5. bir onay kutusu eklendi, bölgeye göre metni değişiyor, `formData.regionConsent` içinde bölge + metin versiyonu + zaman damgasıyla saklanıyor.
+- **REACH (mürekkep SKT uyarı rozetleri):** zaten önceki bir oturumda (full-feature test koşumunda) tamamlanmıştı, bu turda ekstra iş gerekmedi.
+
+### Güvenlik taraması
+- `flutter analyze`: sıfır uyarı.
+- Supabase security advisor taraması bu turda eklenen 2 gerçek bulguyu ortaya çıkardı ve düzeltti: `anonymize_customer` yanlışlıkla `anon` rolüne de EXECUTE açıktı (artık yalnızca `authenticated`), ve iki yeni slug-üretim fonksiyonunda `search_path` sabitlenmemişti.
+
+### Notlar
+- `.claude/launch.json` eklendi (booking.html'i local önizlemek için basit bir `python3 -m http.server` config'i); `.claude/settings.local.json` (kişisel/makineye özel izin ayarları) `.gitignore`'a alındı, hiç commit edilmedi.
+
+---
+
 ## 2026-07-02 — Para birimi seçimi (TRY/USD/EUR) + tam kapsamlı Light/Dark tema sistemi
 
 Kullanıcı isteği: Finance ekranındaki para birimi bir enum'a bağlanıp Settings'ten seçilebilir olsun; ardından uygulamaya Settings'ten değiştirilebilen bir açık (light) tema eklensin.

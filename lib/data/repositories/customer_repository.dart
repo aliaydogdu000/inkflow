@@ -9,13 +9,17 @@ class CustomerRepository {
       : _client = client ?? Supabase.instance.client;
 
   /// Fetch all customers (can be filtered by studioId in the future).
+  /// Anonymized (GDPR/KVKK-erased) customers are excluded — their record
+  /// still exists to preserve appointment/consent/payment history, but they
+  /// no longer belong in an active customer list.
   /// Ordered by created_at descending.
   Future<List<CustomerModel>> fetchCustomers() async {
     final response = await _client
         .from('customers')
         .select()
+        .eq('is_anonymized', false)
         .order('created_at', ascending: false);
-        
+
     return (response as List<dynamic>)
         .map((json) => CustomerModel.fromJson(json as Map<String, dynamic>))
         .toList();
@@ -48,8 +52,15 @@ class CustomerRepository {
     return CustomerModel.fromJson(response);
   }
 
-  /// Delete a customer by their ID.
-  Future<void> deleteCustomer(String id) async {
-    await _client.from('customers').delete().eq('id', id);
+  /// GDPR/KVKK right-to-erasure: anonymizes the customer's PII (name, email,
+  /// phone) instead of a hard DELETE. A hard delete would CASCADE and
+  /// silently destroy their appointment and consent-form history; this
+  /// preserves that business/legal record while removing personal data, and
+  /// logs the action to `deletion_log` atomically via the RPC.
+  Future<void> anonymizeCustomer(String id, {String? reason}) async {
+    await _client.rpc('anonymize_customer', params: {
+      'target_customer_id': id,
+      'reason': reason,
+    });
   }
 }
