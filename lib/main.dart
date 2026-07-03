@@ -21,6 +21,7 @@ import 'data/repositories/studio_repository.dart';
 import 'data/repositories/subscription_repository.dart';
 import 'features/inventory/bloc/inventory_bloc.dart';
 import 'features/finance/bloc/payment_bloc.dart';
+import 'features/finance/bloc/reports_bloc.dart';
 import 'core/theme/app_theme.dart';
 import 'features/settings/bloc/studio_bloc.dart';
 import 'features/settings/bloc/theme_cubit.dart';
@@ -115,6 +116,15 @@ class InkFlowApp extends StatelessWidget {
           BlocProvider(
             create: (context) => PaymentBloc(
               paymentRepository: context.read<PaymentRepository>(),
+            ),
+          ),
+          // Lazy: nothing is fetched until the Finance Overview tab first
+          // dispatches LoadReports.
+          BlocProvider(
+            create: (context) => ReportsBloc(
+              paymentRepository: context.read<PaymentRepository>(),
+              appointmentRepository: context.read<AppointmentRepository>(),
+              artistRepository: context.read<ArtistRepository>(),
             ),
           ),
           BlocProvider(

@@ -4,6 +4,32 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-07-04 — Faz 2: Raporlama Dashboard'u (Finance → Genel Bakış)
+
+Roadmap madde 8: aylık gelir, randevu doluluk, no-show oranı, en çok kullanılan mürekkepler. Kullanıcı kararları: dashboard Finance sekmesinin içinde (Genel Bakış / Ödemeler alt görünümleri, uygulamanın ilk `SegmentedButton` kullanımı), grafikler `fl_chart` (^1.2.0, yeni bağımlılık), randevulara `completed` + `no_show` durumları eklendi.
+
+### DB
+- **Migration gerekmedi** — `appointments.status` kısıtsız varchar (canlı DB'de `pg_constraint` sorgusuyla doğrulandı), yeni durum değerleri doğrudan yazılabiliyor.
+
+### Yeni randevu durumları
+- Takvimdeki durum menüsüne "Tamamlandı" (tertiary renk) ve "Gelmedi" (mor ton) eklendi; rozet renk/metin eşlemeleri güncellendi. Mevcut `UpdateAppointmentStatus` yolu değişmeden persist ediyor. Bu durumlar hem no-show oranını besliyor hem de ileride otomatik aftercare (madde 10) için zemin.
+
+### Raporlama mimarisi
+- **Veri stratejisi:** `ReportsBloc` tek seferde son 6 tam ayın payments + (lean) appointments + artists verisini `Future.wait` ile çeker; dönem seçici (Bu Ay / Geçen Ay / Son 6 Ay) cache üzerinden anında yeniden hesaplar — ağ isteği tekrarı yok, SQL view/RPC yok (tek stüdyonun aylık hacmi için client-side yeterli, codebase stiliyle uyumlu).
+- `AppointmentRepository.fetchAppointmentsLean()` eklendi: rapor için gereksiz olan customers/consent_forms join'lerini atlar, mürekkep join'ini korur.
+- **Doluluk tanımı:** randevularda süre alanı olmadığı için (tek timestamp) saat bazlı kapasite hesaplanamıyor; doluluk = *aktif randevusu (confirmed/completed/no_show) olan gün ÷ dönemdeki açık gün*. Açık günler tüm sanatçıların `working_hours` birleşiminden türetiliyor (hiç tanımlı değilse tüm günler). Randevulara süre eklendiğinde kapasite bazlı ölçüme geçilebilir (kodda not).
+- **No-show oranı** = no_show / (confirmed+completed+no_show); payda 0 ise "—".
+
+### UI
+- `finance_screen.dart` shell'e dönüştü (SegmentedButton + IndexedStack); mevcut gövde değişmeden `payments_view.dart`'a taşındı (bu sırada ödeme listesindeki yanlış boş-durum metni de düzeltildi — `noAppointmentsToday` yerine yeni `financeNoPayments`).
+- Yeni `reports_overview_view.dart`: dönem seçici, gradient stat kartları (dönem cirosu / doluluk % / no-show %), 6 aylık ciro trendi `BarChart`'ı (dokunmatik tooltip'li), günlük randevu yoğunluğu `BarChart`'ı (Son 6 Ay'da aylık bucket), top-5 mürekkep listesi (hex renk noktası + kullanım sayısı). Tüm metinler l10n (EN+TR), tüm renkler theme-aware, Loading/Error/Empty durumları işleniyor.
+
+### Test kapsamı
+- `flutter analyze`: sıfır uyarı.
+- Kullanıcı simülatör testi bekleniyor (kullanıcı talimatıyla commit onay beklenmeden atıldı): takvimde Tamamlandı/Gelmedi işaretleme, Genel Bakış cirosunun Ödemeler sekmesiyle eşleşmesi, dönem geçişinin spinner'sız olması, mürekkep bağlanınca Top Inks güncellenmesi.
+
+---
+
 ## 2026-07-03 — Public booking sayfası canlıya alındı (booking.inkflowpro.studio)
 
 Faz 1'den beri bekleyen deploy tamamlandı. `public/booking.html`, `inkflow-booking` adlı ayrı bir public GitHub reposunda (`index.html` olarak) GitHub Pages ile yayınlandı; özel alan adı `booking.inkflowpro.studio` (Squarespace DNS'te CNAME → `aliaydogdu000.github.io`), Enforce HTTPS açık. Sayfa hiçbir API anahtarı içermediği için public repoda durması güvenli.

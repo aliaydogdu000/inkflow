@@ -26,6 +26,25 @@ class AppointmentRepository {
         .toList();
   }
 
+  /// Lean date-range fetch for reporting: skips the customers/consent_forms
+  /// joins (dead weight for aggregates) but keeps the inks join for the
+  /// most-used-inks metric. AppointmentModel tolerates the missing joins.
+  Future<List<AppointmentModel>> fetchAppointmentsLean(
+    DateTime start,
+    DateTime end,
+  ) async {
+    final response = await _client
+        .from('appointments')
+        .select('*, appointment_inks(inventory(*))')
+        .gte('appointment_date', start.toUtc().toIso8601String())
+        .lte('appointment_date', end.toUtc().toIso8601String())
+        .order('appointment_date', ascending: true);
+
+    return (response as List<dynamic>)
+        .map((json) => AppointmentModel.fromJson(json as Map<String, dynamic>))
+        .toList();
+  }
+
   /// Insert a new appointment.
   /// Returns the added appointment. Note that we might want to query back
   /// with customers if we need it immediately.
@@ -39,7 +58,8 @@ class AppointmentRepository {
     return AppointmentModel.fromJson(response);
   }
 
-  /// Update the status of an appointment (confirmed, cancelled, pending).
+  /// Update the status of an appointment
+  /// (pending, confirmed, cancelled, completed, no_show).
   Future<AppointmentModel> updateAppointmentStatus(
     String id,
     String status,

@@ -65,6 +65,8 @@
   "statusPending": "Bekliyor",
   "statusConfirmed": "Onaylandı",
   "statusCancelled": "İptal Edildi",
+  "statusCompleted": "Tamamlandı",
+  "statusNoShow": "Gelmedi",
   "noAppointmentsToday": "Bu güne ait randevu bulunmamaktadır.",
   "validationCustomerRequired": "Lütfen bir müşteri seçin",
   "validationTimeRequired": "Lütfen bir saat seçin",
@@ -217,5 +219,32 @@
   "selectArtist": "Atanan Sanatçı (opsiyonel)",
   "filterAllArtists": "Tümü",
   "validationArtistNameRequired": "İsim gerekli",
-  "validationArtistEmailRequired": "Email gerekli"
+  "validationArtistEmailRequired": "Email gerekli",
+
+  "financeTabOverview": "Genel Bakış",
+  "financeTabPayments": "Ödemeler",
+  "financeNoPayments": "Henüz ödeme yok",
+  "reportsPeriodThisMonth": "Bu Ay",
+  "reportsPeriodLastMonth": "Geçen Ay",
+  "reportsPeriodLast6Months": "Son 6 Ay",
+  "reportsRevenueTrend": "Ciro Trendi",
+  "reportsPeriodRevenue": "Ciro",
+  "reportsOccupancy": "Doluluk",
+  "reportsBusyDays": "{open} açık günün {busy} tanesi dolu",
+  "@reportsBusyDays": {
+    "placeholders": {
+      "busy": { "type": "int" },
+      "open": { "type": "int" }
+    }
+  },
+  "reportsNoShowRate": "Gelmeme Oranı",
+  "reportsAppointmentsPerDay": "Günlük Randevu",
+  "reportsTopInks": "En Çok Kullanılan Boyalar",
+  "reportsUsageCount": "{count} kullanım",
+  "@reportsUsageCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportsNoData": "Bu dönem için veri yok"
 }

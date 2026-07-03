@@ -296,6 +296,10 @@ class _AppointmentCard extends StatelessWidget {
         return colors.secondary;
       case 'cancelled':
         return colors.error;
+      case 'completed':
+        return colors.tertiary;
+      case 'no_show':
+        return const Color(0xFF9575CD);
       case 'pending':
       default:
         return const Color(0xFFFFB74D);
@@ -309,6 +313,10 @@ class _AppointmentCard extends StatelessWidget {
         return l10n.statusConfirmed;
       case 'cancelled':
         return l10n.statusCancelled;
+      case 'completed':
+        return l10n.statusCompleted;
+      case 'no_show':
+        return l10n.statusNoShow;
       case 'pending':
       default:
         return l10n.statusPending;
@@ -507,6 +515,14 @@ class _AppointmentCard extends StatelessWidget {
               PopupMenuItem(
                 value: 'cancelled',
                 child: Text(l10n.statusCancelled, style: TextStyle(color: colors.onSurfaceAt(0.54))),
+              ),
+              PopupMenuItem(
+                value: 'completed',
+                child: Text(l10n.statusCompleted, style: TextStyle(color: colors.tertiary)),
+              ),
+              PopupMenuItem(
+                value: 'no_show',
+                child: Text(l10n.statusNoShow, style: const TextStyle(color: Color(0xFF9575CD))),
               ),
               const PopupMenuDivider(),
               PopupMenuItem(

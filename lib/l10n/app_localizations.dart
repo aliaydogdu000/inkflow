@@ -422,6 +422,18 @@ abstract class AppLocalizations {
   /// **'Cancelled'**
   String get statusCancelled;
 
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statusCompleted;
+
+  /// No description provided for @statusNoShow.
+  ///
+  /// In en, this message translates to:
+  /// **'No-show'**
+  String get statusNoShow;
+
   /// No description provided for @noAppointmentsToday.
   ///
   /// In en, this message translates to:
@@ -1165,6 +1177,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email is required'**
   String get validationArtistEmailRequired;
+
+  /// No description provided for @financeTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get financeTabOverview;
+
+  /// No description provided for @financeTabPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get financeTabPayments;
+
+  /// No description provided for @financeNoPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet'**
+  String get financeNoPayments;
+
+  /// No description provided for @reportsPeriodThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get reportsPeriodThisMonth;
+
+  /// No description provided for @reportsPeriodLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Month'**
+  String get reportsPeriodLastMonth;
+
+  /// No description provided for @reportsPeriodLast6Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 6 Months'**
+  String get reportsPeriodLast6Months;
+
+  /// No description provided for @reportsRevenueTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue Trend'**
+  String get reportsRevenueTrend;
+
+  /// No description provided for @reportsPeriodRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue'**
+  String get reportsPeriodRevenue;
+
+  /// No description provided for @reportsOccupancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Occupancy'**
+  String get reportsOccupancy;
+
+  /// No description provided for @reportsBusyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{busy} of {open} open days booked'**
+  String reportsBusyDays(int busy, int open);
+
+  /// No description provided for @reportsNoShowRate.
+  ///
+  /// In en, this message translates to:
+  /// **'No-show Rate'**
+  String get reportsNoShowRate;
+
+  /// No description provided for @reportsAppointmentsPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments per Day'**
+  String get reportsAppointmentsPerDay;
+
+  /// No description provided for @reportsTopInks.
+  ///
+  /// In en, this message translates to:
+  /// **'Most Used Inks'**
+  String get reportsTopInks;
+
+  /// No description provided for @reportsUsageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} uses'**
+  String reportsUsageCount(int count);
+
+  /// No description provided for @reportsNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data for this period'**
+  String get reportsNoData;
 }
 
 class _AppLocalizationsDelegate

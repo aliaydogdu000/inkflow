@@ -10,7 +10,7 @@ class AppointmentModel extends Equatable {
   final String? artistId;
   final String customerId;
   final DateTime appointmentDate;
-  final String status; // 'pending', 'confirmed', 'cancelled'
+  final String status; // 'pending', 'confirmed', 'cancelled', 'completed', 'no_show'
   final String? notes;
   final DateTime? createdAt;
   final CustomerModel? customer; // nested join mapping

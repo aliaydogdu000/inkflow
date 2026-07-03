@@ -175,6 +175,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusCancelled => 'Cancelled';
 
   @override
+  String get statusCompleted => 'Completed';
+
+  @override
+  String get statusNoShow => 'No-show';
+
+  @override
   String get noAppointmentsToday => 'No appointments scheduled for this day.';
 
   @override
@@ -565,4 +571,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationArtistEmailRequired => 'Email is required';
+
+  @override
+  String get financeTabOverview => 'Overview';
+
+  @override
+  String get financeTabPayments => 'Payments';
+
+  @override
+  String get financeNoPayments => 'No payments yet';
+
+  @override
+  String get reportsPeriodThisMonth => 'This Month';
+
+  @override
+  String get reportsPeriodLastMonth => 'Last Month';
+
+  @override
+  String get reportsPeriodLast6Months => 'Last 6 Months';
+
+  @override
+  String get reportsRevenueTrend => 'Revenue Trend';
+
+  @override
+  String get reportsPeriodRevenue => 'Revenue';
+
+  @override
+  String get reportsOccupancy => 'Occupancy';
+
+  @override
+  String reportsBusyDays(int busy, int open) {
+    return '$busy of $open open days booked';
+  }
+
+  @override
+  String get reportsNoShowRate => 'No-show Rate';
+
+  @override
+  String get reportsAppointmentsPerDay => 'Appointments per Day';
+
+  @override
+  String get reportsTopInks => 'Most Used Inks';
+
+  @override
+  String reportsUsageCount(int count) {
+    return '$count uses';
+  }
+
+  @override
+  String get reportsNoData => 'No data for this period';
 }

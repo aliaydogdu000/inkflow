@@ -65,6 +65,8 @@
   "statusPending": "Pending",
   "statusConfirmed": "Confirmed",
   "statusCancelled": "Cancelled",
+  "statusCompleted": "Completed",
+  "statusNoShow": "No-show",
   "noAppointmentsToday": "No appointments scheduled for this day.",
   "validationCustomerRequired": "Please select a customer",
   "validationTimeRequired": "Please select a time",
@@ -217,5 +219,32 @@
   "selectArtist": "Assigned Artist (optional)",
   "filterAllArtists": "All",
   "validationArtistNameRequired": "Name is required",
-  "validationArtistEmailRequired": "Email is required"
+  "validationArtistEmailRequired": "Email is required",
+
+  "financeTabOverview": "Overview",
+  "financeTabPayments": "Payments",
+  "financeNoPayments": "No payments yet",
+  "reportsPeriodThisMonth": "This Month",
+  "reportsPeriodLastMonth": "Last Month",
+  "reportsPeriodLast6Months": "Last 6 Months",
+  "reportsRevenueTrend": "Revenue Trend",
+  "reportsPeriodRevenue": "Revenue",
+  "reportsOccupancy": "Occupancy",
+  "reportsBusyDays": "{busy} of {open} open days booked",
+  "@reportsBusyDays": {
+    "placeholders": {
+      "busy": { "type": "int" },
+      "open": { "type": "int" }
+    }
+  },
+  "reportsNoShowRate": "No-show Rate",
+  "reportsAppointmentsPerDay": "Appointments per Day",
+  "reportsTopInks": "Most Used Inks",
+  "reportsUsageCount": "{count} uses",
+  "@reportsUsageCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportsNoData": "No data for this period"
 }

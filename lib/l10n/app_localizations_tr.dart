@@ -173,6 +173,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statusCancelled => 'İptal Edildi';
 
   @override
+  String get statusCompleted => 'Tamamlandı';
+
+  @override
+  String get statusNoShow => 'Gelmedi';
+
+  @override
   String get noAppointmentsToday => 'Bu güne ait randevu bulunmamaktadır.';
 
   @override
@@ -565,4 +571,53 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get validationArtistEmailRequired => 'Email gerekli';
+
+  @override
+  String get financeTabOverview => 'Genel Bakış';
+
+  @override
+  String get financeTabPayments => 'Ödemeler';
+
+  @override
+  String get financeNoPayments => 'Henüz ödeme yok';
+
+  @override
+  String get reportsPeriodThisMonth => 'Bu Ay';
+
+  @override
+  String get reportsPeriodLastMonth => 'Geçen Ay';
+
+  @override
+  String get reportsPeriodLast6Months => 'Son 6 Ay';
+
+  @override
+  String get reportsRevenueTrend => 'Ciro Trendi';
+
+  @override
+  String get reportsPeriodRevenue => 'Ciro';
+
+  @override
+  String get reportsOccupancy => 'Doluluk';
+
+  @override
+  String reportsBusyDays(int busy, int open) {
+    return '$open açık günün $busy tanesi dolu';
+  }
+
+  @override
+  String get reportsNoShowRate => 'Gelmeme Oranı';
+
+  @override
+  String get reportsAppointmentsPerDay => 'Günlük Randevu';
+
+  @override
+  String get reportsTopInks => 'En Çok Kullanılan Boyalar';
+
+  @override
+  String reportsUsageCount(int count) {
+    return '$count kullanım';
+  }
+
+  @override
+  String get reportsNoData => 'Bu dönem için veri yok';
 }
