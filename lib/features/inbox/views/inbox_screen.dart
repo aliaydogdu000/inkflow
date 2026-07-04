@@ -55,23 +55,48 @@ class InboxScreen extends StatelessWidget {
         if (state is InboxLoaded) {
           final requests = state.requests;
 
+          // Pull-to-refresh: public booking requests arrive from outside the
+          // app, so the list must be refreshable in place.
+          Future<void> refresh() async {
+            final bloc = context.read<InboxBloc>();
+            bloc.add(const LoadRequests());
+            await bloc.stream
+                .firstWhere((s) => s is InboxLoaded || s is InboxError);
+          }
+
           if (requests.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.inbox_outlined, size: 64, color: colors.onSurfaceAt(0.2)),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.noNewRequests,
-                    style: TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 16),
-                  ),
-                ],
+            return RefreshIndicator(
+              onRefresh: refresh,
+              child: LayoutBuilder(
+                builder: (context, constraints) => ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    SizedBox(
+                      height: constraints.maxHeight,
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.inbox_outlined, size: 64, color: colors.onSurfaceAt(0.2)),
+                            const SizedBox(height: 16),
+                            Text(
+                              l10n.noNewRequests,
+                              style: TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 16),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
           }
 
-          return ListView.separated(
+          return RefreshIndicator(
+            onRefresh: refresh,
+            child: ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             itemCount: requests.length,
             separatorBuilder: (context, index) => const SizedBox(height: 16),
@@ -172,6 +197,7 @@ class InboxScreen extends StatelessWidget {
                 ),
               );
             },
+            ),
           );
         }
 

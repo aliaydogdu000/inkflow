@@ -241,32 +241,52 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     );
                   },
                 ),
-                // Appointments List
+                // Appointments List — pull-to-refresh reloads the focused
+                // month so status changes made on another device show up.
                 Expanded(
-                  child: dayAppointments.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.event_note, size: 48, color: colors.onSurfaceAt(0.15)),
-                              const SizedBox(height: 12),
-                              Text(
-                                l10n.noAppointmentsToday,
-                                style: TextStyle(color: colors.onSurfaceAt(0.4), fontSize: 14),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      final bloc = context.read<AppointmentBloc>();
+                      bloc.add(LoadAppointments(_focusedDay));
+                      await bloc.stream.firstWhere(
+                          (s) => s is AppointmentLoaded || s is AppointmentError);
+                    },
+                    child: dayAppointments.isEmpty
+                        ? LayoutBuilder(
+                            builder: (context, constraints) => ListView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              children: [
+                                SizedBox(
+                                  height: constraints.maxHeight,
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.event_note, size: 48, color: colors.onSurfaceAt(0.15)),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          l10n.noAppointmentsToday,
+                                          style: TextStyle(color: colors.onSurfaceAt(0.4), fontSize: 14),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : ListView.separated(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.all(16),
+                            itemCount: dayAppointments.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              final appointment = dayAppointments[index];
+                              return _AppointmentCard(appointment: appointment);
+                            },
                           ),
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: dayAppointments.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            final appointment = dayAppointments[index];
-                            return _AppointmentCard(appointment: appointment);
-                          },
-                        ),
+                  ),
                 ),
               ],
             );
@@ -325,6 +345,40 @@ class _AppointmentCard extends StatelessWidget {
     }
   }
 
+  /// Single payment badge: green "Paid" for a full payment, amber "Deposit"
+  /// when only a deposit was taken, muted "Unpaid" otherwise.
+  Widget _buildPaymentBadge(AppLocalizations l10n, ColorScheme colors) {
+    final (label, color) = switch (appointment.paymentStatus) {
+      'paid' => (l10n.paymentStatusPaid, colors.secondary),
+      'deposit' => (l10n.deposit, const Color(0xFFFFB74D)),
+      _ => (l10n.paymentStatusUnpaid, colors.onSurfaceAt(0.4)),
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withValues(alpha: 0.5), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.payments_outlined, size: 12, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   ConsentFormModel? _formOfType(String dbValue) {
     for (final form in appointment.consentForms ?? const <ConsentFormModel>[]) {
       if (form.formType == dbValue) return form;
@@ -354,7 +408,11 @@ class _AppointmentCard extends StatelessWidget {
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
               ),
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: SafeArea(
+              // Material(transparency) so the ListTiles' ink splashes paint
+              // above the decorated Container (guideline checklist item 9).
+              child: Material(
+                type: MaterialType.transparency,
+                child: SafeArea(
                 top: false,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -410,6 +468,7 @@ class _AppointmentCard extends StatelessWidget {
                         );
                       }),
                   ],
+                ),
                 ),
               ),
             );
@@ -530,8 +589,12 @@ class _AppointmentCard extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 6),
-                // Status Badge & Consent Form Button
-                Row(
+                // Status + payment + forms badges. Wrap (not Row) so three
+                // chips flow to a second line on narrow phone cards.
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -549,7 +612,7 @@ class _AppointmentCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    _buildPaymentBadge(l10n, colors),
                     _buildFormsButton(context, l10n, colors),
                   ],
                 ),

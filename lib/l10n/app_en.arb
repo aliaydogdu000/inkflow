@@ -136,6 +136,8 @@
   },
   "settingsLanguage": "Language",
   "settingsLanguageAutomatic": "Automatic (device language)",
+  "languageTurkish": "Türkçe",
+  "languageEnglish": "English",
   "settingsCurrency": "Currency",
   "currencyTRY": "Turkish Lira",
   "currencyUSD": "US Dollar",
@@ -228,6 +230,13 @@
     }
   },
   "reportsNoData": "No data for this period",
+
+  "navMore": "More",
+  "paymentStatusPaid": "Paid",
+  "paymentStatusUnpaid": "Unpaid",
+  "inkExpiredBadge": "EXPIRED",
+  "inkExpiredWarning": "Warning: this ink's expiration date has passed (REACH). Make sure you really want to use it.",
+  "noInksInInventory": "No inks found in inventory.",
   "formTemplateIntake": "Health & Intake Form",
   "formTemplateGuardian": "Guardian Consent",
   "formTemplatePhotoRelease": "Photo Release",

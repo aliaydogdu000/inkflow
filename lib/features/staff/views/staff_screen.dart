@@ -71,6 +71,15 @@ class StaffScreen extends StatelessWidget {
               );
             }
             if (state is StaffLoaded) {
+              // Pull-to-refresh: working hours can change from another
+              // device/account, so the list must be refreshable in place.
+              Future<void> refresh() async {
+                final bloc = context.read<StaffBloc>();
+                bloc.add(const LoadArtists());
+                await bloc.stream
+                    .firstWhere((s) => s is StaffLoaded || s is StaffError);
+              }
+
               if (state.artists.isEmpty) {
                 return Center(
                   child: Column(
@@ -88,17 +97,21 @@ class StaffScreen extends StatelessWidget {
                   ),
                 );
               }
-              return ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: state.artists.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  return _ArtistCard(
-                    artist: state.artists[index],
-                    isOwner: state.isOwner,
-                    isSelf: state.artists[index].id == state.currentArtist?.id,
-                  );
-                },
+              return RefreshIndicator(
+                onRefresh: refresh,
+                child: ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(16),
+                  itemCount: state.artists.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    return _ArtistCard(
+                      artist: state.artists[index],
+                      isOwner: state.isOwner,
+                      isSelf: state.artists[index].id == state.currentArtist?.id,
+                    );
+                  },
+                ),
               );
             }
             return const SizedBox.shrink();
@@ -428,7 +441,11 @@ class _ArtistActionsSheet extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: SafeArea(
+      // Material(transparency) so the ListTiles' ink splashes paint above
+      // the decorated Container (guideline checklist item 9).
+      child: Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -455,6 +472,7 @@ class _ArtistActionsSheet extends StatelessWidget {
                 onTap: () => _confirmRemove(context),
               ),
           ],
+        ),
         ),
       ),
     );

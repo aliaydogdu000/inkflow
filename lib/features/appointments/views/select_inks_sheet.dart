@@ -77,7 +77,7 @@ class _SelectInksSheetState extends State<SelectInksSheet> {
                 } else if (state is InventoryLoaded) {
                   final items = state.inventory;
                   if (items.isEmpty) {
-                    return Center(child: Text("No inks found in inventory.", style: TextStyle(color: colors.onSurfaceAt(0.5))));
+                    return Center(child: Text(l10n.noInksInInventory, style: TextStyle(color: colors.onSurfaceAt(0.5))));
                   }
 
                   return ListView.builder(
@@ -85,6 +85,11 @@ class _SelectInksSheetState extends State<SelectInksSheet> {
                     itemBuilder: (context, index) {
                       final ink = items[index];
                       final isSelected = _selectedInkIds.contains(ink.id);
+                      // REACH: linking an expired ink to a session must warn
+                      // loudly (see guideline §3.1) — badge + snackbar, but
+                      // not a hard block (the artist may have a valid reason).
+                      final isExpired = ink.expirationDate != null &&
+                          ink.expirationDate!.isBefore(DateTime.now());
 
                       Color hexColor = Colors.grey;
                       if (ink.hexColor != null && ink.hexColor!.length >= 6) {
@@ -97,21 +102,66 @@ class _SelectInksSheetState extends State<SelectInksSheet> {
                         value: isSelected,
                         activeColor: colors.primary,
                         checkColor: Colors.white,
-                        title: Text("${ink.brand ?? ''} - ${ink.itemName}", style: TextStyle(color: colors.onSurface)),
-                        subtitle: Text("LOT: ${ink.lotNumber ?? ''}", style: TextStyle(color: colors.onSurfaceAt(0.54))),
+                        title: Row(
+                          children: [
+                            Flexible(
+                              child: Text("${ink.brand ?? ''} - ${ink.itemName}",
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: colors.onSurface)),
+                            ),
+                            if (isExpired) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: colors.error.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(color: colors.error.withValues(alpha: 0.5)),
+                                ),
+                                child: Text(
+                                  l10n.inkExpiredBadge,
+                                  style: TextStyle(
+                                    color: colors.error,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        subtitle: Text("LOT: ${ink.lotNumber ?? ''}",
+                            style: TextStyle(
+                                color: isExpired
+                                    ? colors.error.withValues(alpha: 0.8)
+                                    : colors.onSurfaceAt(0.54))),
                         secondary: Container(
                           width: 24,
                           height: 24,
                           decoration: BoxDecoration(
                             color: hexColor,
                             shape: BoxShape.circle,
-                            border: Border.all(color: colors.onSurfaceAt(0.24)),
+                            border: Border.all(
+                                color: isExpired
+                                    ? colors.error
+                                    : colors.onSurfaceAt(0.24)),
                           ),
                         ),
                         onChanged: (val) {
                           setState(() {
                             if (val == true && ink.id != null) {
                               _selectedInkIds.add(ink.id!);
+                              if (isExpired) {
+                                ScaffoldMessenger.of(context)
+                                  ..hideCurrentSnackBar()
+                                  ..showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.inkExpiredWarning),
+                                      backgroundColor: colors.error,
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                              }
                             } else {
                               _selectedInkIds.remove(ink.id);
                             }

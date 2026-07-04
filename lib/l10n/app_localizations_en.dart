@@ -411,6 +411,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageAutomatic => 'Automatic (device language)';
 
   @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
   String get settingsCurrency => 'Currency';
 
   @override
@@ -604,6 +610,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportsNoData => 'No data for this period';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get paymentStatusPaid => 'Paid';
+
+  @override
+  String get paymentStatusUnpaid => 'Unpaid';
+
+  @override
+  String get inkExpiredBadge => 'EXPIRED';
+
+  @override
+  String get inkExpiredWarning =>
+      'Warning: this ink\'s expiration date has passed (REACH). Make sure you really want to use it.';
+
+  @override
+  String get noInksInInventory => 'No inks found in inventory.';
 
   @override
   String get formTemplateIntake => 'Health & Intake Form';

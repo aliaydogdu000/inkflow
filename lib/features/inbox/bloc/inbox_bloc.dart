@@ -35,16 +35,28 @@ class InboxBloc extends Bloc<InboxEvent, InboxState> {
     if (currentState is! InboxLoaded) return;
 
     try {
-      // 1. Create a Customer from the Request
+      // 1. Claim the request FIRST (atomic compare-and-set on
+      // status='pending'). Creating the customer before claiming caused a
+      // real bug: two devices approving the same cached request produced
+      // duplicate customer records — the loser must bail before any insert.
+      final claimed =
+          await _inboxRepository.claimRequest(event.request.id!, 'approved');
+      if (!claimed) {
+        emit(const InboxActionSuccess(
+          'This request was already handled on another device.',
+        ));
+        final requests = await _inboxRepository.fetchIncomingRequests();
+        emit(InboxLoaded(requests));
+        return;
+      }
+
+      // 2. Create a Customer from the Request
       final newCustomer = CustomerModel(
         name: event.request.customerName,
         email: event.request.customerEmail,
         phone: event.request.customerPhone,
       );
       await _customerRepository.addCustomer(newCustomer);
-
-      // 2. Update Request Status
-      await _inboxRepository.updateRequestStatus(event.request.id!, 'approved');
 
       // 3. Update UI
       final updatedRequests = List.of(currentState.requests)
@@ -66,12 +78,15 @@ class InboxBloc extends Bloc<InboxEvent, InboxState> {
     if (currentState is! InboxLoaded) return;
 
     try {
-      await _inboxRepository.updateRequestStatus(event.requestId, 'declined');
+      final claimed =
+          await _inboxRepository.claimRequest(event.requestId, 'declined');
 
       final updatedRequests = List.of(currentState.requests)
         ..removeWhere((req) => req.id == event.requestId);
 
-      emit(const InboxActionSuccess('Request declined.'));
+      emit(InboxActionSuccess(claimed
+          ? 'Request declined.'
+          : 'This request was already handled on another device.'));
       emit(InboxLoaded(updatedRequests));
     } catch (e) {
       emit(InboxError('Failed to decline request: ${e.toString()}'));

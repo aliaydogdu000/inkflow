@@ -4,6 +4,35 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-07-05 — Full test koşumu düzeltmeleri (2 tur, kullanıcı doğrulamalı)
+
+Faz 2 sonrası iki cihazlı (iPad owner + iPhone sanatçı) tam kapsamlı test koşumunda bulunan sorunlar, iki turda düzeltilip kullanıcı tarafından tekrar test edilerek doğrulandı.
+
+### Kök neden 1: veri tazeleme mekanizmasının hiç olmaması
+Bloc'lar açılışta bir kez yükleyip süresiz cache'liyordu; `IndexedStack` ekranları hep canlı tuttuğu için `initState` de tekrar çalışmıyordu. Belirtiler: yeni booking talepleri Inbox'a hiç düşmüyor, alınan ödeme/no-show Genel Bakış'a yansımıyor, çalışma saati değişiklikleri cihazlar arası görünmüyor, takvimdeki durum değişiklikleri diğer cihazda güncellenmiyordu. Çözüm iki katman:
+- **Sekmeye girişte yenileme** (`home_screen.dart` `_onDestinationSelected`): Müşteriler/Inbox/Envanter/Personel/Kasa sekmesine her geçişte ilgili bloc yeniden yükleniyor (Takvim hariç — kendi ay bazlı yüklemesini yönetiyor, "şimdi"ye zorlamak kullanıcının gezdiği ayı bozardı).
+- **Aşağı çekerek yenileme**: Inbox, Personel, Genel Bakış ve Takvim randevu listesi `RefreshIndicator` aldı (boş durumlar dahil kaydırılabilir).
+
+### Kök neden 2: çift onay yarışı → mükerrer müşteri
+İki cihaz aynı bekleyen talebi onaylayınca ikisi de müşteri kaydı oluşturuyordu (müşteri, talep sahiplenilmeden ÖNCE yaratılıyordu). Çözüm: `InboxRepository.claimRequest()` — `status='pending'` şartlı atomik compare-and-set UPDATE; kazanamayan cihaz hiçbir kayıt oluşturmadan "başka cihazda işlendi" mesajı gösterip listeyi sunucudan tazeliyor. Decline de aynı desene geçirildi.
+
+### Diğer düzeltme ve eklemeler
+- **Expired mürekkep uyarısı (REACH, roadmap'te eksik kalmıştı):** randevuya mürekkep bağlama sheet'inde SKT'si geçmiş mürekkepler kırmızı "SKT GEÇMİŞ" rozeti + kırmızı vurgularla gösteriliyor; seçilince uyarı snackbar'ı çıkıyor (engel değil uyarı — sanatçının geçerli bir sebebi olabilir). Sheet'teki hardcoded boş-durum metni de l10n'a alındı.
+- **Ödeme rozeti:** randevu kartlarında tek rozet — Ödendi (tam ödeme) / Kaparo (yalnız depozito) / Ödenmedi. Randevu sorgusuna `payments(*)` join'i ve `AppointmentModel.payments` + `paymentStatus` getter'ı eklendi. Rozet satırı dar ekranda taşmasın diye `Wrap`'e çevrildi.
+- **Uygulama içi dil seçici:** Settings → Dil artık Otomatik (cihaz dili) / Türkçe / English seçtiriyor. `LocaleCubit` (`shared_preferences`, ThemeCubit deseni) + `MaterialApp.locale` override; varsayılan davranış (cihaz dilini takip) korunuyor.
+- **Telefonda alt menü 5 öğeye indirildi:** 7 sekme etiketleri kırpıyordu. İlk 4 sekme (Takvim/Müşteriler/Gelen Kutusu/Envanter) + "Diğer" — Personel/Kasa/Ayarlar bir bottom sheet'ten seçiliyor. Geniş ekrandaki `NavigationRail` tam listeyi korumaya devam ediyor.
+- **Sheet ripple uyarıları:** form seçme, personel aksiyonları ve yeni "Diğer" sheet'lerine `Material(transparency)` sarmalayıcısı (guideline §6.9 — hata monitörünün koşum sırasında yakaladığı assertion).
+
+### Bug olmayanlar (koşumda soruldu)
+- "Too many requests": booking sayfasının bilinçli spam koruması (IP başına stüdyo başına saatte 3 talep). Test için log temizlendi.
+- KVKK anonimleştirme: Müşteriler ekranındaki çöp kutusu ikonu — silme yerine KVKK onaylı kişisel veri anonimleştirmesi yapar (tasarım gereği).
+
+### Ertelenen istekler (yeni özellik olarak planlanacak)
+- Randevuya ve public booking formuna **dövme fotoğrafı ekleme** (cihazdan/kameradan; Storage + html upload gerektirir).
+- Inbox'ta talep **detay görünümü** (tarih + açıklama + gelecekte fotoğraf) — fotoğraf özelliğiyle birlikte yapılacak.
+
+---
+
 ## 2026-07-04 — Faz 2: Otomatik Aftercare (Faz 2 tamamlandı 🎉)
 
 Roadmap madde 10: randevu "Tamamlandı" olarak işaretlendiğinde müşteriye otomatik bakım talimatları emaili. **Flutter değişikliği yok** — tamamen sunucu tarafı; mevcut Resend + pg_net/Vault desenleri yeniden kullanıldı.

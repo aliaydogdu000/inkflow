@@ -23,10 +23,11 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
   @override
   void initState() {
     super.initState();
-    // Only fetch on first open — period changes are recomputed from cache.
-    if (context.read<ReportsBloc>().state is ReportsInitial) {
-      context.read<ReportsBloc>().add(const LoadReports());
-    }
+    // Refetch every time the Overview mounts: payments, statuses and hours
+    // change elsewhere in the app (or on another device) and a stale cache
+    // here was a real test-run finding. Period changes still recompute from
+    // the fetched cache without a network round-trip.
+    context.read<ReportsBloc>().add(const LoadReports());
   }
 
   @override
@@ -68,7 +69,15 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
         }
         final loaded = state as ReportsLoaded;
 
-        return ListView(
+        return RefreshIndicator(
+          onRefresh: () async {
+            final bloc = context.read<ReportsBloc>();
+            bloc.add(const LoadReports());
+            await bloc.stream
+                .firstWhere((s) => s is ReportsLoaded || s is ReportsError);
+          },
+          child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             Center(
@@ -155,6 +164,7 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
                     child: _InkUsageRow(usage: usage),
                   )),
           ],
+          ),
         );
       },
     );

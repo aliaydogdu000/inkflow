@@ -20,15 +20,18 @@ class InboxRepository {
         .toList();
   }
 
-  /// Update the status of a request
-  Future<AppointmentRequestModel> updateRequestStatus(String id, String status) async {
+  /// Atomically claims a pending request by flipping its status — the
+  /// `eq('status', 'pending')` filter makes this a compare-and-set, so when
+  /// two devices act on the same request simultaneously only one wins.
+  /// Returns false when someone else already handled it (0 rows matched).
+  Future<bool> claimRequest(String id, String status) async {
     final response = await _client
         .from('appointment_requests')
         .update({'status': status})
         .eq('id', id)
-        .select()
-        .single();
+        .eq('status', 'pending')
+        .select();
 
-    return AppointmentRequestModel.fromJson(response);
+    return (response as List<dynamic>).isNotEmpty;
   }
 }

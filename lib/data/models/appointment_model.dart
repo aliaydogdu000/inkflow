@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'customer_model.dart';
 import 'consent_form_model.dart';
 import 'inventory_model.dart';
+import 'payment_model.dart';
 
 class AppointmentModel extends Equatable {
   final String? id;
@@ -16,6 +17,7 @@ class AppointmentModel extends Equatable {
   final CustomerModel? customer; // nested join mapping
   final List<ConsentFormModel>? consentForms; // nested join mapping
   final List<InventoryModel>? inks; // nested join mapping from appointment_inks
+  final List<PaymentModel>? payments; // nested join mapping
 
   const AppointmentModel({
     this.id,
@@ -29,7 +31,18 @@ class AppointmentModel extends Equatable {
     this.customer,
     this.consentForms,
     this.inks,
+    this.payments,
   });
+
+  /// Single payment badge for the calendar card: 'paid' when any full
+  /// payment exists, 'deposit' when only a deposit was taken, 'unpaid'
+  /// otherwise (also when payments weren't joined).
+  String get paymentStatus {
+    final list = payments;
+    if (list == null || list.isEmpty) return 'unpaid';
+    if (list.any((p) => p.paymentType != 'deposit')) return 'paid';
+    return 'deposit';
+  }
 
   factory AppointmentModel.fromJson(Map<String, dynamic> json) {
     return AppointmentModel(
@@ -53,6 +66,11 @@ class AppointmentModel extends Equatable {
           ? (json['appointment_inks'] as List)
               .map((e) => e['inventory'] != null ? InventoryModel.fromJson(e['inventory'] as Map<String, dynamic>) : null)
               .whereType<InventoryModel>()
+              .toList()
+          : null,
+      payments: json['payments'] != null
+          ? (json['payments'] as List)
+              .map((e) => PaymentModel.fromJson(e as Map<String, dynamic>))
               .toList()
           : null,
     );
@@ -84,6 +102,7 @@ class AppointmentModel extends Equatable {
     CustomerModel? customer,
     List<ConsentFormModel>? consentForms,
     List<InventoryModel>? inks,
+    List<PaymentModel>? payments,
   }) {
     return AppointmentModel(
       id: id ?? this.id,
@@ -97,6 +116,7 @@ class AppointmentModel extends Equatable {
       customer: customer ?? this.customer,
       consentForms: consentForms ?? this.consentForms,
       inks: inks ?? this.inks,
+      payments: payments ?? this.payments,
     );
   }
 
@@ -113,5 +133,6 @@ class AppointmentModel extends Equatable {
         customer,
         consentForms,
         inks,
+        payments,
       ];
 }

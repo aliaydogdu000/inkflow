@@ -23,6 +23,7 @@ import 'features/inventory/bloc/inventory_bloc.dart';
 import 'features/finance/bloc/payment_bloc.dart';
 import 'features/finance/bloc/reports_bloc.dart';
 import 'core/theme/app_theme.dart';
+import 'features/settings/bloc/locale_cubit.dart';
 import 'features/settings/bloc/studio_bloc.dart';
 import 'features/settings/bloc/theme_cubit.dart';
 import 'features/subscription/bloc/subscription_bloc.dart';
@@ -139,35 +140,43 @@ class InkFlowApp extends StatelessWidget {
             ),
           ),
           BlocProvider(create: (_) => ThemeCubit()),
+          BlocProvider(create: (_) => LocaleCubit()),
         ],
       child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, themeMode) {
-          return MaterialApp(
-            title: 'InkFlow',
-            debugShowCheckedModeBanner: false,
+          return BlocBuilder<LocaleCubit, Locale?>(
+            builder: (context, localeOverride) {
+              return MaterialApp(
+                title: 'InkFlow',
+                debugShowCheckedModeBanner: false,
 
-            // ── Localization ──
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-            ],
-            supportedLocales: const [
-              Locale('en'),
-              Locale('tr'),
-            ],
-            localeResolutionCallback: (deviceLocale, supportedLocales) {
-              if (deviceLocale != null && deviceLocale.languageCode == 'tr') {
-                return const Locale('tr');
-              }
-              return const Locale('en');
+                // ── Localization ──
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                ],
+                supportedLocales: const [
+                  Locale('en'),
+                  Locale('tr'),
+                ],
+                // Explicit in-app choice wins; null falls through to the
+                // device-language resolution below (pre-existing behavior).
+                locale: localeOverride,
+                localeResolutionCallback: (deviceLocale, supportedLocales) {
+                  if (deviceLocale != null && deviceLocale.languageCode == 'tr') {
+                    return const Locale('tr');
+                  }
+                  return const Locale('en');
+                },
+
+                theme: AppTheme.light,
+                darkTheme: AppTheme.dark,
+                themeMode: themeMode,
+                home: const _AppGate(),
+              );
             },
-
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: themeMode,
-            home: const _AppGate(),
           );
         },
       ),

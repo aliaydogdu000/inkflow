@@ -3,9 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:inkflow/l10n/app_localizations.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../customers/bloc/customer_bloc.dart';
 import '../../customers/views/customers_screen.dart';
 import '../../appointments/views/calendar_screen.dart';
+import '../../finance/bloc/payment_bloc.dart';
+import '../../finance/bloc/reports_bloc.dart';
+import '../../inbox/bloc/inbox_bloc.dart';
+import '../../inbox/bloc/inbox_event.dart';
 import '../../inbox/views/inbox_screen.dart';
+import '../../inventory/bloc/inventory_bloc.dart';
 import '../../inventory/views/inventory_screen.dart';
 import '../../finance/views/finance_screen.dart';
 import '../../settings/views/settings_screen.dart';
@@ -26,6 +32,36 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _selectedIndex = index;
     });
+
+    // Screens live inside an IndexedStack, so their initState fires only
+    // once per session — without these dispatches every tab shows a
+    // forever-stale cache (real full-test-run finding: new booking requests
+    // never appeared in Inbox, payments never reached the reports overview,
+    // cross-device working-hours edits never showed up). Refresh the target
+    // tab's data on entry. Calendar is skipped: it manages its own
+    // month-scoped reloads, and forcing "now" here would clobber whichever
+    // month the user was browsing.
+    final staffState = context.read<StaffBloc>().state;
+    final isOwner = staffState is StaffLoaded && staffState.isOwner;
+    switch (index) {
+      case 1:
+        context.read<CustomerBloc>().add(const LoadCustomers());
+      case 2:
+        context.read<InboxBloc>().add(const LoadRequests());
+      case 3:
+        context.read<InventoryBloc>().add(const LoadInventory());
+      case 4:
+        context.read<StaffBloc>().add(const LoadArtists());
+      case 5:
+        if (isOwner) {
+          final now = DateTime.now();
+          context.read<ReportsBloc>().add(const LoadReports());
+          context.read<PaymentBloc>().add(LoadPayments(
+                DateTime(now.year, now.month, 1),
+                DateTime(now.year, now.month + 1, 0, 23, 59, 59),
+              ));
+        }
+    }
   }
 
   @override
@@ -147,21 +183,101 @@ class _HomeScreenState extends State<HomeScreen> {
             return const SizedBox.shrink();
           }
 
+          // Phones get at most 5 bottom tabs (7 truncated the labels — real
+          // test-run finding): the first 4 destinations stay, the rest move
+          // behind a "More" sheet. The wide-screen NavigationRail keeps all
+          // destinations.
+          final mainTabs = destinations.take(_kPhoneMainTabs).toList();
+
           return NavigationBar(
             backgroundColor: colors.surfaceContainerHighest,
             indicatorColor: colors.primary.withValues(alpha: 0.2),
-            selectedIndex: selectedIndex,
-            onDestinationSelected: _onDestinationSelected,
-            destinations: destinations.map((dest) {
-              return NavigationDestination(
-                icon: Icon(dest.icon, color: colors.onSurfaceAt(0.7)),
-                selectedIcon: Icon(dest.selectedIcon, color: colors.primary),
-                label: dest.label,
-              );
-            }).toList(),
+            selectedIndex:
+                selectedIndex < _kPhoneMainTabs ? selectedIndex : _kPhoneMainTabs,
+            onDestinationSelected: (barIndex) {
+              if (barIndex < _kPhoneMainTabs) {
+                _onDestinationSelected(barIndex);
+              } else {
+                _showMoreSheet(destinations, selectedIndex);
+              }
+            },
+            destinations: [
+              for (final dest in mainTabs)
+                NavigationDestination(
+                  icon: Icon(dest.icon, color: colors.onSurfaceAt(0.7)),
+                  selectedIcon: Icon(dest.selectedIcon, color: colors.primary),
+                  label: dest.label,
+                ),
+              NavigationDestination(
+                icon: Icon(Icons.more_horiz_rounded, color: colors.onSurfaceAt(0.7)),
+                selectedIcon: Icon(Icons.more_horiz_rounded, color: colors.primary),
+                label: l10n.navMore,
+              ),
+            ],
           );
         },
       ),
+    );
+  }
+
+  static const _kPhoneMainTabs = 4;
+
+  void _showMoreSheet(
+    List<_NavigationDestinationData> destinations,
+    int selectedIndex,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        final sheetColors = Theme.of(sheetContext).colorScheme;
+        return Container(
+          decoration: BoxDecoration(
+            color: sheetColors.surfaceContainerHighest,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          // Material(transparency) so the ListTiles' ink splashes paint
+          // above the decorated Container (guideline checklist item 9).
+          child: Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = _kPhoneMainTabs; i < destinations.length; i++)
+                    ListTile(
+                      leading: Icon(
+                        i == selectedIndex
+                            ? destinations[i].selectedIcon
+                            : destinations[i].icon,
+                        color: i == selectedIndex
+                            ? sheetColors.primary
+                            : sheetColors.onSurfaceAt(0.7),
+                      ),
+                      title: Text(
+                        destinations[i].label,
+                        style: TextStyle(
+                          color: i == selectedIndex
+                              ? sheetColors.primary
+                              : sheetColors.onSurface,
+                          fontWeight: i == selectedIndex
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        _onDestinationSelected(i);
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

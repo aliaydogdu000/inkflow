@@ -411,6 +411,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsLanguageAutomatic => 'Otomatik (cihaz dili)';
 
   @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
   String get settingsCurrency => 'Para Birimi';
 
   @override
@@ -604,6 +610,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reportsNoData => 'Bu dönem için veri yok';
+
+  @override
+  String get navMore => 'Diğer';
+
+  @override
+  String get paymentStatusPaid => 'Ödendi';
+
+  @override
+  String get paymentStatusUnpaid => 'Ödenmedi';
+
+  @override
+  String get inkExpiredBadge => 'SKT GEÇMİŞ';
+
+  @override
+  String get inkExpiredWarning =>
+      'Uyarı: bu mürekkebin son kullanma tarihi geçmiş (REACH). Kullanmak istediğinizden emin olun.';
+
+  @override
+  String get noInksInInventory => 'Envanterde mürekkep bulunamadı.';
 
   @override
   String get formTemplateIntake => 'Sağlık ve Kabul Formu';

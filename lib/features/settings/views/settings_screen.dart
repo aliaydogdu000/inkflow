@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../../subscription/bloc/subscription_bloc.dart';
+import '../bloc/locale_cubit.dart';
 import '../bloc/studio_bloc.dart';
 import '../bloc/theme_cubit.dart';
 
@@ -133,6 +134,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (selected != null && selected != currentMode) {
       cubit.setThemeMode(selected);
+    }
+  }
+
+  Future<void> _showLanguagePickerDialog(Locale? currentLocale) async {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    final cubit = context.read<LocaleCubit>();
+
+    // Sentinel: '' = automatic (follow device), otherwise a language code.
+    final options = [
+      ('', Icons.brightness_auto_rounded, l10n.settingsLanguageAutomatic),
+      ('tr', Icons.language_rounded, l10n.languageTurkish),
+      ('en', Icons.language_rounded, l10n.languageEnglish),
+    ];
+    final currentCode = currentLocale?.languageCode ?? '';
+
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        backgroundColor: colors.surfaceContainerHighest,
+        title: Text(l10n.settingsLanguage,
+            style: TextStyle(color: colors.onSurface)),
+        children: options.map((option) {
+          final (code, icon, label) = option;
+          final isSelected = code == currentCode;
+          return SimpleDialogOption(
+            onPressed: () => Navigator.of(dialogContext).pop(code),
+            child: Row(
+              children: [
+                Icon(icon, color: colors.primary, size: 20),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(label, style: TextStyle(color: colors.onSurface)),
+                ),
+                if (isSelected)
+                  Icon(Icons.check_rounded, color: colors.secondary, size: 20),
+              ],
+            ),
+          );
+        }).toList(),
+      ),
+    );
+
+    if (selected != null && selected != currentCode) {
+      cubit.setLocale(selected.isEmpty ? null : Locale(selected));
     }
   }
 
@@ -312,10 +358,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _SectionHeader(title: l10n.settingsLanguage),
             _SettingsCard(
               children: [
-                _SettingsTile(
-                  icon: Icons.language_rounded,
-                  title: l10n.settingsLanguage,
-                  subtitle: l10n.settingsLanguageAutomatic,
+                BlocBuilder<LocaleCubit, Locale?>(
+                  builder: (context, localeOverride) {
+                    final subtitle = switch (localeOverride?.languageCode) {
+                      'tr' => l10n.languageTurkish,
+                      'en' => l10n.languageEnglish,
+                      _ => l10n.settingsLanguageAutomatic,
+                    };
+                    return _SettingsTile(
+                      icon: Icons.language_rounded,
+                      title: l10n.settingsLanguage,
+                      subtitle: subtitle,
+                      trailing: Icon(Icons.chevron_right_rounded,
+                          size: 20, color: colors.primary),
+                      onTap: () => _showLanguagePickerDialog(localeOverride),
+                    );
+                  },
                 ),
               ],
             ),

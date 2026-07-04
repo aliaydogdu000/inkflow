@@ -136,6 +136,8 @@
   },
   "settingsLanguage": "Dil",
   "settingsLanguageAutomatic": "Otomatik (cihaz dili)",
+  "languageTurkish": "Türkçe",
+  "languageEnglish": "English",
   "settingsCurrency": "Para Birimi",
   "currencyTRY": "Türk Lirası",
   "currencyUSD": "Amerikan Doları",
@@ -228,6 +230,13 @@
     }
   },
   "reportsNoData": "Bu dönem için veri yok",
+
+  "navMore": "Diğer",
+  "paymentStatusPaid": "Ödendi",
+  "paymentStatusUnpaid": "Ödenmedi",
+  "inkExpiredBadge": "SKT GEÇMİŞ",
+  "inkExpiredWarning": "Uyarı: bu mürekkebin son kullanma tarihi geçmiş (REACH). Kullanmak istediğinizden emin olun.",
+  "noInksInInventory": "Envanterde mürekkep bulunamadı.",
   "formTemplateIntake": "Sağlık ve Kabul Formu",
   "formTemplateGuardian": "Veli/Vasi Onam Formu",
   "formTemplatePhotoRelease": "Fotoğraf İzin Formu",

@@ -16,7 +16,7 @@ class AppointmentRepository {
   ) async {
     final response = await _client
         .from('appointments')
-        .select('*, customers(*), consent_forms(*), appointment_inks(inventory(*))')
+        .select('*, customers(*), consent_forms(*), appointment_inks(inventory(*)), payments(*)')
         .gte('appointment_date', start.toUtc().toIso8601String())
         .lte('appointment_date', end.toUtc().toIso8601String())
         .order('appointment_date', ascending: true);
@@ -52,7 +52,7 @@ class AppointmentRepository {
     final response = await _client
         .from('appointments')
         .insert(appointment.toJson())
-        .select('*, customers(*), consent_forms(*), appointment_inks(inventory(*))')
+        .select('*, customers(*), consent_forms(*), appointment_inks(inventory(*)), payments(*)')
         .single();
 
     return AppointmentModel.fromJson(response);
@@ -68,7 +68,7 @@ class AppointmentRepository {
         .from('appointments')
         .update({'status': status})
         .eq('id', id)
-        .select('*, customers(*), consent_forms(*), appointment_inks(inventory(*))')
+        .select('*, customers(*), consent_forms(*), appointment_inks(inventory(*)), payments(*)')
         .single();
 
     return AppointmentModel.fromJson(response);

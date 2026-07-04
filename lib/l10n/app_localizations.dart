@@ -872,6 +872,18 @@ abstract class AppLocalizations {
   /// **'Automatic (device language)'**
   String get settingsLanguageAutomatic;
 
+  /// No description provided for @languageTurkish.
+  ///
+  /// In en, this message translates to:
+  /// **'Türkçe'**
+  String get languageTurkish;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
   /// No description provided for @settingsCurrency.
   ///
   /// In en, this message translates to:
@@ -1237,6 +1249,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No data for this period'**
   String get reportsNoData;
+
+  /// No description provided for @navMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get navMore;
+
+  /// No description provided for @paymentStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paymentStatusPaid;
+
+  /// No description provided for @paymentStatusUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get paymentStatusUnpaid;
+
+  /// No description provided for @inkExpiredBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRED'**
+  String get inkExpiredBadge;
+
+  /// No description provided for @inkExpiredWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning: this ink\'s expiration date has passed (REACH). Make sure you really want to use it.'**
+  String get inkExpiredWarning;
+
+  /// No description provided for @noInksInInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'No inks found in inventory.'**
+  String get noInksInInventory;
 
   /// No description provided for @formTemplateIntake.
   ///
