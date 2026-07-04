@@ -4,6 +4,24 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-07-04 — Faz 2: Otomatik Aftercare (Faz 2 tamamlandı 🎉)
+
+Roadmap madde 10: randevu "Tamamlandı" olarak işaretlendiğinde müşteriye otomatik bakım talimatları emaili. **Flutter değişikliği yok** — tamamen sunucu tarafı; mevcut Resend + pg_net/Vault desenleri yeniden kullanıldı.
+
+### Mimari
+- **Anlık DB trigger'ı** (cron taraması değil): `trg_appointment_completed_aftercare`, `AFTER UPDATE OF status` — koşul `NEW.status='completed' AND OLD.status IS DISTINCT FROM 'completed' AND NEW.aftercare_sent_at IS NULL`. pg_net asenkron kuyrukladığı için UPDATE'i bloklamaz; durum ileri-geri değiştirilse bile tekrar göndermez (canlıda test edildi: pending→completed ikinci turda HTTP çağrısı çıkmadı).
+- `appointments.aftercare_sent_at` kolonu (grant'ler tablo düzeyinde olduğundan ek grant gerekmedi).
+- Trigger fonksiyonu `notify_appointment_completed()` (SECURITY DEFINER, client EXECUTE'u tamamen kapalı) Edge Function'ı `x-cron-secret` header'ı Vault alt-sorgusuyla doldurarak çağırıyor — secret hiçbir yerde açığa çıkmıyor. Mevcut `cron_secret` yeniden kullanıldı (aynı güven alanı: DB-içi çağıran → Edge Function).
+- **Yeni Edge Function `send-aftercare`** (`verify_jwt=false` + shared-secret, reminders deseni): randevu+müşteri+stüdyoyu çeker; completed değilse / zaten gönderilmişse / email yoksa sessizce `{sent:false, reason}` döner (trigger yarışlarına tolerans); iki dilli (TR/EN, `studios.currency`'den) 6 maddelik bakım talimatı emailini `no-reply@inkflowpro.studio`'dan gönderir; başarıda `aftercare_sent_at` yazar.
+
+### Test kapsamı
+- Canlı uçtan uca: geçici test müşterisi+randevusu ile `status='completed'` UPDATE → trigger → Edge Function → `{sent:true}` + email teslim + `aftercare_sent_at` doldu. Tekrar-göndermeme koruması doğrulandı. Test verisi temizlendi. Security advisors: yeni bulgu yok.
+- İçerik şimdilik sabit genel dövme bakım talimatları; stüdyoya özel metin ileriki faza bırakıldı.
+
+**Bu girdiyle Faz 2'nin 4 maddesi de (personel yönetimi, raporlama dashboard'u, şablonlu formlar, otomatik aftercare) tamamlanmış oldu.**
+
+---
+
 ## 2026-07-04 — Faz 2: Şablonlu Formlar (form builder v1)
 
 Roadmap madde 9. Kullanıcı kararları: **hazır şablon seti** (özel form tasarımcısı değil), her şablonda imza zorunlu. Dört gömülü şablon: Sağlık ve Kabul (intake — eski sabit form bu role evrildi), Veli/Vasi Onamı (guardian), Fotoğraf İzni (photo_release), Bakım Talimatları Onayı (aftercare). Bölge-uyum onayı (KVKK/GDPR/CCPA) her şablonda sabit bölüm.
