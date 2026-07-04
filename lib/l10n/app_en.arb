@@ -1,28 +1,22 @@
 {
   "@@locale": "en",
-
   "appName": "InkFlow",
   "appSubtitle": "Tattoo Studio Management",
-
   "signIn": "Sign In",
   "signUp": "Sign Up",
   "signOut": "Sign Out",
-
   "email": "Email",
   "password": "Password",
   "confirmPassword": "Confirm Password",
-
   "noAccountPrompt": "Don't have an account? ",
   "hasAccountPrompt": "Already have an account? ",
   "createYourAccount": "Create your account",
-
   "validationEmailRequired": "Email address is required",
   "validationEmailInvalid": "Enter a valid email address",
   "validationPasswordRequired": "Password is required",
   "validationPasswordTooShort": "Password must be at least 6 characters",
   "validationConfirmPasswordRequired": "Password confirmation is required",
   "validationPasswordsDoNotMatch": "Passwords do not match",
-
   "errorSignInFailed": "Sign in failed. Please try again.",
   "errorSignUpFailed": "Sign up failed. Please try again.",
   "errorSignOutFailed": "Could not sign out. Please try again.",
@@ -31,19 +25,15 @@
   "errorUserAlreadyRegistered": "This email is already registered.",
   "errorPasswordTooShort": "Password is too short. Must be at least 6 characters.",
   "errorUnexpected": "An unexpected error occurred.",
-
   "homeTitle": "Home",
   "homeWelcome": "Welcome! 🎨",
-
   "navCalendar": "Calendar",
   "navCustomers": "Customers",
   "navInbox": "Inbox",
   "navInventory": "Inventory",
   "navFinance": "Finance",
   "navSettings": "Settings",
-  
   "settingsLogout": "Logout",
-
   "searchCustomers": "Search customers...",
   "addCustomer": "Add Customer",
   "name": "Name",
@@ -55,7 +45,6 @@
   "customerAdded": "Customer added successfully.",
   "customerUpdated": "Customer updated successfully.",
   "customerDeleted": "Customer deleted.",
-
   "appointments": "Appointments",
   "addAppointment": "Add Appointment",
   "selectTime": "Select Time",
@@ -73,8 +62,6 @@
   "appointmentAdded": "Appointment scheduled successfully.",
   "appointmentStatusUpdated": "Appointment status updated.",
   "appointmentDeleted": "Appointment cancelled.",
-  "consentFormTitle": "Consent Form",
-  "healthQuestions": "Health & Safety Questions",
   "questionAdult": "I am over 18 years old.",
   "questionBloodDisease": "I do not have any blood-borne diseases (Hepatitis, HIV, etc.).",
   "questionSkinDisease": "I do not have diabetes, keloids, or any skin allergies.",
@@ -82,18 +69,14 @@
   "signature": "Signature",
   "clearSignature": "Clear Signature",
   "confirmAndSubmit": "Confirm and Submit",
-  "consentValidationAllRequired": "Please confirm all health questions.",
   "consentValidationSignatureRequired": "Please provide your signature.",
   "consentFormSaved": "Consent form saved successfully.",
-  "viewConsentForm": "View Form",
-  "fillConsentForm": "Fill Consent Form",
   "noNewRequests": "No new requests.",
   "notSpecified": "Not specified",
   "preferredDate": "Preferred Date",
   "tattooDescription": "Tattoo Description",
   "approve": "Approve",
   "decline": "Decline",
-  
   "inventory": "Inventory",
   "addInk": "Add Ink",
   "brand": "Brand",
@@ -113,11 +96,9 @@
   "deposit": "Deposit",
   "cash": "Cash",
   "creditCard": "Credit Card",
-
   "retry": "Retry",
   "validationExpirationDateRequired": "Please select an expiration date",
   "subscriptionCheckFailed": "Could not verify your subscription. Please check your connection and try again.",
-
   "paywallTitle": "InkFlow Pro",
   "paywallHeadline": "Unlock your studio's full potential",
   "paywallFeatureAppointments": "Unlimited appointments & customers",
@@ -136,7 +117,6 @@
   "paywallErrorPurchaseFailed": "Purchase failed. Please try again.",
   "paywallErrorRestoreFailed": "Restore failed. Please try again.",
   "paywallErrorNothingToRestore": "No active subscription found to restore.",
-
   "settingsAccount": "Account",
   "settingsStudio": "Studio",
   "settingsStudioName": "Studio Name",
@@ -165,10 +145,8 @@
   "themeSystem": "Automatic (device setting)",
   "themeLight": "Light",
   "themeDark": "Dark",
-
   "settingsBookingLink": "Public Booking Link",
   "settingsBookingLinkCopied": "Booking link copied to clipboard",
-
   "customersAnonymizeDialogTitle": "Erase Personal Data",
   "customersAnonymizeDialogBody": "This will permanently remove {name}'s name, email, and phone number (GDPR / KVKK right to erasure). Their appointment and payment history is kept for business records, but will no longer show personal details. This cannot be undone.",
   "@customersAnonymizeDialogBody": {
@@ -179,12 +157,10 @@
     }
   },
   "customersAnonymizeConfirm": "Erase Data",
-
   "dataPrivacyConsent": "Data Privacy",
   "consentRegionTR": "6698 sayılı KVKK kapsamında kişisel verilerimin bu stüdyo tarafından işlenmesini onaylıyorum.",
   "consentRegionEU": "I consent to the processing of my personal data by this studio in accordance with the GDPR.",
   "consentRegionUS": "I acknowledge this studio's health information handling practices for my personal data.",
-
   "navStaff": "Staff",
   "staffInviteArtist": "Invite Artist",
   "staffArtistName": "Name",
@@ -220,7 +196,6 @@
   "filterAllArtists": "All",
   "validationArtistNameRequired": "Name is required",
   "validationArtistEmailRequired": "Email is required",
-
   "financeTabOverview": "Overview",
   "financeTabPayments": "Payments",
   "financeNoPayments": "No payments yet",
@@ -233,8 +208,12 @@
   "reportsBusyDays": "{busy} of {open} open days booked",
   "@reportsBusyDays": {
     "placeholders": {
-      "busy": { "type": "int" },
-      "open": { "type": "int" }
+      "busy": {
+        "type": "int"
+      },
+      "open": {
+        "type": "int"
+      }
     }
   },
   "reportsNoShowRate": "No-show Rate",
@@ -243,8 +222,39 @@
   "reportsUsageCount": "{count} uses",
   "@reportsUsageCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "reportsNoData": "No data for this period"
+  "reportsNoData": "No data for this period",
+  "formTemplateIntake": "Health & Intake Form",
+  "formTemplateGuardian": "Guardian Consent",
+  "formTemplatePhotoRelease": "Photo Release",
+  "formTemplateAftercare": "Aftercare Acknowledgment",
+  "formsSheetTitle": "Consent Forms",
+  "formStatusFilled": "Filled",
+  "formStatusNotFilled": "Not filled",
+  "formsChipLabel": "Forms {filled}/{total}",
+  "@formsChipLabel": {
+    "placeholders": {
+      "filled": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "formGuardianName": "Guardian full name",
+  "formGuardianRelationship": "Relationship to client",
+  "formGuardianStatementLegal": "I am the legal guardian of the client.",
+  "formGuardianStatementConsent": "I consent to this procedure being performed on the minor in my care.",
+  "formPhotoStatementProcedure": "I allow photos of my tattoo/procedure to be taken.",
+  "formPhotoStatementSocial": "I allow these photos to be used on the studio's social media and portfolio.",
+  "formPhotoStatementFace": "I allow my face to be visible in shared photos.",
+  "formFieldOptional": "Optional",
+  "formAftercareStatementReceived": "I have received and understood the aftercare instructions.",
+  "formAftercareStatementRisks": "I understand the healing risks if aftercare instructions are not followed.",
+  "formValidationAllRequired": "Please complete all required fields."
 }

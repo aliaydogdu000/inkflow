@@ -9,30 +9,17 @@ class ConsentFormBloc extends Bloc<ConsentFormEvent, ConsentFormState> {
   ConsentFormBloc({required ConsentFormRepository repository})
       : _repository = repository,
         super(ConsentFormInitial()) {
-    on<LoadFormForAppointment>(_onLoadFormForAppointment);
     on<SubmitFormRequested>(_onSubmitFormRequested);
-  }
-
-  Future<void> _onLoadFormForAppointment(
-      LoadFormForAppointment event, Emitter<ConsentFormState> emit) async {
-    emit(ConsentFormLoading());
-    try {
-      final form = await _repository.fetchConsentFormByAppointment(event.appointmentId);
-      if (form != null) {
-        emit(ConsentFormLoaded(form));
-      } else {
-        emit(ConsentFormInitial());
-      }
-    } catch (e) {
-      emit(ConsentFormError('Failed to load consent form: ${e.toString()}'));
-    }
   }
 
   Future<void> _onSubmitFormRequested(
       SubmitFormRequested event, Emitter<ConsentFormState> emit) async {
     emit(ConsentFormSignatureUploading());
     try {
-      final fileName = 'signature_${event.appointmentId}_${DateTime.now().millisecondsSinceEpoch}';
+      // Form type in the filename keeps Storage auditable per template; the
+      // timestamp already guarantees uniqueness.
+      final fileName =
+          'signature_${event.appointmentId}_${event.form.formType}_${DateTime.now().millisecondsSinceEpoch}';
       final path = await _repository.uploadSignatureImage(fileName, event.signatureBytes);
 
       emit(ConsentFormLoading());

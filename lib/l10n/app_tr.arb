@@ -1,28 +1,22 @@
 {
   "@@locale": "tr",
-
   "appName": "InkFlow",
   "appSubtitle": "Dövme Stüdyosu Yönetimi",
-
   "signIn": "Giriş Yap",
   "signUp": "Kayıt Ol",
   "signOut": "Çıkış Yap",
-
   "email": "E-posta",
   "password": "Şifre",
   "confirmPassword": "Şifre Tekrar",
-
   "noAccountPrompt": "Hesabınız yok mu? ",
   "hasAccountPrompt": "Zaten hesabınız var mı? ",
   "createYourAccount": "Hesabınızı oluşturun",
-
   "validationEmailRequired": "E-posta adresi gerekli",
   "validationEmailInvalid": "Geçerli bir e-posta adresi girin",
   "validationPasswordRequired": "Şifre gerekli",
   "validationPasswordTooShort": "Şifre en az 6 karakter olmalı",
   "validationConfirmPasswordRequired": "Şifre tekrarı gerekli",
   "validationPasswordsDoNotMatch": "Şifreler eşleşmiyor",
-
   "errorSignInFailed": "Giriş başarısız. Lütfen tekrar deneyin.",
   "errorSignUpFailed": "Kayıt başarısız. Lütfen tekrar deneyin.",
   "errorSignOutFailed": "Çıkış yapılamadı. Lütfen tekrar deneyin.",
@@ -31,19 +25,15 @@
   "errorUserAlreadyRegistered": "Bu e-posta adresi zaten kayıtlı.",
   "errorPasswordTooShort": "Şifre çok kısa. En az 6 karakter olmalıdır.",
   "errorUnexpected": "Beklenmeyen bir hata oluştu.",
-
   "homeTitle": "Ana Ekran",
   "homeWelcome": "Hoş geldiniz! 🎨",
-
   "navCalendar": "Takvim",
   "navCustomers": "Müşteriler",
   "navInbox": "Gelen Kutusu",
   "navInventory": "Envanter",
   "navFinance": "Kasa",
   "navSettings": "Ayarlar",
-
   "settingsLogout": "Çıkış Yap",
-
   "searchCustomers": "Müşteri Ara...",
   "addCustomer": "Yeni Müşteri Ekle",
   "name": "Ad",
@@ -55,7 +45,6 @@
   "customerAdded": "Müşteri başarıyla eklendi.",
   "customerUpdated": "Müşteri başarıyla güncellendi.",
   "customerDeleted": "Müşteri silindi.",
-
   "appointments": "Randevular",
   "addAppointment": "Randevu Ekle",
   "selectTime": "Saat Seç",
@@ -73,8 +62,6 @@
   "appointmentAdded": "Randevu başarıyla eklendi.",
   "appointmentStatusUpdated": "Randevu durumu güncellendi.",
   "appointmentDeleted": "Randevu iptal edildi.",
-  "consentFormTitle": "Onam Formu",
-  "healthQuestions": "Sağlık ve Güvenlik Soruları",
   "questionAdult": "18 yaşından büyüğüm.",
   "questionBloodDisease": "Kan yoluyla bulaşan bir hastalığım (Hepatit, HIV vb.) yoktur.",
   "questionSkinDisease": "Diyabet, keloid veya herhangi bir cilt alerjim yoktur.",
@@ -82,18 +69,14 @@
   "signature": "İmza",
   "clearSignature": "İmzayı Temizle",
   "confirmAndSubmit": "Onayla ve Gönder",
-  "consentValidationAllRequired": "Lütfen tüm sağlık sorularını onaylayın.",
   "consentValidationSignatureRequired": "Lütfen formun altına imzanızı atın.",
   "consentFormSaved": "Onam formu başarıyla kaydedildi.",
-  "viewConsentForm": "Formu Görüntüle",
-  "fillConsentForm": "Onam Formu Doldur",
   "noNewRequests": "Yeni istek yok.",
   "notSpecified": "Belirtilmedi",
   "preferredDate": "Tercih Edilen Tarih",
   "tattooDescription": "Dövme Açıklaması",
   "approve": "Onayla",
   "decline": "Reddet",
-  
   "inventory": "Envanter",
   "addInk": "Boya Ekle",
   "brand": "Marka",
@@ -113,11 +96,9 @@
   "deposit": "Kaparo",
   "cash": "Nakit",
   "creditCard": "Kredi Kartı",
-
   "retry": "Tekrar Dene",
   "validationExpirationDateRequired": "Lütfen bir son kullanma tarihi seçin",
   "subscriptionCheckFailed": "Aboneliğiniz doğrulanamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.",
-
   "paywallTitle": "InkFlow Pro",
   "paywallHeadline": "Stüdyonuzun tüm potansiyelini açığa çıkarın",
   "paywallFeatureAppointments": "Sınırsız randevu ve müşteri",
@@ -136,7 +117,6 @@
   "paywallErrorPurchaseFailed": "Satın alma başarısız oldu. Lütfen tekrar deneyin.",
   "paywallErrorRestoreFailed": "Geri yükleme başarısız oldu. Lütfen tekrar deneyin.",
   "paywallErrorNothingToRestore": "Geri yüklenecek aktif abonelik bulunamadı.",
-
   "settingsAccount": "Hesap",
   "settingsStudio": "Stüdyo",
   "settingsStudioName": "Stüdyo Adı",
@@ -165,10 +145,8 @@
   "themeSystem": "Otomatik (cihaz ayarı)",
   "themeLight": "Açık",
   "themeDark": "Koyu",
-
   "settingsBookingLink": "Genel Randevu Linki",
   "settingsBookingLinkCopied": "Randevu linki panoya kopyalandı",
-
   "customersAnonymizeDialogTitle": "Kişisel Verileri Sil",
   "customersAnonymizeDialogBody": "Bu işlem {name} adlı müşterinin adını, e-postasını ve telefon numarasını kalıcı olarak siler (KVKK/GDPR silme hakkı). Randevu ve ödeme geçmişi iş kayıtları için saklanır ama kişisel bilgiler artık görünmez. Bu işlem geri alınamaz.",
   "@customersAnonymizeDialogBody": {
@@ -179,12 +157,10 @@
     }
   },
   "customersAnonymizeConfirm": "Verileri Sil",
-
   "dataPrivacyConsent": "Veri Gizliliği",
   "consentRegionTR": "6698 sayılı KVKK kapsamında kişisel verilerimin bu stüdyo tarafından işlenmesini onaylıyorum.",
   "consentRegionEU": "Kişisel verilerimin bu stüdyo tarafından GDPR'a uygun şekilde işlenmesini onaylıyorum.",
   "consentRegionUS": "Bu stüdyonun kişisel sağlık verilerimi işleme uygulamalarını kabul ediyorum.",
-
   "navStaff": "Personel",
   "staffInviteArtist": "Sanatçı Davet Et",
   "staffArtistName": "İsim",
@@ -220,7 +196,6 @@
   "filterAllArtists": "Tümü",
   "validationArtistNameRequired": "İsim gerekli",
   "validationArtistEmailRequired": "Email gerekli",
-
   "financeTabOverview": "Genel Bakış",
   "financeTabPayments": "Ödemeler",
   "financeNoPayments": "Henüz ödeme yok",
@@ -233,8 +208,12 @@
   "reportsBusyDays": "{open} açık günün {busy} tanesi dolu",
   "@reportsBusyDays": {
     "placeholders": {
-      "busy": { "type": "int" },
-      "open": { "type": "int" }
+      "busy": {
+        "type": "int"
+      },
+      "open": {
+        "type": "int"
+      }
     }
   },
   "reportsNoShowRate": "Gelmeme Oranı",
@@ -243,8 +222,39 @@
   "reportsUsageCount": "{count} kullanım",
   "@reportsUsageCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "reportsNoData": "Bu dönem için veri yok"
+  "reportsNoData": "Bu dönem için veri yok",
+  "formTemplateIntake": "Sağlık ve Kabul Formu",
+  "formTemplateGuardian": "Veli/Vasi Onam Formu",
+  "formTemplatePhotoRelease": "Fotoğraf İzin Formu",
+  "formTemplateAftercare": "Bakım Talimatları Onayı",
+  "formsSheetTitle": "Onam Formları",
+  "formStatusFilled": "Dolduruldu",
+  "formStatusNotFilled": "Doldurulmadı",
+  "formsChipLabel": "Formlar {filled}/{total}",
+  "@formsChipLabel": {
+    "placeholders": {
+      "filled": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "formGuardianName": "Veli/vasi adı soyadı",
+  "formGuardianRelationship": "Müşteriye yakınlık derecesi",
+  "formGuardianStatementLegal": "Müşterinin yasal velisi/vasisiyim.",
+  "formGuardianStatementConsent": "Velayetim altındaki reşit olmayan kişiye bu işlemin uygulanmasına onay veriyorum.",
+  "formPhotoStatementProcedure": "Dövmemin/işlemimin fotoğraflarının çekilmesine izin veriyorum.",
+  "formPhotoStatementSocial": "Bu fotoğrafların stüdyonun sosyal medyasında ve portfolyosunda kullanılmasına izin veriyorum.",
+  "formPhotoStatementFace": "Paylaşılan fotoğraflarda yüzümün görünmesine izin veriyorum.",
+  "formFieldOptional": "İsteğe bağlı",
+  "formAftercareStatementReceived": "Bakım talimatlarını aldım ve anladım.",
+  "formAftercareStatementRisks": "Talimatlara uyulmadığında oluşabilecek iyileşme risklerini anlıyorum.",
+  "formValidationAllRequired": "Lütfen tüm zorunlu alanları doldurun."
 }

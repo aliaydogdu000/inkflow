@@ -10,6 +10,8 @@ import '../../customers/bloc/customer_bloc.dart';
 import '../../staff/bloc/staff_bloc.dart';
 import '../bloc/appointment_bloc.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../data/models/consent_form_model.dart';
+import '../../consent_forms/templates/form_templates.dart';
 import '../../consent_forms/views/consent_form_screen.dart';
 import '../../consent_forms/bloc/consent_form_bloc.dart';
 import 'take_payment_dialog.dart';
@@ -323,12 +325,99 @@ class _AppointmentCard extends StatelessWidget {
     }
   }
 
-  Widget _buildConsentFormButton(BuildContext context, AppLocalizations l10n, ColorScheme colors) {
-    final hasForm = appointment.consentForms?.isNotEmpty == true;
-    final form = hasForm ? appointment.consentForms!.first : null;
+  ConsentFormModel? _formOfType(String dbValue) {
+    for (final form in appointment.consentForms ?? const <ConsentFormModel>[]) {
+      if (form.formType == dbValue) return form;
+    }
+    return null;
+  }
+
+  Widget _buildFormsButton(BuildContext context, AppLocalizations l10n, ColorScheme colors) {
+    final filledCount = (appointment.consentForms ?? const <ConsentFormModel>[])
+        .map((f) => f.formType)
+        .toSet()
+        .length;
+    // Intake is the must-have form — keep the call-to-action emphasis until
+    // it's filled, mirror the old single-button behavior.
+    final intakeFilled = _formOfType(ConsentFormType.intake.dbValue) != null;
 
     return InkWell(
       onTap: () async {
+        final template = await showModalBottomSheet<FormTemplate>(
+          context: context,
+          backgroundColor: Colors.transparent,
+          builder: (sheetContext) {
+            final sheetColors = Theme.of(sheetContext).colorScheme;
+            return Container(
+              decoration: BoxDecoration(
+                color: sheetColors.surfaceContainerHighest,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.formsSheetTitle,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: sheetColors.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    for (final template in FormTemplate.all)
+                      Builder(builder: (context) {
+                        final filled =
+                            _formOfType(template.type.dbValue) != null;
+                        return ListTile(
+                          leading: Icon(template.icon,
+                              color: sheetColors.primary),
+                          title: Text(template.title(l10n),
+                              style:
+                                  TextStyle(color: sheetColors.onSurface)),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                filled
+                                    ? l10n.formStatusFilled
+                                    : l10n.formStatusNotFilled,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: filled
+                                      ? sheetColors.secondary
+                                      : sheetColors.onSurfaceAt(0.4),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Icon(
+                                filled
+                                    ? Icons.remove_red_eye_outlined
+                                    : Icons.edit_document,
+                                size: 18,
+                                color: filled
+                                    ? sheetColors.onSurfaceAt(0.5)
+                                    : sheetColors.primary,
+                              ),
+                            ],
+                          ),
+                          onTap: () =>
+                              Navigator.of(sheetContext).pop(template),
+                        );
+                      }),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+        if (template == null) return;
+        if (!context.mounted) return;
+
         final result = await Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => BlocProvider.value(
@@ -336,7 +425,8 @@ class _AppointmentCard extends StatelessWidget {
               child: ConsentFormScreen(
                 appointmentId: appointment.id ?? '',
                 customerId: appointment.customerId,
-                existingForm: form,
+                template: template,
+                existingForm: _formOfType(template.type.dbValue),
               ),
             ),
           ),
@@ -350,25 +440,25 @@ class _AppointmentCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-          color: hasForm ? Colors.transparent : colors.primary.withValues(alpha: 0.15),
+          color: intakeFilled ? Colors.transparent : colors.primary.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-              color: hasForm ? colors.onSurfaceAt(0.3) : colors.primary.withValues(alpha: 0.5),
+              color: intakeFilled ? colors.onSurfaceAt(0.3) : colors.primary.withValues(alpha: 0.5),
               width: 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              hasForm ? Icons.remove_red_eye_outlined : Icons.edit_document,
+              intakeFilled ? Icons.description_outlined : Icons.edit_document,
               size: 12,
-              color: hasForm ? colors.onSurfaceAt(0.7) : colors.primary,
+              color: intakeFilled ? colors.onSurfaceAt(0.7) : colors.primary,
             ),
             const SizedBox(width: 4),
             Text(
-              hasForm ? l10n.viewConsentForm : l10n.fillConsentForm,
+              l10n.formsChipLabel(filledCount, FormTemplate.all.length),
               style: TextStyle(
-                color: hasForm ? colors.onSurfaceAt(0.7) : colors.primary,
+                color: intakeFilled ? colors.onSurfaceAt(0.7) : colors.primary,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
               ),
@@ -460,7 +550,7 @@ class _AppointmentCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    _buildConsentFormButton(context, l10n, colors),
+                    _buildFormsButton(context, l10n, colors),
                   ],
                 ),
               ],

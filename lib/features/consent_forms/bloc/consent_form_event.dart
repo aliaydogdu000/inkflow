@@ -24,11 +24,3 @@ class SubmitFormRequested extends ConsentFormEvent {
   List<Object?> get props => [form, signatureBytes, appointmentId];
 }
 
-class LoadFormForAppointment extends ConsentFormEvent {
-  final String appointmentId;
-
-  const LoadFormForAppointment(this.appointmentId);
-
-  @override
-  List<Object?> get props => [appointmentId];
-}

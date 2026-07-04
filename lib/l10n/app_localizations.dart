@@ -470,18 +470,6 @@ abstract class AppLocalizations {
   /// **'Appointment cancelled.'**
   String get appointmentDeleted;
 
-  /// No description provided for @consentFormTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Consent Form'**
-  String get consentFormTitle;
-
-  /// No description provided for @healthQuestions.
-  ///
-  /// In en, this message translates to:
-  /// **'Health & Safety Questions'**
-  String get healthQuestions;
-
   /// No description provided for @questionAdult.
   ///
   /// In en, this message translates to:
@@ -524,12 +512,6 @@ abstract class AppLocalizations {
   /// **'Confirm and Submit'**
   String get confirmAndSubmit;
 
-  /// No description provided for @consentValidationAllRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Please confirm all health questions.'**
-  String get consentValidationAllRequired;
-
   /// No description provided for @consentValidationSignatureRequired.
   ///
   /// In en, this message translates to:
@@ -541,18 +523,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Consent form saved successfully.'**
   String get consentFormSaved;
-
-  /// No description provided for @viewConsentForm.
-  ///
-  /// In en, this message translates to:
-  /// **'View Form'**
-  String get viewConsentForm;
-
-  /// No description provided for @fillConsentForm.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill Consent Form'**
-  String get fillConsentForm;
 
   /// No description provided for @noNewRequests.
   ///
@@ -1267,6 +1237,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No data for this period'**
   String get reportsNoData;
+
+  /// No description provided for @formTemplateIntake.
+  ///
+  /// In en, this message translates to:
+  /// **'Health & Intake Form'**
+  String get formTemplateIntake;
+
+  /// No description provided for @formTemplateGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian Consent'**
+  String get formTemplateGuardian;
+
+  /// No description provided for @formTemplatePhotoRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo Release'**
+  String get formTemplatePhotoRelease;
+
+  /// No description provided for @formTemplateAftercare.
+  ///
+  /// In en, this message translates to:
+  /// **'Aftercare Acknowledgment'**
+  String get formTemplateAftercare;
+
+  /// No description provided for @formsSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent Forms'**
+  String get formsSheetTitle;
+
+  /// No description provided for @formStatusFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled'**
+  String get formStatusFilled;
+
+  /// No description provided for @formStatusNotFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not filled'**
+  String get formStatusNotFilled;
+
+  /// No description provided for @formsChipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Forms {filled}/{total}'**
+  String formsChipLabel(int filled, int total);
+
+  /// No description provided for @formGuardianName.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian full name'**
+  String get formGuardianName;
+
+  /// No description provided for @formGuardianRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship to client'**
+  String get formGuardianRelationship;
+
+  /// No description provided for @formGuardianStatementLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'I am the legal guardian of the client.'**
+  String get formGuardianStatementLegal;
+
+  /// No description provided for @formGuardianStatementConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I consent to this procedure being performed on the minor in my care.'**
+  String get formGuardianStatementConsent;
+
+  /// No description provided for @formPhotoStatementProcedure.
+  ///
+  /// In en, this message translates to:
+  /// **'I allow photos of my tattoo/procedure to be taken.'**
+  String get formPhotoStatementProcedure;
+
+  /// No description provided for @formPhotoStatementSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'I allow these photos to be used on the studio\'s social media and portfolio.'**
+  String get formPhotoStatementSocial;
+
+  /// No description provided for @formPhotoStatementFace.
+  ///
+  /// In en, this message translates to:
+  /// **'I allow my face to be visible in shared photos.'**
+  String get formPhotoStatementFace;
+
+  /// No description provided for @formFieldOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get formFieldOptional;
+
+  /// No description provided for @formAftercareStatementReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'I have received and understood the aftercare instructions.'**
+  String get formAftercareStatementReceived;
+
+  /// No description provided for @formAftercareStatementRisks.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand the healing risks if aftercare instructions are not followed.'**
+  String get formAftercareStatementRisks;
+
+  /// No description provided for @formValidationAllRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please complete all required fields.'**
+  String get formValidationAllRequired;
 }
 
 class _AppLocalizationsDelegate

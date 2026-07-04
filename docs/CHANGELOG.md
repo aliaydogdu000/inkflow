@@ -4,6 +4,30 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-07-04 — Faz 2: Şablonlu Formlar (form builder v1)
+
+Roadmap madde 9. Kullanıcı kararları: **hazır şablon seti** (özel form tasarımcısı değil), her şablonda imza zorunlu. Dört gömülü şablon: Sağlık ve Kabul (intake — eski sabit form bu role evrildi), Veli/Vasi Onamı (guardian), Fotoğraf İzni (photo_release), Bakım Talimatları Onayı (aftercare). Bölge-uyum onayı (KVKK/GDPR/CCPA) her şablonda sabit bölüm.
+
+### DB
+- `add_form_type_to_consent_forms` migration'ı: `form_type varchar not null default 'intake'` + 4 değerli check constraint + `(appointment_id, form_type)` unique index (bir randevuya her şablondan en fazla bir form; duplicate insert canlıda test edilip reddedildiği doğrulandı). Mevcut 2 satır otomatik `intake` oldu — eski sabit form zaten sağlık/intake formuydu.
+- Grant/policy değişikliği gerekmedi (tablo-düzeyi grant yeni kolonu kapsıyor).
+
+### Mimari
+- Yeni `lib/features/consent_forms/templates/form_templates.dart`: `ConsentFormType`/`ConsentFieldKind` enum'ları, alan tanımları, 4 şablonun içeriği. Alan türleri: statement (switch) + text (guardian adı/yakınlığı için). Opsiyonel alan desteği var — photo_release'teki "yüzüm görünebilir" bilinçli olarak opsiyonel (kayıtlı bir "hayır" hukuken anlamlı).
+- **Geriye uyumluluk**: form_data düz anahtarlarla yazılıyor; intake'in alan id'leri eski sabit formun anahtarlarının aynısı (`isAdult`, `noBloodDisease`, ...) → migration öncesi satırlar veri dönüşümü olmadan, değişmeden görüntüleniyor.
+- `consent_form_screen.dart` şablon-güdümlü renderer'a dönüştü: alan listesi şablondan geliyor, text controller'lar dinamik kurulup dispose ediliyor, AppBar başlığı şablon adı. Bölge onayı + imza + submit yapısı aynen.
+- **Ölü kod silindi**: `fetchConsentFormByAppointment`/`LoadFormForAppointment`/`ConsentFormLoaded` hiçbir yerden çağrılmıyordu (tek gerçek veri yolu appointment join'i) — eski "randevu başına tek form" sözleşmesini kodlayan bu yol kaldırıldı. 5 artık-referanssız l10n anahtarı da temizlendi.
+- İmza dosya adına form tipi eklendi (`signature_{appointmentId}_{formType}_{ts}`) — Storage'da şablon bazlı izlenebilirlik.
+
+### Takvim UI
+- Tek "Onam Formu" butonu yerine "Formlar {dolu}/4" chip'i; tıklanınca 4 şablonu Dolduruldu/Doldurulmadı rozetiyle listeleyen bottom sheet açılıyor, seçilen şablon form ekranına gidiyor (doluysa salt-okunur görüntüleme). Intake doldurulana kadar chip eski call-to-action vurgusunu koruyor.
+
+### Test kapsamı
+- `flutter analyze` sıfır uyarı; migration + duplicate-insert reddi canlı DB'de doğrulandı.
+- Kullanıcı simülatör testi bekleniyor: eski randevunun formu intake olarak değişmeden açılmalı; taze randevuda 4 şablon doldurulup chip 1/4→4/4 ilerlemeli; guardian'ın text alanları ve photo_release'in opsiyonel toggle'ı denenmeli.
+
+---
+
 ## 2026-07-04 — Faz 2: Raporlama Dashboard'u (Finance → Genel Bakış)
 
 Roadmap madde 8: aylık gelir, randevu doluluk, no-show oranı, en çok kullanılan mürekkepler. Kullanıcı kararları: dashboard Finance sekmesinin içinde (Genel Bakış / Ödemeler alt görünümleri, uygulamanın ilk `SegmentedButton` kullanımı), grafikler `fl_chart` (^1.2.0, yeni bağımlılık), randevulara `completed` + `no_show` durumları eklendi.

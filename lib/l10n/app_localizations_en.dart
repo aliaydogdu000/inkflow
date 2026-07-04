@@ -199,12 +199,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appointmentDeleted => 'Appointment cancelled.';
 
   @override
-  String get consentFormTitle => 'Consent Form';
-
-  @override
-  String get healthQuestions => 'Health & Safety Questions';
-
-  @override
   String get questionAdult => 'I am over 18 years old.';
 
   @override
@@ -229,21 +223,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmAndSubmit => 'Confirm and Submit';
 
   @override
-  String get consentValidationAllRequired =>
-      'Please confirm all health questions.';
-
-  @override
   String get consentValidationSignatureRequired =>
       'Please provide your signature.';
 
   @override
   String get consentFormSaved => 'Consent form saved successfully.';
-
-  @override
-  String get viewConsentForm => 'View Form';
-
-  @override
-  String get fillConsentForm => 'Fill Consent Form';
 
   @override
   String get noNewRequests => 'No new requests.';
@@ -620,4 +604,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportsNoData => 'No data for this period';
+
+  @override
+  String get formTemplateIntake => 'Health & Intake Form';
+
+  @override
+  String get formTemplateGuardian => 'Guardian Consent';
+
+  @override
+  String get formTemplatePhotoRelease => 'Photo Release';
+
+  @override
+  String get formTemplateAftercare => 'Aftercare Acknowledgment';
+
+  @override
+  String get formsSheetTitle => 'Consent Forms';
+
+  @override
+  String get formStatusFilled => 'Filled';
+
+  @override
+  String get formStatusNotFilled => 'Not filled';
+
+  @override
+  String formsChipLabel(int filled, int total) {
+    return 'Forms $filled/$total';
+  }
+
+  @override
+  String get formGuardianName => 'Guardian full name';
+
+  @override
+  String get formGuardianRelationship => 'Relationship to client';
+
+  @override
+  String get formGuardianStatementLegal =>
+      'I am the legal guardian of the client.';
+
+  @override
+  String get formGuardianStatementConsent =>
+      'I consent to this procedure being performed on the minor in my care.';
+
+  @override
+  String get formPhotoStatementProcedure =>
+      'I allow photos of my tattoo/procedure to be taken.';
+
+  @override
+  String get formPhotoStatementSocial =>
+      'I allow these photos to be used on the studio\'s social media and portfolio.';
+
+  @override
+  String get formPhotoStatementFace =>
+      'I allow my face to be visible in shared photos.';
+
+  @override
+  String get formFieldOptional => 'Optional';
+
+  @override
+  String get formAftercareStatementReceived =>
+      'I have received and understood the aftercare instructions.';
+
+  @override
+  String get formAftercareStatementRisks =>
+      'I understand the healing risks if aftercare instructions are not followed.';
+
+  @override
+  String get formValidationAllRequired =>
+      'Please complete all required fields.';
 }

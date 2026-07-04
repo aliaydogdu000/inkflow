@@ -19,25 +19,16 @@ class ConsentFormRepository {
     return path;
   }
 
-  /// Inserts the form into the database
+  /// Inserts the form into the database. A unique index on
+  /// (appointment_id, form_type) rejects a second form of the same template
+  /// on one appointment — the UI's view-mode normally prevents this, the
+  /// index is the backstop.
   Future<ConsentFormModel> submitConsentForm(ConsentFormModel form) async {
     final response = await _client
         .from('consent_forms')
         .insert(form.toJson())
         .select()
         .single();
-    return ConsentFormModel.fromJson(response);
-  }
-
-  /// Fetch a filled form by appointment ID
-  Future<ConsentFormModel?> fetchConsentFormByAppointment(String appointmentId) async {
-    final response = await _client
-        .from('consent_forms')
-        .select()
-        .eq('appointment_id', appointmentId)
-        .maybeSingle();
-        
-    if (response == null) return null;
     return ConsentFormModel.fromJson(response);
   }
 }

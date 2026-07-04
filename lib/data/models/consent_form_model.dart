@@ -5,6 +5,14 @@ class ConsentFormModel extends Equatable {
   final String? studioId;
   final String? customerId;
   final String? appointmentId;
+
+  /// Which built-in template this form was filled from:
+  /// 'intake' | 'guardian' | 'photo_release' | 'aftercare'.
+  /// Kept as a plain string here — the typed enum lives with the template
+  /// definitions (features/consent_forms/templates/form_templates.dart) so
+  /// the data layer stays dumb. Pre-template rows default to 'intake'
+  /// (the old fixed form WAS the intake/health form).
+  final String formType;
   final Map<String, dynamic> formData;
   final String? signaturePath;
   final DateTime? createdAt;
@@ -14,6 +22,7 @@ class ConsentFormModel extends Equatable {
     this.studioId,
     this.customerId,
     this.appointmentId,
+    this.formType = 'intake',
     required this.formData,
     this.signaturePath,
     this.createdAt,
@@ -25,6 +34,7 @@ class ConsentFormModel extends Equatable {
       studioId: json['studio_id'] as String?,
       customerId: json['customer_id'] as String?,
       appointmentId: json['appointment_id'] as String?,
+      formType: json['form_type'] as String? ?? 'intake',
       formData: json['form_data'] as Map<String, dynamic>? ?? {},
       signaturePath: json['signature_path'] as String?,
       createdAt: json['created_at'] != null
@@ -36,6 +46,7 @@ class ConsentFormModel extends Equatable {
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{
       'form_data': formData,
+      'form_type': formType,
     };
     if (id != null) data['id'] = id;
     if (studioId != null) data['studio_id'] = studioId;
@@ -51,6 +62,7 @@ class ConsentFormModel extends Equatable {
     String? studioId,
     String? customerId,
     String? appointmentId,
+    String? formType,
     Map<String, dynamic>? formData,
     String? signaturePath,
     DateTime? createdAt,
@@ -60,6 +72,7 @@ class ConsentFormModel extends Equatable {
       studioId: studioId ?? this.studioId,
       customerId: customerId ?? this.customerId,
       appointmentId: appointmentId ?? this.appointmentId,
+      formType: formType ?? this.formType,
       formData: formData ?? this.formData,
       signaturePath: signaturePath ?? this.signaturePath,
       createdAt: createdAt ?? this.createdAt,
@@ -72,6 +85,7 @@ class ConsentFormModel extends Equatable {
         studioId,
         customerId,
         appointmentId,
+        formType,
         formData,
         signaturePath,
         createdAt,

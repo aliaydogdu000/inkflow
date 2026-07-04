@@ -197,12 +197,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appointmentDeleted => 'Randevu iptal edildi.';
 
   @override
-  String get consentFormTitle => 'Onam Formu';
-
-  @override
-  String get healthQuestions => 'Sağlık ve Güvenlik Soruları';
-
-  @override
   String get questionAdult => '18 yaşından büyüğüm.';
 
   @override
@@ -227,21 +221,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get confirmAndSubmit => 'Onayla ve Gönder';
 
   @override
-  String get consentValidationAllRequired =>
-      'Lütfen tüm sağlık sorularını onaylayın.';
-
-  @override
   String get consentValidationSignatureRequired =>
       'Lütfen formun altına imzanızı atın.';
 
   @override
   String get consentFormSaved => 'Onam formu başarıyla kaydedildi.';
-
-  @override
-  String get viewConsentForm => 'Formu Görüntüle';
-
-  @override
-  String get fillConsentForm => 'Onam Formu Doldur';
 
   @override
   String get noNewRequests => 'Yeni istek yok.';
@@ -620,4 +604,70 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reportsNoData => 'Bu dönem için veri yok';
+
+  @override
+  String get formTemplateIntake => 'Sağlık ve Kabul Formu';
+
+  @override
+  String get formTemplateGuardian => 'Veli/Vasi Onam Formu';
+
+  @override
+  String get formTemplatePhotoRelease => 'Fotoğraf İzin Formu';
+
+  @override
+  String get formTemplateAftercare => 'Bakım Talimatları Onayı';
+
+  @override
+  String get formsSheetTitle => 'Onam Formları';
+
+  @override
+  String get formStatusFilled => 'Dolduruldu';
+
+  @override
+  String get formStatusNotFilled => 'Doldurulmadı';
+
+  @override
+  String formsChipLabel(int filled, int total) {
+    return 'Formlar $filled/$total';
+  }
+
+  @override
+  String get formGuardianName => 'Veli/vasi adı soyadı';
+
+  @override
+  String get formGuardianRelationship => 'Müşteriye yakınlık derecesi';
+
+  @override
+  String get formGuardianStatementLegal => 'Müşterinin yasal velisi/vasisiyim.';
+
+  @override
+  String get formGuardianStatementConsent =>
+      'Velayetim altındaki reşit olmayan kişiye bu işlemin uygulanmasına onay veriyorum.';
+
+  @override
+  String get formPhotoStatementProcedure =>
+      'Dövmemin/işlemimin fotoğraflarının çekilmesine izin veriyorum.';
+
+  @override
+  String get formPhotoStatementSocial =>
+      'Bu fotoğrafların stüdyonun sosyal medyasında ve portfolyosunda kullanılmasına izin veriyorum.';
+
+  @override
+  String get formPhotoStatementFace =>
+      'Paylaşılan fotoğraflarda yüzümün görünmesine izin veriyorum.';
+
+  @override
+  String get formFieldOptional => 'İsteğe bağlı';
+
+  @override
+  String get formAftercareStatementReceived =>
+      'Bakım talimatlarını aldım ve anladım.';
+
+  @override
+  String get formAftercareStatementRisks =>
+      'Talimatlara uyulmadığında oluşabilecek iyileşme risklerini anlıyorum.';
+
+  @override
+  String get formValidationAllRequired =>
+      'Lütfen tüm zorunlu alanları doldurun.';
 }

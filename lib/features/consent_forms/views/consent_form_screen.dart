@@ -11,6 +11,7 @@ import '../../settings/bloc/studio_bloc.dart';
 import '../bloc/consent_form_bloc.dart';
 import '../bloc/consent_form_event.dart';
 import '../bloc/consent_form_state.dart';
+import '../templates/form_templates.dart';
 
 /// Data-privacy region, derived from the studio's currency (a reasonable
 /// proxy already collected — TRY studios operate under KVKK, EUR under
@@ -29,15 +30,22 @@ ComplianceRegion _regionForCurrency(AppCurrency currency) {
 /// consent_forms rows record exactly which wording the customer agreed to.
 const _kConsentTextVersion = 1;
 
+/// Template-driven form renderer: statements become switch tiles, text
+/// fields become TextFormFields, and every template gets the fixed
+/// region-consent section (compliance §3.4) plus a mandatory signature.
+/// form_data is written flat (field id → answer) — intake's field ids equal
+/// the pre-template fixed form's keys, so legacy rows render unchanged.
 class ConsentFormScreen extends StatefulWidget {
   final String appointmentId;
   final String customerId;
+  final FormTemplate template;
   final ConsentFormModel? existingForm;
 
   const ConsentFormScreen({
     super.key,
     required this.appointmentId,
     required this.customerId,
+    required this.template,
     this.existingForm,
   });
 
@@ -49,10 +57,8 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
   late SignatureController _signatureController;
   bool _signatureControllerInitialized = false;
 
-  bool _isAdult = false;
-  bool _noBloodDisease = false;
-  bool _noSkinDisease = false;
-  bool _confirmSterile = false;
+  final Map<String, bool> _statements = {};
+  final Map<String, TextEditingController> _textControllers = {};
   bool _regionConsent = false;
 
   bool get _isReadOnly => widget.existingForm != null;
@@ -64,14 +70,19 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
     if (studioState is! StudioLoaded) {
       context.read<StudioBloc>().add(const LoadStudio());
     }
-    if (_isReadOnly) {
-      final data = widget.existingForm!.formData;
-      _isAdult = data['isAdult'] ?? false;
-      _noBloodDisease = data['noBloodDisease'] ?? false;
-      _noSkinDisease = data['noSkinDisease'] ?? false;
-      _confirmSterile = data['confirmSterile'] ?? false;
-      _regionConsent = data['regionConsent']?['accepted'] ?? false;
+
+    final existingData = widget.existingForm?.formData;
+    for (final field in widget.template.fields) {
+      switch (field.kind) {
+        case ConsentFieldKind.statement:
+          _statements[field.id] = existingData?[field.id] as bool? ?? false;
+        case ConsentFieldKind.text:
+          _textControllers[field.id] = TextEditingController(
+            text: existingData?[field.id] as String? ?? '',
+          );
+      }
     }
+    _regionConsent = existingData?['regionConsent']?['accepted'] ?? false;
   }
 
   @override
@@ -93,19 +104,33 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
   @override
   void dispose() {
     _signatureController.dispose();
+    for (final controller in _textControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
+  }
+
+  bool _requiredFieldsComplete() {
+    for (final field in widget.template.fields) {
+      if (!field.isRequired) continue;
+      final ok = switch (field.kind) {
+        ConsentFieldKind.statement => _statements[field.id] == true,
+        ConsentFieldKind.text =>
+          _textControllers[field.id]!.text.trim().isNotEmpty,
+      };
+      if (!ok) return false;
+    }
+    return _regionConsent;
   }
 
   void _submitForm() async {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    if (!_isAdult ||
-        !_noBloodDisease ||
-        !_noSkinDisease ||
-        !_confirmSterile ||
-        !_regionConsent) {
+    if (!_requiredFieldsComplete()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.consentValidationAllRequired), backgroundColor: colors.error),
+        SnackBar(
+            content: Text(l10n.formValidationAllRequired),
+            backgroundColor: colors.error),
       );
       return;
     }
@@ -127,21 +152,25 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
         ? _regionForCurrency(studioState.studio.currency)
         : ComplianceRegion.tr;
 
+    final formData = <String, dynamic>{
+      for (final field in widget.template.fields)
+        field.id: switch (field.kind) {
+          ConsentFieldKind.statement => _statements[field.id] ?? false,
+          ConsentFieldKind.text => _textControllers[field.id]!.text.trim(),
+        },
+      'regionConsent': {
+        'region': region.name,
+        'accepted': _regionConsent,
+        'consentTextVersion': _kConsentTextVersion,
+        'acceptedAt': DateTime.now().toUtc().toIso8601String(),
+      },
+    };
+
     final form = ConsentFormModel(
       customerId: widget.customerId,
       appointmentId: widget.appointmentId,
-      formData: {
-        'isAdult': _isAdult,
-        'noBloodDisease': _noBloodDisease,
-        'noSkinDisease': _noSkinDisease,
-        'confirmSterile': _confirmSterile,
-        'regionConsent': {
-          'region': region.name,
-          'accepted': _regionConsent,
-          'consentTextVersion': _kConsentTextVersion,
-          'acceptedAt': DateTime.now().toUtc().toIso8601String(),
-        },
-      },
+      formType: widget.template.type.dbValue,
+      formData: formData,
     );
 
     context.read<ConsentFormBloc>().add(
@@ -187,42 +216,45 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          title: Text(l10n.consentFormTitle, style: const TextStyle(fontWeight: FontWeight.bold)),
+          title: Text(widget.template.title(l10n),
+              style: const TextStyle(fontWeight: FontWeight.bold)),
           centerTitle: true,
         ),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Text(
-                l10n.healthQuestions,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colors.primary),
-              ),
-              const SizedBox(height: 16),
-              _buildSwitchListTile(
-                colors: colors,
-                title: l10n.questionAdult,
-                value: _isAdult,
-                onChanged: _isReadOnly ? null : (v) => setState(() => _isAdult = v),
-              ),
-              _buildSwitchListTile(
-                colors: colors,
-                title: l10n.questionBloodDisease,
-                value: _noBloodDisease,
-                onChanged: _isReadOnly ? null : (v) => setState(() => _noBloodDisease = v),
-              ),
-              _buildSwitchListTile(
-                colors: colors,
-                title: l10n.questionSkinDisease,
-                value: _noSkinDisease,
-                onChanged: _isReadOnly ? null : (v) => setState(() => _noSkinDisease = v),
-              ),
-              _buildSwitchListTile(
-                colors: colors,
-                title: l10n.questionSterile,
-                value: _confirmSterile,
-                onChanged: _isReadOnly ? null : (v) => setState(() => _confirmSterile = v),
-              ),
+              for (final field in widget.template.fields)
+                switch (field.kind) {
+                  ConsentFieldKind.statement => _buildSwitchListTile(
+                      colors: colors,
+                      title: field.label(l10n),
+                      subtitle: field.isRequired ? null : l10n.formFieldOptional,
+                      value: _statements[field.id] ?? false,
+                      onChanged: _isReadOnly
+                          ? null
+                          : (v) => setState(() => _statements[field.id] = v),
+                    ),
+                  ConsentFieldKind.text => Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: TextFormField(
+                        controller: _textControllers[field.id],
+                        enabled: !_isReadOnly,
+                        style: TextStyle(color: colors.onSurface),
+                        decoration: InputDecoration(
+                          labelText: field.label(l10n),
+                          labelStyle:
+                              TextStyle(color: colors.onSurfaceAt(0.5)),
+                          filled: true,
+                          fillColor: colors.onSurfaceAt(0.05),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                },
               const SizedBox(height: 16),
               Text(
                 l10n.dataPrivacyConsent,
@@ -320,7 +352,13 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
     );
   }
 
-  Widget _buildSwitchListTile({required ColorScheme colors, required String title, required bool value, required ValueChanged<bool>? onChanged}) {
+  Widget _buildSwitchListTile({
+    required ColorScheme colors,
+    required String title,
+    String? subtitle,
+    required bool value,
+    required ValueChanged<bool>? onChanged,
+  }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -333,10 +371,15 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
       child: Material(
         type: MaterialType.transparency,
         child: SwitchListTile(
-        title: Text(title, style: TextStyle(color: colors.onSurface, fontSize: 15)),
-        value: value,
-        onChanged: onChanged,
-        activeThumbColor: colors.secondary,
+          title: Text(title, style: TextStyle(color: colors.onSurface, fontSize: 15)),
+          subtitle: subtitle == null
+              ? null
+              : Text(subtitle,
+                  style:
+                      TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 12)),
+          value: value,
+          onChanged: onChanged,
+          activeThumbColor: colors.secondary,
         ),
       ),
     );
