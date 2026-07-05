@@ -1256,6 +1256,114 @@ abstract class AppLocalizations {
   /// **'More'**
   String get navMore;
 
+  /// No description provided for @appointmentPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Tattoo Photo'**
+  String get appointmentPhoto;
+
+  /// No description provided for @photoOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get photoOptional;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Photo'**
+  String get addPhoto;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add/Change Photo'**
+  String get changePhoto;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take Photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Photo'**
+  String get removePhoto;
+
+  /// No description provided for @photoUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be uploaded — the appointment was saved without it.'**
+  String get photoUploadFailed;
+
+  /// No description provided for @photoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo updated.'**
+  String get photoUpdated;
+
+  /// No description provided for @requestDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Details'**
+  String get requestDetail;
+
+  /// No description provided for @customerDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Details'**
+  String get customerDetail;
+
+  /// No description provided for @customerNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get customerNotes;
+
+  /// No description provided for @customerNewBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get customerNewBadge;
+
+  /// No description provided for @customersSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get customersSort;
+
+  /// No description provided for @sortAZ.
+  ///
+  /// In en, this message translates to:
+  /// **'Name A → Z'**
+  String get sortAZ;
+
+  /// No description provided for @sortZA.
+  ///
+  /// In en, this message translates to:
+  /// **'Name Z → A'**
+  String get sortZA;
+
+  /// No description provided for @sortNewestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get sortNewestFirst;
+
+  /// No description provided for @sortOldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get sortOldestFirst;
+
   /// No description provided for @paymentStatusPaid.
   ///
   /// In en, this message translates to:

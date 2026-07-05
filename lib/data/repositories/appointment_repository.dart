@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/appointment_model.dart';
@@ -77,6 +79,39 @@ class AppointmentRepository {
   /// Delete/cancel an appointment.
   Future<void> deleteAppointment(String id) async {
     await _client.from('appointments').delete().eq('id', id);
+  }
+
+  /// Uploads a tattoo reference photo to the private tattoo-photos bucket
+  /// and returns its storage path. Caller is responsible for attaching the
+  /// path to an appointment (at insert, or via updateAppointmentPhoto).
+  Future<String> uploadTattooPhoto(Uint8List bytes) async {
+    final path =
+        'appointments/${DateTime.now().millisecondsSinceEpoch}_${bytes.length}.jpg';
+    await _client.storage.from('tattoo-photos').uploadBinary(
+          path,
+          bytes,
+          fileOptions: const FileOptions(contentType: 'image/jpeg'),
+        );
+    return path;
+  }
+
+  /// Attach/replace the photo of an existing appointment.
+  Future<AppointmentModel> updateAppointmentPhoto(String id, String path) async {
+    final response = await _client
+        .from('appointments')
+        .update({'photo_path': path})
+        .eq('id', id)
+        .select('*, customers(*), consent_forms(*), appointment_inks(inventory(*)), payments(*)')
+        .single();
+
+    return AppointmentModel.fromJson(response);
+  }
+
+  /// Short-lived signed URL for displaying a tattoo photo. The bucket is
+  /// private by design (guideline §3.2 — tattoo photos are personal data),
+  /// so plain public URLs are never generated.
+  Future<String> getTattooPhotoUrl(String path) {
+    return _client.storage.from('tattoo-photos').createSignedUrl(path, 300);
   }
 
   /// Link multiple inventory items (inks) to an appointment.

@@ -13,6 +13,8 @@ class AppointmentModel extends Equatable {
   final DateTime appointmentDate;
   final String status; // 'pending', 'confirmed', 'cancelled', 'completed', 'no_show'
   final String? notes;
+  /// Storage path of the single tattoo reference photo (tattoo-photos bucket).
+  final String? photoPath;
   final DateTime? createdAt;
   final CustomerModel? customer; // nested join mapping
   final List<ConsentFormModel>? consentForms; // nested join mapping
@@ -27,6 +29,7 @@ class AppointmentModel extends Equatable {
     required this.appointmentDate,
     this.status = 'pending',
     this.notes,
+    this.photoPath,
     this.createdAt,
     this.customer,
     this.consentForms,
@@ -53,6 +56,7 @@ class AppointmentModel extends Equatable {
       appointmentDate: DateTime.parse(json['appointment_date'] as String).toLocal(),
       status: json['status'] as String? ?? 'pending',
       notes: json['notes'] as String?,
+      photoPath: json['photo_path'] as String?,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : null,
@@ -86,6 +90,7 @@ class AppointmentModel extends Equatable {
     if (studioId != null) data['studio_id'] = studioId;
     if (artistId != null) data['artist_id'] = artistId;
     if (notes != null) data['notes'] = notes;
+    if (photoPath != null) data['photo_path'] = photoPath;
     if (createdAt != null) data['created_at'] = createdAt!.toUtc().toIso8601String();
     return data;
   }
@@ -98,6 +103,7 @@ class AppointmentModel extends Equatable {
     DateTime? appointmentDate,
     String? status,
     String? notes,
+    String? photoPath,
     DateTime? createdAt,
     CustomerModel? customer,
     List<ConsentFormModel>? consentForms,
@@ -112,6 +118,7 @@ class AppointmentModel extends Equatable {
       appointmentDate: appointmentDate ?? this.appointmentDate,
       status: status ?? this.status,
       notes: notes ?? this.notes,
+      photoPath: photoPath ?? this.photoPath,
       createdAt: createdAt ?? this.createdAt,
       customer: customer ?? this.customer,
       consentForms: consentForms ?? this.consentForms,
@@ -129,6 +136,7 @@ class AppointmentModel extends Equatable {
         appointmentDate,
         status,
         notes,
+        photoPath,
         createdAt,
         customer,
         consentForms,

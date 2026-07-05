@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>InkFlow uses the camera to take tattoo reference photos for appointments.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>InkFlow accesses your photo library to attach tattoo reference photos to appointments.</string>
 </dict>
 </plist>

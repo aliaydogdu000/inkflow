@@ -1,4 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../data/models/appointment_model.dart';
+import '../../../data/repositories/appointment_repository.dart';
 import '../../../data/repositories/inbox_repository.dart';
 import '../../../data/repositories/customer_repository.dart';
 import '../../../data/models/customer_model.dart';
@@ -8,12 +10,15 @@ import 'inbox_state.dart';
 class InboxBloc extends Bloc<InboxEvent, InboxState> {
   final InboxRepository _inboxRepository;
   final CustomerRepository _customerRepository;
+  final AppointmentRepository _appointmentRepository;
 
   InboxBloc({
     required InboxRepository inboxRepository,
     required CustomerRepository customerRepository,
+    required AppointmentRepository appointmentRepository,
   })  : _inboxRepository = inboxRepository,
         _customerRepository = customerRepository,
+        _appointmentRepository = appointmentRepository,
         super(InboxInitial()) {
     on<LoadRequests>(_onLoadRequests);
     on<ApproveRequest>(_onApproveRequest);
@@ -50,20 +55,44 @@ class InboxBloc extends Bloc<InboxEvent, InboxState> {
         return;
       }
 
-      // 2. Create a Customer from the Request
-      final newCustomer = CustomerModel(
+      // 2. Create a Customer from the Request — the tattoo description and
+      // reference photo travel with the customer so dateless requests don't
+      // lose them (they're visible in the customer detail view).
+      final newCustomer = await _customerRepository.addCustomer(CustomerModel(
         name: event.request.customerName,
         email: event.request.customerEmail,
         phone: event.request.customerPhone,
-      );
-      await _customerRepository.addCustomer(newCustomer);
+        notes: event.request.tattooDescription,
+        photoPath: event.request.photoPath,
+      ));
 
-      // 3. Update UI
+      // 3. When a preferred date exists, also create a pending appointment
+      // on it (midday, so date-only values don't drift across timezones),
+      // carrying over the description and the tattoo reference photo.
+      // Without a date, inventing one would be wrong — customer only, the
+      // studio schedules manually.
+      var appointmentCreated = false;
+      final preferred = event.request.preferredDate;
+      if (preferred != null && newCustomer.id != null) {
+        await _appointmentRepository.addAppointment(AppointmentModel(
+          customerId: newCustomer.id!,
+          appointmentDate:
+              DateTime(preferred.year, preferred.month, preferred.day, 12),
+          notes: event.request.tattooDescription,
+          photoPath: event.request.photoPath,
+          status: 'pending',
+        ));
+        appointmentCreated = true;
+      }
+
+      // 4. Update UI
       final updatedRequests = List.of(currentState.requests)
         ..removeWhere((req) => req.id == event.request.id);
 
-      emit(const InboxActionSuccess(
-        'Request approved! The customer has been created. Please schedule the appointment in the Calendar.',
+      emit(InboxActionSuccess(
+        appointmentCreated
+            ? 'Request approved! Customer and a pending appointment on the preferred date were created.'
+            : 'Request approved! The customer has been created — no preferred date was given, please schedule the appointment in the Calendar.',
         isApproved: true,
       ));
       emit(InboxLoaded(updatedRequests));

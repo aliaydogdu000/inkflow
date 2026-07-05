@@ -1,11 +1,15 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/appointment_model.dart';
 import '../../../data/models/customer_model.dart';
+import '../../../data/repositories/appointment_repository.dart';
 import '../../customers/bloc/customer_bloc.dart';
 import '../../staff/bloc/staff_bloc.dart';
 import '../bloc/appointment_bloc.dart';
@@ -18,6 +22,58 @@ import 'take_payment_dialog.dart';
 import 'select_inks_sheet.dart';
 import '../../inventory/bloc/inventory_bloc.dart';
 import '../../finance/bloc/payment_bloc.dart';
+
+/// Camera/gallery chooser + pick, shared by the add-appointment form and the
+/// card menu. Returns resized JPEG bytes (longest edge 1600px, quality 80 —
+/// image_picker does the downscaling, no extra package needed) or null when
+/// the user cancels.
+Future<Uint8List?> pickTattooPhoto(BuildContext context) async {
+  final l10n = AppLocalizations.of(context)!;
+  final colors = Theme.of(context).colorScheme;
+
+  final source = await showModalBottomSheet<ImageSource>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    builder: (sheetContext) => Container(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: Icon(Icons.photo_camera_outlined, color: colors.primary),
+                title: Text(l10n.takePhoto, style: TextStyle(color: colors.onSurface)),
+                onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+              ),
+              ListTile(
+                leading: Icon(Icons.photo_library_outlined, color: colors.primary),
+                title: Text(l10n.chooseFromGallery, style: TextStyle(color: colors.onSurface)),
+                onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  if (source == null) return null;
+
+  final picked = await ImagePicker().pickImage(
+    source: source,
+    maxWidth: 1600,
+    maxHeight: 1600,
+    imageQuality: 80,
+  );
+  if (picked == null) return null;
+  return picked.readAsBytes();
+}
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -345,6 +401,60 @@ class _AppointmentCard extends StatelessWidget {
     }
   }
 
+  /// Thumbnail of the tattoo reference photo — private bucket, so a
+  /// short-lived signed URL is fetched per render (repository call is
+  /// read-only display, acceptable without a bloc round-trip).
+  Widget _buildPhotoThumbnail(BuildContext context, ColorScheme colors) {
+    final path = appointment.photoPath;
+    if (path == null) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: FutureBuilder<String>(
+        future: context.read<AppointmentRepository>().getTattooPhotoUrl(path),
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) {
+            return Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: colors.onSurfaceAt(0.06),
+                borderRadius: BorderRadius.circular(10),
+              ),
+            );
+          }
+          final url = snapshot.data!;
+          return GestureDetector(
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (_) => Dialog(
+                backgroundColor: Colors.transparent,
+                insetPadding: const EdgeInsets.all(16),
+                child: InteractiveViewer(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.network(url, fit: BoxFit.contain),
+                  ),
+                ),
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.network(
+                url,
+                width: 48,
+                height: 48,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Icon(Icons.broken_image,
+                    size: 32, color: colors.onSurfaceAt(0.3)),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   /// Single payment badge: green "Paid" for a full payment, amber "Deposit"
   /// when only a deposit was taken, muted "Unpaid" otherwise.
   Widget _buildPaymentBadge(AppLocalizations l10n, ColorScheme colors) {
@@ -563,6 +673,7 @@ class _AppointmentCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 16),
+          _buildPhotoThumbnail(context, colors),
           // Info Block
           Expanded(
             child: Column(
@@ -635,6 +746,15 @@ class _AppointmentCard extends StatelessWidget {
                     child: TakePaymentDialog(appointment: appointment),
                   ),
                 );
+              } else if (value == 'change_photo') {
+                () async {
+                  final bloc = context.read<AppointmentBloc>();
+                  final bytes = await pickTattooPhoto(context);
+                  if (bytes != null && appointment.id != null) {
+                    bloc.add(UpdateAppointmentPhoto(
+                        id: appointment.id!, photoBytes: bytes));
+                  }
+                }();
               } else if (value == 'select_inks') {
                 showModalBottomSheet(
                   context: context,
@@ -686,6 +806,13 @@ class _AppointmentCard extends StatelessWidget {
                 value: 'select_inks',
                 child: Text(l10n.selectUsedInks, style: TextStyle(color: colors.primary)),
               ),
+              PopupMenuItem(
+                value: 'change_photo',
+                child: Text(
+                  appointment.photoPath == null ? l10n.addPhoto : l10n.changePhoto,
+                  style: TextStyle(color: colors.primary),
+                ),
+              ),
               const PopupMenuDivider(),
               PopupMenuItem(
                 value: 'delete',
@@ -714,6 +841,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   String? _selectedCustomerId;
   String? _selectedArtistId;
   TimeOfDay? _selectedTime;
+  Uint8List? _photoBytes;
 
   @override
   void initState() {
@@ -776,7 +904,9 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
         status: 'pending',
       );
 
-      context.read<AppointmentBloc>().add(AddAppointment(newAppointment));
+      context
+          .read<AppointmentBloc>()
+          .add(AddAppointment(newAppointment, photoBytes: _photoBytes));
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.appointmentAdded), backgroundColor: colors.primary),
@@ -904,6 +1034,53 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                         fontSize: 16,
                       ),
                     ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            // Tattoo photo (optional)
+            InkWell(
+              onTap: () async {
+                final bytes = await pickTattooPhoto(context);
+                if (bytes != null) setState(() => _photoBytes = bytes);
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: colors.onSurfaceAt(0.05),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    if (_photoBytes != null)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.memory(_photoBytes!,
+                            width: 44, height: 44, fit: BoxFit.cover),
+                      )
+                    else
+                      Icon(Icons.add_a_photo_outlined,
+                          color: colors.onSurfaceAt(0.54)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '${l10n.appointmentPhoto} (${l10n.photoOptional})',
+                        style: TextStyle(
+                          color: _photoBytes == null
+                              ? colors.onSurfaceAt(0.5)
+                              : colors.onSurface,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                    if (_photoBytes != null)
+                      IconButton(
+                        icon: Icon(Icons.close_rounded,
+                            size: 20, color: colors.onSurfaceAt(0.54)),
+                        onPressed: () => setState(() => _photoBytes = null),
+                      ),
                   ],
                 ),
               ),

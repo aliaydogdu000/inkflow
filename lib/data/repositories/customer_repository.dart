@@ -52,6 +52,20 @@ class CustomerRepository {
     return CustomerModel.fromJson(response);
   }
 
+  /// Marks the customer as seen — clears the NEW badge on every device.
+  Future<void> markCustomerViewed(String id) async {
+    await _client
+        .from('customers')
+        .update({'viewed_at': DateTime.now().toUtc().toIso8601String()})
+        .eq('id', id);
+  }
+
+  /// Short-lived signed URL for the customer's tattoo reference photo
+  /// (private tattoo-photos bucket — no public URLs by design).
+  Future<String> getPhotoUrl(String path) {
+    return _client.storage.from('tattoo-photos').createSignedUrl(path, 300);
+  }
+
   /// GDPR/KVKK right-to-erasure: anonymizes the customer's PII (name, email,
   /// phone) instead of a hard DELETE. A hard delete would CASCADE and
   /// silently destroy their appointment and consent-form history; this

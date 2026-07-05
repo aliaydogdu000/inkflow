@@ -18,7 +18,27 @@ class CustomerBloc extends Bloc<CustomerEvent, CustomerState> {
     on<LoadCustomers>(_onLoadCustomers);
     on<AddCustomer>(_onAddCustomer);
     on<UpdateCustomer>(_onUpdateCustomer);
+    on<MarkCustomerViewed>(_onMarkCustomerViewed);
     on<AnonymizeCustomer>(_onAnonymizeCustomer);
+  }
+
+  Future<void> _onMarkCustomerViewed(
+    MarkCustomerViewed event,
+    Emitter<CustomerState> emit,
+  ) async {
+    // No loading flash — this is a background stamp triggered by opening
+    // the detail view; optimistic local update, fire-and-forget DB write.
+    final index = _allCustomers.indexWhere((c) => c.id == event.id);
+    if (index != -1 && _allCustomers[index].viewedAt == null) {
+      _allCustomers[index] =
+          _allCustomers[index].copyWith(viewedAt: DateTime.now());
+      emit(CustomerLoaded(List.of(_allCustomers)));
+      try {
+        await _repository.markCustomerViewed(event.id);
+      } catch (_) {
+        // Badge will simply reappear on next fetch if the stamp failed.
+      }
+    }
   }
 
   Future<void> _onLoadCustomers(

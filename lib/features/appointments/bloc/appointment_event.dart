@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 
 import '../../../data/models/appointment_model.dart';
@@ -21,10 +23,25 @@ class LoadAppointments extends AppointmentEvent {
 class AddAppointment extends AppointmentEvent {
   final AppointmentModel appointment;
 
-  const AddAppointment(this.appointment);
+  /// Optional tattoo reference photo — uploaded by the bloc before insert
+  /// (keeps Storage access out of the view layer).
+  final Uint8List? photoBytes;
+
+  const AddAppointment(this.appointment, {this.photoBytes});
 
   @override
-  List<Object?> get props => [appointment];
+  List<Object?> get props => [appointment, photoBytes];
+}
+
+/// Attach/replace the tattoo photo of an existing appointment.
+class UpdateAppointmentPhoto extends AppointmentEvent {
+  final String id;
+  final Uint8List photoBytes;
+
+  const UpdateAppointmentPhoto({required this.id, required this.photoBytes});
+
+  @override
+  List<Object?> get props => [id, photoBytes];
 }
 
 class UpdateAppointmentStatus extends AppointmentEvent {

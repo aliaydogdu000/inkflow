@@ -94,6 +94,10 @@
 </head>
 <body>
   <div class="card">
+    <div style="display:flex; justify-content:flex-end; gap:4px; margin-bottom:4px;">
+      <button type="button" id="langTr" style="background:none; border:1px solid transparent; color:inherit; opacity:0.5; cursor:pointer; font-size:13px; padding:4px 8px; border-radius:8px;">TR</button>
+      <button type="button" id="langEn" style="background:none; border:1px solid transparent; color:inherit; opacity:0.5; cursor:pointer; font-size:13px; padding:4px 8px; border-radius:8px;">EN</button>
+    </div>
     <h1 id="title">Book an Appointment</h1>
     <p class="subtitle" id="subtitle">Loading studio…</p>
 
@@ -101,17 +105,24 @@
       <label id="labelName" for="name">Full Name <span class="required">*</span></label>
       <input type="text" id="name" required maxlength="200" />
 
-      <label id="labelPhone" for="phone">Phone</label>
-      <input type="tel" id="phone" maxlength="30" />
+      <label id="labelPhone" for="phone">Phone <span class="required">*</span></label>
+      <input type="tel" id="phone" required minlength="5" maxlength="30" />
 
-      <label id="labelEmail" for="email">Email</label>
-      <input type="email" id="email" maxlength="200" />
+      <label id="labelEmail" for="email">Email <span class="required">*</span></label>
+      <input type="email" id="email" required maxlength="200" />
 
       <label id="labelDesc" for="description">Tattoo Description <span class="required">*</span></label>
       <textarea id="description" required maxlength="2000"></textarea>
 
       <label id="labelDate" for="preferredDate">Preferred Date</label>
       <input type="date" id="preferredDate" />
+
+      <label id="labelPhoto" for="photo">Tattoo photo (optional)</label>
+      <input type="file" id="photo" accept="image/*" />
+      <div id="photoPreviewWrap" style="display:none; margin-top:8px;">
+        <img id="photoPreview" alt="" style="max-width:120px; max-height:120px; border-radius:8px; display:block;" />
+        <button type="button" id="photoRemove" style="margin-top:6px; background:none; border:none; color:#CF6679; cursor:pointer; font-size:13px; padding:0;">Remove</button>
+      </div>
 
       <!-- Honeypot: hidden from real users, bots fill every field. -->
       <label class="honeypot" for="website">Website</label>
@@ -125,52 +136,99 @@
 <script>
 (function () {
   var FUNCTIONS_BASE = 'https://qzchujgzsurrlgjwungd.supabase.co/functions/v1';
-  var isTr = (navigator.language || '').toLowerCase().indexOf('tr') === 0;
 
-  var t = isTr ? {
-    titleLoading: 'Randevu Talebi',
-    subtitleLoading: 'Stüdyo bilgisi yükleniyor…',
-    titleFound: function (name) { return name; },
-    subtitleFound: 'Randevu talebi gönderin, stüdyo sizinle iletişime geçecek.',
-    notFound: 'Stüdyo bulunamadı. Bağlantıyı kontrol edin.',
-    labelName: 'Ad Soyad',
-    labelPhone: 'Telefon',
-    labelEmail: 'E-posta',
-    labelDesc: 'Dövme Açıklaması',
-    labelDate: 'Tercih Edilen Tarih',
-    submit: 'Talep Gönder',
-    sending: 'Gönderiliyor…',
-    success: 'Talebiniz alındı! Stüdyo en kısa sürede sizinle iletişime geçecek.',
-    genericError: 'Bir hata oluştu. Lütfen tekrar deneyin.',
-    tooMany: 'Çok fazla talep gönderdiniz. Lütfen daha sonra tekrar deneyin.',
-    missingStudio: 'Geçersiz bağlantı — stüdyo belirtilmemiş.'
-  } : {
-    titleLoading: 'Book an Appointment',
-    subtitleLoading: 'Loading studio…',
-    titleFound: function (name) { return name; },
-    subtitleFound: 'Send a booking request and the studio will get back to you.',
-    notFound: 'Studio not found. Please check the link.',
-    labelName: 'Full Name',
-    labelPhone: 'Phone',
-    labelEmail: 'Email',
-    labelDesc: 'Tattoo Description',
-    labelDate: 'Preferred Date',
-    submit: 'Send Request',
-    sending: 'Sending…',
-    success: 'Your request has been sent! The studio will reach out to you soon.',
-    genericError: 'Something went wrong. Please try again.',
-    tooMany: 'Too many requests. Please try again later.',
-    missingStudio: 'Invalid link — no studio specified.'
+  var translations = {
+    tr: {
+      titleLoading: 'Randevu Talebi',
+      subtitleLoading: 'Stüdyo bilgisi yükleniyor…',
+      titleFound: function (name) { return name; },
+      subtitleFound: 'Randevu talebi gönderin, stüdyo sizinle iletişime geçecek.',
+      notFound: 'Stüdyo bulunamadı. Bağlantıyı kontrol edin.',
+      labelName: 'Ad Soyad',
+      labelPhone: 'Telefon',
+      labelEmail: 'E-posta',
+      labelDesc: 'Dövme Açıklaması',
+      labelDate: 'Tercih Edilen Tarih',
+      labelPhoto: 'Dövme fotoğrafı (isteğe bağlı)',
+      photoRemove: 'Kaldır',
+      photoError: 'Bu görsel okunamadı. Lütfen JPEG veya PNG deneyin.',
+      submit: 'Talep Gönder',
+      sending: 'Gönderiliyor…',
+      success: 'Talebiniz alındı! Stüdyo en kısa sürede sizinle iletişime geçecek.',
+      genericError: 'Bir hata oluştu. Lütfen tekrar deneyin.',
+      tooMany: 'Çok fazla talep gönderdiniz. Lütfen daha sonra tekrar deneyin.',
+      missingStudio: 'Geçersiz bağlantı — stüdyo belirtilmemiş.'
+    },
+    en: {
+      titleLoading: 'Book an Appointment',
+      subtitleLoading: 'Loading studio…',
+      titleFound: function (name) { return name; },
+      subtitleFound: 'Send a booking request and the studio will get back to you.',
+      notFound: 'Studio not found. Please check the link.',
+      labelName: 'Full Name',
+      labelPhone: 'Phone',
+      labelEmail: 'Email',
+      labelDesc: 'Tattoo Description',
+      labelDate: 'Preferred Date',
+      labelPhoto: 'Tattoo photo (optional)',
+      photoRemove: 'Remove',
+      photoError: 'Could not read this image. Please try a JPEG or PNG.',
+      submit: 'Send Request',
+      sending: 'Sending…',
+      success: 'Your request has been sent! The studio will reach out to you soon.',
+      genericError: 'Something went wrong. Please try again.',
+      tooMany: 'Too many requests. Please try again later.',
+      missingStudio: 'Invalid link — no studio specified.'
+    }
   };
 
-  document.getElementById('labelName').innerHTML = t.labelName + ' <span class="required">*</span>';
-  document.getElementById('labelPhone').textContent = t.labelPhone;
-  document.getElementById('labelEmail').textContent = t.labelEmail;
-  document.getElementById('labelDesc').innerHTML = t.labelDesc + ' <span class="required">*</span>';
-  document.getElementById('labelDate').textContent = t.labelDate;
-  document.getElementById('submitBtn').textContent = t.submit;
-  document.getElementById('title').textContent = t.titleLoading;
-  document.getElementById('subtitle').textContent = t.subtitleLoading;
+  var LANG_KEY = 'inkflow_booking_lang';
+  var t = translations.en;
+  var currentLang = 'en';
+  var lastStudioName = null; // re-render the found title on language switch
+
+  var langTrBtn = document.getElementById('langTr');
+  var langEnBtn = document.getElementById('langEn');
+
+  // Required fields always carry the * marker — applied fresh on every
+  // language switch so it can never silently drop.
+  function setRequiredLabel(id, text) {
+    document.getElementById(id).innerHTML = text + ' <span class="required">*</span>';
+  }
+
+  function applyLanguage(lang) {
+    currentLang = lang;
+    t = translations[lang];
+    document.documentElement.lang = lang;
+    localStorage.setItem(LANG_KEY, lang);
+
+    langTrBtn.style.opacity = lang === 'tr' ? '1' : '0.5';
+    langTrBtn.style.borderColor = lang === 'tr' ? 'var(--primary)' : 'transparent';
+    langEnBtn.style.opacity = lang === 'en' ? '1' : '0.5';
+    langEnBtn.style.borderColor = lang === 'en' ? 'var(--primary)' : 'transparent';
+
+    setRequiredLabel('labelName', t.labelName);
+    setRequiredLabel('labelPhone', t.labelPhone);
+    setRequiredLabel('labelEmail', t.labelEmail);
+    setRequiredLabel('labelDesc', t.labelDesc);
+    document.getElementById('labelDate').textContent = t.labelDate;
+    document.getElementById('labelPhoto').textContent = t.labelPhoto;
+    document.getElementById('photoRemove').textContent = t.photoRemove;
+    document.getElementById('submitBtn').textContent = t.submit;
+    document.getElementById('title').textContent =
+      lastStudioName ? t.titleFound(lastStudioName) : t.titleLoading;
+    document.getElementById('subtitle').textContent =
+      lastStudioName ? t.subtitleFound : t.subtitleLoading;
+  }
+
+  langTrBtn.addEventListener('click', function () { applyLanguage('tr'); });
+  langEnBtn.addEventListener('click', function () { applyLanguage('en'); });
+
+  var saved = localStorage.getItem(LANG_KEY);
+  var initialLang = saved === 'tr' || saved === 'en'
+    ? saved
+    : ((navigator.language || '').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en');
+  applyLanguage(initialLang);
 
   var params = new URLSearchParams(window.location.search);
   var slug = (params.get('studio') || '').trim();
@@ -183,6 +241,49 @@
     messageEl.className = 'message ' + type;
   }
 
+  // Tattoo photo: resized client-side (longest edge 1600px, JPEG 0.8) so the
+  // JSON payload stays small (~200-500KB); the Edge Function re-checks size.
+  var photoBase64 = null;
+  var photoInput = document.getElementById('photo');
+  var photoPreviewWrap = document.getElementById('photoPreviewWrap');
+  var photoPreview = document.getElementById('photoPreview');
+
+  function clearPhoto() {
+    photoBase64 = null;
+    photoInput.value = '';
+    photoPreviewWrap.style.display = 'none';
+    photoPreview.src = '';
+  }
+
+  document.getElementById('photoRemove').addEventListener('click', clearPhoto);
+
+  photoInput.addEventListener('change', function () {
+    var file = photoInput.files && photoInput.files[0];
+    if (!file) { clearPhoto(); return; }
+
+    var img = new Image();
+    var objectUrl = URL.createObjectURL(file);
+    img.onload = function () {
+      var maxEdge = 1600;
+      var scale = Math.min(1, maxEdge / Math.max(img.width, img.height));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(objectUrl);
+      photoBase64 = canvas.toDataURL('image/jpeg', 0.8);
+      photoPreview.src = photoBase64;
+      photoPreviewWrap.style.display = 'block';
+      messageEl.className = 'message';
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(objectUrl);
+      clearPhoto();
+      showMessage(t.photoError, 'error');
+    };
+    img.src = objectUrl;
+  });
+
   if (!slug) {
     document.getElementById('subtitle').textContent = t.missingStudio;
     submitBtn.disabled = true;
@@ -190,6 +291,7 @@
     fetch(FUNCTIONS_BASE + '/get-studio-info?slug=' + encodeURIComponent(slug))
       .then(function (res) { return res.ok ? res.json() : Promise.reject(); })
       .then(function (data) {
+        lastStudioName = data.name;
         document.getElementById('title').textContent = t.titleFound(data.name);
         document.getElementById('subtitle').textContent = t.subtitleFound;
       })
@@ -212,7 +314,8 @@
       customer_email: document.getElementById('email').value.trim(),
       tattoo_description: document.getElementById('description').value.trim(),
       preferred_date: document.getElementById('preferredDate').value,
-      website: document.getElementById('website').value
+      website: document.getElementById('website').value,
+      photo_base64: photoBase64
     };
 
     fetch(FUNCTIONS_BASE + '/create-booking-request', {
@@ -227,6 +330,7 @@
         if (result.ok) {
           showMessage(t.success, 'success');
           form.reset();
+          clearPhoto();
           submitBtn.style.display = 'none';
         } else if (result.status === 429) {
           showMessage(t.tooMany, 'error');

@@ -615,6 +615,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMore => 'More';
 
   @override
+  String get appointmentPhoto => 'Tattoo Photo';
+
+  @override
+  String get photoOptional => 'Optional';
+
+  @override
+  String get addPhoto => 'Add Photo';
+
+  @override
+  String get changePhoto => 'Add/Change Photo';
+
+  @override
+  String get takePhoto => 'Take Photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from Gallery';
+
+  @override
+  String get removePhoto => 'Remove Photo';
+
+  @override
+  String get photoUploadFailed =>
+      'The photo could not be uploaded — the appointment was saved without it.';
+
+  @override
+  String get photoUpdated => 'Photo updated.';
+
+  @override
+  String get requestDetail => 'Request Details';
+
+  @override
+  String get customerDetail => 'Customer Details';
+
+  @override
+  String get customerNotes => 'Notes';
+
+  @override
+  String get customerNewBadge => 'NEW';
+
+  @override
+  String get customersSort => 'Sort';
+
+  @override
+  String get sortAZ => 'Name A → Z';
+
+  @override
+  String get sortZA => 'Name Z → A';
+
+  @override
+  String get sortNewestFirst => 'Newest first';
+
+  @override
+  String get sortOldestFirst => 'Oldest first';
+
+  @override
   String get paymentStatusPaid => 'Paid';
 
   @override

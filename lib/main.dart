@@ -107,6 +107,7 @@ class InkFlowApp extends StatelessWidget {
             create: (context) => InboxBloc(
               inboxRepository: context.read<InboxRepository>(),
               customerRepository: context.read<CustomerRepository>(),
+              appointmentRepository: context.read<AppointmentRepository>(),
             )..add(const LoadRequests()),
           ),
           BlocProvider(

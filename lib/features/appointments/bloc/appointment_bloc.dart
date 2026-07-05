@@ -16,6 +16,7 @@ class AppointmentBloc extends Bloc<AppointmentEvent, AppointmentState> {
         super(const AppointmentInitial()) {
     on<LoadAppointments>(_onLoadAppointments);
     on<AddAppointment>(_onAddAppointment);
+    on<UpdateAppointmentPhoto>(_onUpdateAppointmentPhoto);
     on<UpdateAppointmentStatus>(_onUpdateAppointmentStatus);
     on<DeleteAppointment>(_onDeleteAppointment);
     on<LinkInksToAppointment>(_onLinkInksToAppointment);
@@ -46,9 +47,41 @@ class AppointmentBloc extends Bloc<AppointmentEvent, AppointmentState> {
     if (currentState is AppointmentLoaded) {
       emit(const AppointmentLoading());
       try {
-        final newAppointment = await _repository.addAppointment(event.appointment);
+        var appointment = event.appointment;
+        // Photo upload failure must not sink the appointment itself — save
+        // it photoless instead (the card menu can attach one later).
+        if (event.photoBytes != null) {
+          try {
+            final path = await _repository.uploadTattooPhoto(event.photoBytes!);
+            appointment = appointment.copyWith(photoPath: path);
+          } catch (_) {
+            // swallowed on purpose; see comment above
+          }
+        }
+        final newAppointment = await _repository.addAppointment(appointment);
         final updatedList = List<AppointmentModel>.from(currentState.appointments)..add(newAppointment);
         updatedList.sort((a, b) => a.appointmentDate.compareTo(b.appointmentDate));
+        emit(AppointmentLoaded(updatedList, currentState.focusedDay));
+      } catch (e) {
+        emit(AppointmentError(e.toString()));
+        emit(currentState);
+      }
+    }
+  }
+
+  Future<void> _onUpdateAppointmentPhoto(
+    UpdateAppointmentPhoto event,
+    Emitter<AppointmentState> emit,
+  ) async {
+    final currentState = state;
+    if (currentState is AppointmentLoaded) {
+      emit(const AppointmentLoading());
+      try {
+        final path = await _repository.uploadTattooPhoto(event.photoBytes);
+        final updated = await _repository.updateAppointmentPhoto(event.id, path);
+        final updatedList = currentState.appointments.map((a) {
+          return a.id == event.id ? updated : a;
+        }).toList();
         emit(AppointmentLoaded(updatedList, currentState.focusedDay));
       } catch (e) {
         emit(AppointmentError(e.toString()));

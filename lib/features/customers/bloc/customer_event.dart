@@ -36,6 +36,17 @@ class UpdateCustomer extends CustomerEvent {
   List<Object?> get props => [customer];
 }
 
+/// Clears the NEW badge: first open of the customer detail view stamps
+/// viewed_at (DB-backed so it stays consistent across devices).
+class MarkCustomerViewed extends CustomerEvent {
+  final String id;
+
+  const MarkCustomerViewed(this.id);
+
+  @override
+  List<Object?> get props => [id];
+}
+
 /// GDPR/KVKK right-to-erasure — anonymizes the customer's PII rather than
 /// hard-deleting the row (see CustomerRepository.anonymizeCustomer).
 class AnonymizeCustomer extends CustomerEvent {

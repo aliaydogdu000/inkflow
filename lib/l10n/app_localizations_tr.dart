@@ -615,6 +615,61 @@ class AppLocalizationsTr extends AppLocalizations {
   String get navMore => 'Diğer';
 
   @override
+  String get appointmentPhoto => 'Dövme Fotoğrafı';
+
+  @override
+  String get photoOptional => 'İsteğe bağlı';
+
+  @override
+  String get addPhoto => 'Fotoğraf Ekle';
+
+  @override
+  String get changePhoto => 'Fotoğraf Ekle/Değiştir';
+
+  @override
+  String get takePhoto => 'Fotoğraf Çek';
+
+  @override
+  String get chooseFromGallery => 'Galeriden Seç';
+
+  @override
+  String get removePhoto => 'Fotoğrafı Kaldır';
+
+  @override
+  String get photoUploadFailed =>
+      'Fotoğraf yüklenemedi — randevu fotoğrafsız kaydedildi.';
+
+  @override
+  String get photoUpdated => 'Fotoğraf güncellendi.';
+
+  @override
+  String get requestDetail => 'Talep Detayı';
+
+  @override
+  String get customerDetail => 'Müşteri Detayı';
+
+  @override
+  String get customerNotes => 'Notlar';
+
+  @override
+  String get customerNewBadge => 'YENİ';
+
+  @override
+  String get customersSort => 'Sırala';
+
+  @override
+  String get sortAZ => 'İsim A → Z';
+
+  @override
+  String get sortZA => 'İsim Z → A';
+
+  @override
+  String get sortNewestFirst => 'Önce en yeni';
+
+  @override
+  String get sortOldestFirst => 'Önce en eski';
+
+  @override
   String get paymentStatusPaid => 'Ödendi';
 
   @override

@@ -9,6 +9,7 @@ class AppointmentRequestModel extends Equatable {
   final String tattooDescription;
   final DateTime? preferredDate;
   final String status;
+  final String? photoPath;
   final DateTime? createdAt;
 
   const AppointmentRequestModel({
@@ -20,6 +21,7 @@ class AppointmentRequestModel extends Equatable {
     required this.tattooDescription,
     this.preferredDate,
     this.status = 'pending',
+    this.photoPath,
     this.createdAt,
   });
 
@@ -35,6 +37,7 @@ class AppointmentRequestModel extends Equatable {
           ? DateTime.parse(json['preferred_date'] as String).toLocal()
           : null,
       status: json['status'] as String? ?? 'pending',
+      photoPath: json['photo_path'] as String?,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String).toLocal()
           : null,
@@ -65,6 +68,7 @@ class AppointmentRequestModel extends Equatable {
     String? tattooDescription,
     DateTime? preferredDate,
     String? status,
+    String? photoPath,
     DateTime? createdAt,
   }) {
     return AppointmentRequestModel(
@@ -76,6 +80,7 @@ class AppointmentRequestModel extends Equatable {
       tattooDescription: tattooDescription ?? this.tattooDescription,
       preferredDate: preferredDate ?? this.preferredDate,
       status: status ?? this.status,
+      photoPath: photoPath ?? this.photoPath,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -90,6 +95,7 @@ class AppointmentRequestModel extends Equatable {
         tattooDescription,
         preferredDate,
         status,
+        photoPath,
         createdAt,
       ];
 }

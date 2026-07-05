@@ -4,7 +4,10 @@ import 'package:inkflow/l10n/app_localizations.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/customer_model.dart';
+import '../../../data/repositories/customer_repository.dart';
 import '../bloc/customer_bloc.dart';
+
+enum CustomerSort { az, za, newestFirst, oldestFirst }
 
 class CustomersScreen extends StatefulWidget {
   const CustomersScreen({super.key});
@@ -15,6 +18,24 @@ class CustomersScreen extends StatefulWidget {
 
 class _CustomersScreenState extends State<CustomersScreen> {
   final _searchController = TextEditingController();
+  CustomerSort _sort = CustomerSort.newestFirst;
+
+  List<CustomerModel> _sorted(List<CustomerModel> customers) {
+    final list = List.of(customers);
+    switch (_sort) {
+      case CustomerSort.az:
+        list.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      case CustomerSort.za:
+        list.sort((a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()));
+      case CustomerSort.newestFirst:
+        list.sort((a, b) => (b.createdAt ?? DateTime(0))
+            .compareTo(a.createdAt ?? DateTime(0)));
+      case CustomerSort.oldestFirst:
+        list.sort((a, b) => (a.createdAt ?? DateTime(0))
+            .compareTo(b.createdAt ?? DateTime(0)));
+    }
+    return list;
+  }
 
   @override
   void initState() {
@@ -91,6 +112,42 @@ class _CustomersScreenState extends State<CustomersScreen> {
               ),
             ),
           ),
+          actions: [
+            PopupMenuButton<CustomerSort>(
+              tooltip: l10n.customersSort,
+              icon: Icon(Icons.sort_rounded, color: colors.onSurfaceAt(0.7)),
+              onSelected: (sort) => setState(() => _sort = sort),
+              itemBuilder: (context) => [
+                for (final (sort, label) in [
+                  (CustomerSort.az, l10n.sortAZ),
+                  (CustomerSort.za, l10n.sortZA),
+                  (CustomerSort.newestFirst, l10n.sortNewestFirst),
+                  (CustomerSort.oldestFirst, l10n.sortOldestFirst),
+                ])
+                  PopupMenuItem(
+                    value: sort,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(label,
+                              style: TextStyle(
+                                color: _sort == sort
+                                    ? colors.primary
+                                    : colors.onSurface,
+                                fontWeight: _sort == sort
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              )),
+                        ),
+                        if (_sort == sort)
+                          Icon(Icons.check_rounded,
+                              size: 18, color: colors.secondary),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ),
         body: BlocBuilder<CustomerBloc, CustomerState>(
           builder: (context, state) {
@@ -99,7 +156,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                 child: CircularProgressIndicator(color: colors.primary),
               );
             } else if (state is CustomerLoaded) {
-              final customers = state.customers;
+              final customers = _sorted(state.customers);
 
               if (customers.isEmpty) {
                 return Center(
@@ -152,15 +209,170 @@ class _CustomerCard extends StatelessWidget {
 
   const _CustomerCard({required this.customer});
 
+  bool get _isNew => customer.viewedAt == null;
+
+  /// Full customer detail: contact, notes (seeded from the booking request's
+  /// description on approval) and the tattoo reference photo. First open
+  /// stamps viewed_at, clearing the NEW badge on every device.
+  void _showDetail(BuildContext context) {
+    final bloc = context.read<CustomerBloc>();
+    final repository = context.read<CustomerRepository>();
+    if (_isNew && customer.id != null) {
+      bloc.add(MarkCustomerViewed(customer.id!));
+    }
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        final l10n = AppLocalizations.of(sheetContext)!;
+        final colors = Theme.of(sheetContext).colorScheme;
+        return Container(
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerHighest,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.all(24),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(sheetContext).size.height * 0.85,
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              top: false,
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  Text(
+                    l10n.customerDetail,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    customer.name,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  if (customer.phone != null || customer.email != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      [customer.phone, customer.email]
+                          .where((e) => e != null && e.isNotEmpty)
+                          .join(' • '),
+                      style: TextStyle(
+                          color: colors.onSurfaceAt(0.6), fontSize: 13),
+                    ),
+                  ],
+                  if (customer.notes != null &&
+                      customer.notes!.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.customerNotes,
+                      style: TextStyle(
+                          color: colors.onSurfaceAt(0.5), fontSize: 12),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      customer.notes!,
+                      style: TextStyle(color: colors.onSurface, fontSize: 15),
+                    ),
+                  ],
+                  if (customer.photoPath != null) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.appointmentPhoto,
+                      style: TextStyle(
+                          color: colors.onSurfaceAt(0.5), fontSize: 12),
+                    ),
+                    const SizedBox(height: 8),
+                    FutureBuilder<String>(
+                      future: repository.getPhotoUrl(customer.photoPath!),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) {
+                          return Container(
+                            height: 180,
+                            decoration: BoxDecoration(
+                              color: colors.onSurfaceAt(0.05),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                  color: colors.primary, strokeWidth: 2),
+                            ),
+                          );
+                        }
+                        final url = snapshot.data!;
+                        return GestureDetector(
+                          onTap: () => showDialog<void>(
+                            context: context,
+                            builder: (_) => Dialog(
+                              backgroundColor: Colors.transparent,
+                              insetPadding: const EdgeInsets.all(16),
+                              child: InteractiveViewer(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(16),
+                                  child:
+                                      Image.network(url, fit: BoxFit.contain),
+                                ),
+                              ),
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Image.network(
+                              url,
+                              height: 220,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                height: 100,
+                                alignment: Alignment.center,
+                                child: Icon(Icons.broken_image,
+                                    color: colors.onSurfaceAt(0.4)),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    return Container(
+    return InkWell(
+      onTap: () => _showDetail(context),
+      borderRadius: BorderRadius.circular(16),
+      child: Stack(
+        children: [
+          Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colors.onSurfaceAt(0.05),
+        color: _isNew
+            ? colors.primary.withValues(alpha: 0.08)
+            : colors.onSurfaceAt(0.05),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.onSurfaceAt(0.08)),
+        border: Border.all(
+            color: _isNew
+                ? colors.primary.withValues(alpha: 0.4)
+                : colors.onSurfaceAt(0.08)),
       ),
       child: Row(
         children: [
@@ -222,6 +434,31 @@ class _CustomerCard extends StatelessWidget {
             icon: Icon(Icons.delete_outline, color: colors.error),
             onPressed: () => _confirmAnonymize(context, customer),
           )
+        ],
+      ),
+          ),
+          if (_isNew)
+            Positioned(
+              top: 8,
+              right: 8,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: colors.primary,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  l10n.customerNewBadge,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

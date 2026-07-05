@@ -4,6 +4,38 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-07-05 — Dövme fotoğrafı özelliği + Inbox/Müşteri iyileştirmeleri
+
+Full test koşumunda istenen üçlü: randevuya cihazdan/kameradan fotoğraf ekleme, public booking formundan fotoğraf yükleme, Inbox'ta talep detay görünümü. Sonrasında kullanıcı testinde çıkan ek isteklerle (booking formu zorunlu alanları, müşteri detay/rozet/sıralama, booking sayfası dil seçici) genişledi.
+
+### DB
+- `appointments.photo_path`, `appointment_requests.photo_path`, `customers.notes`/`photo_path`/`viewed_at` kolonları eklendi.
+- Yeni **private** Storage bucket `tattoo-photos` + `authenticated` için 4 CRUD policy (signatures bucket'ındaki desenle aynı). Gösterimde her zaman kısa ömürlü (5 dk) signed URL kullanılıyor — hiçbir yerde public URL üretilmiyor (dövme fotoğrafı kişisel veri, guideline §3.2 ruhu).
+
+### Booking formu (`public/booking.html`, canlı: booking.inkflowpro.studio)
+- Ad, telefon, email, açıklama artık **zorunlu** (hem tarayıcıda hem `create-booking-request` Edge Function'ında doğrulanıyor); tarih ve fotoğraf isteğe bağlı kaldı.
+- Fotoğraf alanı: seçilen görsel tarayıcıda canvas ile 1600px'e küçültülüp JPEG olarak base64 gönderiliyor (~200-500KB), Edge Function 4MB üst sınırla decode edip `tattoo-photos` bucket'ına yazıyor. Upload başarısız olsa bile talep fotoğrafsız kaydediliyor.
+- **TR/EN dil seçici** eklendi (sağ üstte düğmeler, tercih tarayıcıda hatırlanıyor) — önceki "tarayıcı diline göre otomatik, seçenek yok" davranışı kaldırıldı. Zorunlu alan yıldızları artık tek bir `applyLanguage()` fonksiyonundan uygulanıyor, dil değişse de kaybolmuyor.
+
+### Inbox → onay akışı (gerçek bir eksiklik giderildi)
+- Önceden onay yalnızca müşteri kaydı oluşturuyordu, randevu asla oluşmuyordu ("takvimden elle planlayın" mesajı kolayca gözden kaçıyordu). Artık: **tercih edilen tarih varsa** o tarihe (öğlen 12:00) otomatik "Bekliyor" durumunda bir randevu da oluşturuluyor, talebin açıklaması nota ve fotoğrafı randevuya taşınıyor. Tarih yoksa yalnızca müşteri oluşuyor (rastgele tarih uydurmak yanlış olurdu) — ama bu durumda da açıklama+fotoğraf artık **müşteri kaydına** kopyalanıyor, kaybolmuyor.
+- Talep kartına dokununca **detay sayfası**: tam açıklama (kartta 2 satırla kırpılıyor), tarih, iletişim, fotoğraf (tam ekran açılır), Onayla/Reddet.
+
+### Müşteriler ekranı
+- Kart dokunulabilir → **detay sayfası**: notlar (booking'den gelen açıklama) + fotoğraf + tam iletişim bilgisi.
+- Yeni eklenen / talepten onaylanan müşterilerde `viewed_at IS NULL` olduğu sürece sağ üstte mor **YENİ** rozeti + hafif vurgulu çerçeve; detay ilk açıldığında DB'de damgalanıp kalkıyor (cihazlar arası tutarlı).
+- Sağ üstte **sıralama menüsü**: İsim A→Z / Z→A / Önce en yeni / Önce en eski.
+
+### Takvim
+- Randevu formuna fotoğraf satırı (Fotoğraf Çek / Galeriden Seç), kartta küçük resim → tam ekran görüntüleme, kart menüsünde "Fotoğraf Ekle/Değiştir".
+- `image_picker` bağımlılığı + iOS `NSCameraUsageDescription`/`NSPhotoLibraryUsageDescription` izin metinleri eklendi.
+
+### Test kapsamı
+- Edge Function fotoğraf yükleme yolu curl ile smoke-test edildi (Storage'da dosya + `photo_path` doğrulandı).
+- Kullanıcı iki simülatörde (owner + sanatçı) uçtan uca test etti: randevu fotoğrafı ekleme/değiştirme, booking formundan fotoğraflı/tarihli ve tarihsiz talep, Inbox detay + onayın randevu/müşteri oluşturması, müşteri detay + YENİ rozeti + sıralama, booking formunun zorunlu alan doğrulaması ve dil seçici — hepsi onaylandı.
+
+---
+
 ## 2026-07-05 — Full test koşumu düzeltmeleri (2 tur, kullanıcı doğrulamalı)
 
 Faz 2 sonrası iki cihazlı (iPad owner + iPhone sanatçı) tam kapsamlı test koşumunda bulunan sorunlar, iki turda düzeltilip kullanıcı tarafından tekrar test edilerek doğrulandı.
