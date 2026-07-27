@@ -646,6 +646,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get requestDetail => 'Talep Detayı';
 
   @override
+  String get appointmentDetail => 'Randevu Detayı';
+
+  @override
+  String get dashboardTodayAppointments => 'Bugünkü Randevular';
+
+  @override
+  String get dashboardMonthRevenue => 'Bu Ayın Cirosu';
+
+  @override
+  String get dashboardPendingRequests => 'Bekleyen Talepler';
+
+  @override
   String get customerDetail => 'Müşteri Detayı';
 
   @override
@@ -684,6 +696,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get noInksInInventory => 'Envanterde mürekkep bulunamadı.';
+
+  @override
+  String get searchInventory => 'Envanterde ara...';
+
+  @override
+  String get searchStaff => 'Personelde ara...';
 
   @override
   String get formTemplateIntake => 'Sağlık ve Kabul Formu';

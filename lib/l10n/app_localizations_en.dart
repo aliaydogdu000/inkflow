@@ -646,6 +646,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestDetail => 'Request Details';
 
   @override
+  String get appointmentDetail => 'Appointment Details';
+
+  @override
+  String get dashboardTodayAppointments => 'Today\'s Appointments';
+
+  @override
+  String get dashboardMonthRevenue => 'This Month\'s Revenue';
+
+  @override
+  String get dashboardPendingRequests => 'Pending Requests';
+
+  @override
   String get customerDetail => 'Customer Details';
 
   @override
@@ -684,6 +696,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noInksInInventory => 'No inks found in inventory.';
+
+  @override
+  String get searchInventory => 'Search inventory...';
+
+  @override
+  String get searchStaff => 'Search staff...';
 
   @override
   String get formTemplateIntake => 'Health & Intake Form';

@@ -169,13 +169,15 @@ AuthState kontrolü:
 8. ✅ **Raporlama dashboard'u** (2026-07-04, kullanıcı testi bekliyor): Finance sekmesi Genel Bakış / Ödemeler olarak ikiye ayrıldı. Genel Bakış: dönem seçici (Bu Ay/Geçen Ay/Son 6 Ay, cache'ten anında), dönem cirosu + doluluk % + no-show % stat kartları, 6 aylık ciro trendi ve günlük yoğunluk grafikleri (`fl_chart`), top-5 mürekkep. Randevulara `completed`/`no_show` durumları eklendi (DB migration gerekmedi — status kısıtsız varchar). Doluluk gün bazlı tanımlandı (randevularda süre alanı yok); detay `docs/CHANGELOG.md`'de.
 9. ✅ **Form builder v1 — şablonlu formlar** (2026-07-04, kullanıcı testi bekliyor): 4 gömülü şablon (Sağlık/Kabul, Veli/Vasi Onamı, Fotoğraf İzni, Bakım Onayı), hepsi imzalı + bölge-uyum onaylı. `consent_forms.form_type` + `(appointment_id, form_type)` unique index; randevu kartında "Formlar x/4" chip'i → şablon seçme sheet'i. Eski sabit form intake şablonuna evrildi, mevcut kayıtlar veri dönüşümsüz uyumlu. Stüdyonun kendi sorularını tanımlayabildiği gerçek form tasarımcısı ileriki faza bırakıldı (kullanıcı kararı).
 10. ✅ **Otomatik aftercare** (2026-07-04, canlıda uçtan uca test edildi): randevu `completed` olduğunda DB trigger'ı (`trg_appointment_completed_aftercare`) → pg_net → `send-aftercare` Edge Function → Resend ile iki dilli bakım talimatı emaili. `appointments.aftercare_sent_at` tekrar göndermeyi engeller. Tamamen sunucu tarafı, Flutter değişikliği yok. Stüdyoya özel metin ileriki faz.
+11. ✅ **UI/UX cilalama paketi** (2026-07-05, kullanıcı testi bekliyor): FAB çakışması 4 ekranda düzeltildi, randevu kartı sadeleştirilip detay sayfasına ayrıldı, yeni Ana Ekran (Dashboard) ilk sekme oldu, Envanter/Personel'e arama eklendi. Detay `docs/CHANGELOG.md`'de.
+12. ✅ **Push bildirimi — altyapı** (2026-07-05, kod/altyapı tamamlandı, gerçek teslimat kullanıcının Firebase/APNs kurulumunu + fiziksel cihaz testini bekliyor): `device_tokens` tablosu, `create-booking-request`'te FCM v1 gönderimi (Deno `crypto.subtle` ile elle yazılmış JWT/OAuth2 akışı), Flutter tarafında `firebase_core`/`firebase_messaging` + token kayıt servisi. iOS deployment target 13.0 → 15.0 (Firebase SPM zorunluluğu). Detay ve kullanıcının tamamlaması gereken adımlar `docs/CHANGELOG.md`'de.
 
 **Faz 3 — Büyüme**
-11. Loyalty/referral programı (puan tablosu + kampanya).
-12. Pazarlama otomasyonu (kupon, toplu email — İYS/GDPR opt-in zorunlu).
-13. Multi-location: `studios` → `locations` alt tablosu; RLS zinciri korunur.
-14. Portfolio/flash galerisi + public stüdyo profili (booking linkiyle birleşik).
-15. Gift card / seans paketi satışı.
+13. Loyalty/referral programı (puan tablosu + kampanya).
+14. Pazarlama otomasyonu (kupon, toplu email — İYS/GDPR opt-in zorunlu).
+15. Multi-location: `studios` → `locations` alt tablosu; RLS zinciri korunur.
+16. Portfolio/flash galerisi + public stüdyo profili (booking linkiyle birleşik).
+17. Gift card / seans paketi satışı.
 
 > **Kural:** Roadmap'te önceliklendirme değişiklikleri bu dosyada güncellenir; "hangi fazdayız" sorusunun cevabı bu bölümdür.
 

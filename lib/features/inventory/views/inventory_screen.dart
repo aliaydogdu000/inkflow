@@ -15,10 +15,22 @@ class InventoryScreen extends StatefulWidget {
 }
 
 class _InventoryScreenState extends State<InventoryScreen> {
+  final _searchController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
     context.read<InventoryBloc>().add(const LoadInventory());
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    context.read<InventoryBloc>().add(LoadInventory(query: query));
   }
 
   void _showAddInkModal() {
@@ -43,11 +55,26 @@ class _InventoryScreenState extends State<InventoryScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Text(
-          l10n.inventory,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+        title: Container(
+          height: 48,
+          decoration: BoxDecoration(
+            color: colors.onSurfaceAt(0.05),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: colors.onSurfaceAt(0.1)),
+          ),
+          child: TextField(
+            controller: _searchController,
+            onChanged: _onSearchChanged,
+            style: TextStyle(color: colors.onSurface),
+            decoration: InputDecoration(
+              hintText: l10n.searchInventory,
+              hintStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+              prefixIcon: Icon(Icons.search, color: colors.onSurfaceAt(0.54)),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            ),
+          ),
         ),
-        centerTitle: true,
       ),
       body: BlocBuilder<InventoryBloc, InventoryState>(
         builder: (context, state) {
@@ -68,14 +95,16 @@ class _InventoryScreenState extends State<InventoryScreen> {
             if (items.isEmpty) {
               return Center(
                 child: Text(
-                  l10n.noAppointmentsToday, // using a fallback or create a specific empty message
+                  l10n.noInksInInventory,
                   style: TextStyle(color: colors.onSurfaceAt(0.4)),
                 ),
               );
             }
 
             return ListView.separated(
-              padding: const EdgeInsets.all(16),
+              // Bottom inset clears the FAB so the last card isn't hidden
+              // behind it.
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               itemCount: items.length,
               separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {

@@ -27,11 +27,21 @@ class StaffBloc extends Bloc<StaffEvent, StaffState> {
     on<RemoveArtist>(_onRemoveArtist);
   }
 
-  StaffLoaded _loadedState() {
+  StaffLoaded _loadedState({List<ArtistModel>? artists}) {
     return StaffLoaded(
-      _allArtists,
+      artists ?? _allArtists,
       currentArtist: _repository.findCurrentArtist(_allArtists),
     );
+  }
+
+  List<ArtistModel> _filtered(String query) {
+    if (query.isEmpty) return _allArtists;
+    final lower = query.toLowerCase();
+    return _allArtists
+        .where((a) =>
+            a.name.toLowerCase().contains(lower) ||
+            (a.email?.toLowerCase().contains(lower) ?? false))
+        .toList();
   }
 
   Future<void> _onLoadArtists(
@@ -41,7 +51,7 @@ class StaffBloc extends Bloc<StaffEvent, StaffState> {
     emit(const StaffLoading());
     try {
       _allArtists = await _repository.fetchArtists();
-      emit(_loadedState());
+      emit(_loadedState(artists: _filtered(event.query)));
     } catch (e) {
       emit(StaffError(e.toString()));
     }

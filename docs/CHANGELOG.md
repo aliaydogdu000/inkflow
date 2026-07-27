@@ -4,6 +4,49 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-07-05 — UI/UX cilalama paketi + Push bildirimi (Firebase+APNs)
+
+Rakip/UI-UX analizinden çıkan bulguların tamamı + kullanıcının özellikle istediği push bildirimi (gerçek uzak push, Firebase+APNs).
+
+### FAB çakışması (gerçek bir eksiklik giderildi)
+- 4 ekranda (`calendar_screen.dart`, `customers_screen.dart`, `inventory_screen.dart`, `staff_screen.dart`) son liste kartı FAB'ın arkasında kalıyordu. Liste padding'i `EdgeInsets.all(16)` → `EdgeInsets.fromLTRB(16,16,16,96)` yapıldı.
+
+### Randevu kartı sadeleştirme + detay sayfası
+- Takvim'deki randevu kartı artık tek satır özet (durum+ödeme birleşik rozet, saat, müşteri adı, varsa küçük fotoğraf ikonu); dokununca tam detay (tüm rozetler, tam not, büyük fotoğraf) bir alt sayfada açılıyor. Hızlı işlemler (durum değiştir, ödeme al, sil...) menüsü kartta kaldı.
+
+### Yeni Ana Ekran (Dashboard) — artık ilk sekme
+- Bugünkü randevu sayısı, bu ayın cirosu, bekleyen talep sayısı — üç kart, aşağı çekince yenileniyor. Mevcut bloc'ların (Payments/Inbox) verisini yeniden kullanıyor, Takvim/Kasa'daki dönem seçimlerine dokunmuyor.
+- Navigasyon yeniden sıralandı: Ana Ekran / Takvim / Müşteriler / Gelen Kutusu / Envanter / Personel / Kasa / Ayarlar. Telefonda ilk 4'ü sekme, gerisi "Diğer" sayfasında (bilinçli ödün, önceki oturumdaki 5-sekme kararıyla tutarlı).
+- **Bulunan ve düzeltilen gerçek bug**: Dashboard'daki `Row(crossAxisAlignment: CrossAxisAlignment.stretch)` bir `ListView` içinde sonsuz yükseklik istiyordu (her karede layout hatası fırlatıyordu), bu da tüm gövdeyi görünmez bırakıyordu. `flutter analyze` bunu yakalayamadı — simülatörde `flutter run` ile canlı log izlenerek bulundu. `stretch` kaldırıldı.
+
+### Envanter ve Personel'e arama
+- Müşteriler ekranındaki arama deseniyle birebir aynı (AppBar'da TextField, bellekte client-side filtre). Kasa'ya bilinçli olarak eklenmedi (anlamlı serbest-metin alanı yok).
+
+### Push bildirimi (Firebase Cloud Messaging v1, gerçek uzak push)
+- **DB**: yeni `device_tokens` tablosu (kullanıcı başına, `token` unique — upsert ile yeniden yükleme/hesap değişiminde güncelleniyor), RLS: herkes yalnızca kendi satırlarını görebilir/yazabilir.
+- **Edge Function** (`create-booking-request` v4): yeni booking talebi geldiğinde, stüdyonun kayıtlı cihazlarına FCM v1 push gönderiliyor. Google'ın eski server-key API'si kapandığı için FCM v1 + servis hesabı JWT akışı Deno'nun `crypto.subtle`'ı ile elle yazıldı (`fcm.ts`) — `npm:firebase-admin`'in Deno Edge Runtime uyumluluğu belirsiz olduğundan tercih edilmedi. Push adımı `try/catch` ile sarmalı: Vault secret'ı henüz girilmemişse veya gönderim başarısız olsa bile booking talebi kaydediliyor, hiçbir zaman ana işlemi bozmuyor.
+- **Flutter**: `firebase_core`+`firebase_messaging` eklendi; `PushNotificationService` giriş yapınca izin isteyip FCM token'ı alıyor ve `device_tokens`'a upsert ediyor, token yenilenince tekrar upsert ediyor. `Firebase.initializeApp()` `main()`'de try/catch içinde — config dosyaları henüz eklenmediği için (kullanıcının kendi Firebase kurulumu bekleniyor) hata app'i çökertmiyor, push sessizce devre dışı kalıyor.
+- **iOS**: `Runner.entitlements` (yeni, `aps-environment`), `Info.plist`'e `UIBackgroundModes: [remote-notification]`. **`IPHONEOS_DEPLOYMENT_TARGET` 13.0 → 15.0 yükseltildi** — Firebase'in SPM paketleri 15.0 altını desteklemiyor (build hatasıyla ortaya çıktı, kaçınılmaz bir sonuç).
+- `analysis_options.yaml`'a `build/**` exclude eklendi — SPM, `firebase_messaging` paketinin kendi test/example klasörlerini `build/` altına çekiyor, bu da `mockito` gibi projede olmayan bağımlılıklar yüzünden 170 sahte analyzer hatası üretiyordu.
+
+### Kullanıcının tamamlaması gereken adımlar (kod/altyapı tarafı burada bitiyor)
+1. firebase.google.com/console → proje oluştur, iOS app ekle (bundle ID `Runner.xcodeproj`'daki ile birebir aynı olmalı) → `GoogleService-Info.plist` → `ios/Runner/`'a koy.
+2. (Android kullanılacaksa) `google-services.json` → `android/app/`'e koy.
+3. developer.apple.com → APNs Authentication Key (.p8) oluştur, Key ID + Team ID not et.
+4. Firebase Console → Cloud Messaging → Apple app config → `.p8`+Key ID+Team ID yükle.
+5. Xcode → Runner target → Signing & Capabilities → **+Capability** → Push Notifications + Background Modes (Remote notifications) — bu adım elle pbxproj düzenlemek yerine Xcode'dan yapılmalı (kırılgan olmasın diye bilerek koda dokunulmadı).
+6. Google Cloud Console → IAM & Admin → Service Accounts → FCM için servis hesabı JSON key indir.
+7. O JSON'u Supabase Vault'a `fcm_service_account_json` adıyla kaydet (Dashboard üzerinden veya SQL ile — içeriği hiçbir zaman transcript'e yazılmayacak).
+8. Bundle ID/package name'in Xcode/Gradle ile Firebase'dekiyle birebir aynı olduğunu teyit et.
+9. **Gerçek uçtan uca teslimat testi için fiziksel bir iOS cihaz gerekiyor** — simülatör gerçek APNs push alamaz.
+
+### Test kapsamı
+- `flutter analyze` her adımdan sonra temiz.
+- Simülatörde gerçek ekran görüntüleriyle doğrulandı: FAB fix, nav sıralaması, Dashboard'ın gerçek veriyle dolu render'ı (bug bulunup düzeltildikten sonra).
+- Push: DB migration + RLS `get_advisors` ile temiz; Edge Function deploy edildi (v4). **Gerçek push teslimatı kullanıcının Firebase/APNs kurulumunu tamamlamasını ve fiziksel cihazda test etmesini bekliyor** — henüz doğrulanmadı.
+
+---
+
 ## 2026-07-05 — Dövme fotoğrafı özelliği + Inbox/Müşteri iyileştirmeleri
 
 Full test koşumunda istenen üçlü: randevuya cihazdan/kameradan fotoğraf ekleme, public booking formundan fotoğraf yükleme, Inbox'ta talep detay görünümü. Sonrasında kullanıcı testinde çıkan ek isteklerle (booking formu zorunlu alanları, müşteri detay/rozet/sıralama, booking sayfası dil seçici) genişledi.

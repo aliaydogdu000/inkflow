@@ -8,7 +8,12 @@ abstract class InventoryEvent extends Equatable {
 }
 
 class LoadInventory extends InventoryEvent {
-  const LoadInventory();
+  final String query;
+
+  const LoadInventory({this.query = ''});
+
+  @override
+  List<Object?> get props => [query];
 }
 
 class AddInventoryItem extends InventoryEvent {

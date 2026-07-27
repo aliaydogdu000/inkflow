@@ -334,7 +334,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           )
                         : ListView.separated(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.all(16),
+                            // Bottom inset clears the FAB (~56px + 16px
+                            // margin) so the last card isn't hidden behind it
+                            // — real bug found in a full test run.
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                             itemCount: dayAppointments.length,
                             separatorBuilder: (_, __) => const SizedBox(height: 12),
                             itemBuilder: (context, index) {
@@ -401,57 +404,59 @@ class _AppointmentCard extends StatelessWidget {
     }
   }
 
-  /// Thumbnail of the tattoo reference photo — private bucket, so a
-  /// short-lived signed URL is fetched per render (repository call is
-  /// read-only display, acceptable without a bloc round-trip).
-  Widget _buildPhotoThumbnail(BuildContext context, ColorScheme colors) {
+  /// Larger tattoo reference photo for the detail sheet — private bucket, so
+  /// a short-lived signed URL is fetched (read-only display, acceptable
+  /// without a bloc round-trip), tap opens it fullscreen.
+  Widget _buildPhotoSection(BuildContext context, ColorScheme colors) {
     final path = appointment.photoPath;
     if (path == null) return const SizedBox.shrink();
 
-    return Padding(
-      padding: const EdgeInsets.only(right: 12),
-      child: FutureBuilder<String>(
-        future: context.read<AppointmentRepository>().getTattooPhotoUrl(path),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: colors.onSurfaceAt(0.06),
-                borderRadius: BorderRadius.circular(10),
-              ),
-            );
-          }
-          final url = snapshot.data!;
-          return GestureDetector(
-            onTap: () => showDialog<void>(
-              context: context,
-              builder: (_) => Dialog(
-                backgroundColor: Colors.transparent,
-                insetPadding: const EdgeInsets.all(16),
-                child: InteractiveViewer(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Image.network(url, fit: BoxFit.contain),
-                  ),
+    return FutureBuilder<String>(
+      future: context.read<AppointmentRepository>().getTattooPhotoUrl(path),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return Container(
+            height: 180,
+            decoration: BoxDecoration(
+              color: colors.onSurfaceAt(0.05),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Center(
+              child: CircularProgressIndicator(color: colors.primary, strokeWidth: 2),
+            ),
+          );
+        }
+        final url = snapshot.data!;
+        return GestureDetector(
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (_) => Dialog(
+              backgroundColor: Colors.transparent,
+              insetPadding: const EdgeInsets.all(16),
+              child: InteractiveViewer(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.network(url, fit: BoxFit.contain),
                 ),
               ),
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image.network(
-                url,
-                width: 48,
-                height: 48,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Icon(Icons.broken_image,
-                    size: 32, color: colors.onSurfaceAt(0.3)),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Image.network(
+              url,
+              height: 220,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Container(
+                height: 100,
+                alignment: Alignment.center,
+                child: Icon(Icons.broken_image, color: colors.onSurfaceAt(0.4)),
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -638,16 +643,174 @@ class _AppointmentCard extends StatelessWidget {
     );
   }
 
+  /// Compact single chip combining status + payment (e.g. "Confirmed ·
+  /// Paid") — replaces the old 3-badge Wrap that crowded the list on phone
+  /// width (real test-run finding); full badges + photo + forms live in the
+  /// detail sheet instead.
+  Widget _buildCompactStatusChip(AppLocalizations l10n, ColorScheme colors) {
+    final statusColor = _getStatusColor(colors, appointment.status);
+    final statusText = _getStatusText2(l10n, appointment.status);
+    final paymentSuffix = switch (appointment.paymentStatus) {
+      'paid' => ' · ${l10n.paymentStatusPaid}',
+      'deposit' => ' · ${l10n.deposit}',
+      _ => '',
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: statusColor.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: statusColor.withValues(alpha: 0.5), width: 1),
+      ),
+      child: Text(
+        '$statusText$paymentSuffix',
+        style: TextStyle(
+          color: statusColor,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  // _getStatusText already takes BuildContext; this thin wrapper lets the
+  // compact chip helper take just the resolved l10n instance.
+  String _getStatusText2(AppLocalizations l10n, String status) {
+    return switch (status) {
+      'confirmed' => l10n.statusConfirmed,
+      'cancelled' => l10n.statusCancelled,
+      'completed' => l10n.statusCompleted,
+      'no_show' => l10n.statusNoShow,
+      _ => l10n.statusPending,
+    };
+  }
+
+  /// Full detail: contact, complete notes, all badges, photo (tap →
+  /// fullscreen), forms progress — mirrors the Inbox/Customer detail sheet
+  /// skeleton (Material(transparency) per guideline checklist item 9).
+  void _showDetail(BuildContext context) {
+    final customer = appointment.customer;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        final l10n = AppLocalizations.of(sheetContext)!;
+        final colors = Theme.of(sheetContext).colorScheme;
+        final timeStr = DateFormat.Hm(Localizations.localeOf(sheetContext).toString())
+            .format(appointment.appointmentDate);
+
+        return Container(
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerHighest,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(sheetContext).size.height * 0.85,
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              top: false,
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  Text(
+                    l10n.appointmentDetail,
+                    style: TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold, color: colors.onSurface),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    customer?.name ?? 'Unknown Customer',
+                    style: TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.bold, color: colors.onSurface),
+                  ),
+                  if (customer?.phone != null || customer?.email != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      [customer?.phone, customer?.email]
+                          .where((e) => e != null && e.isNotEmpty)
+                          .join(' • '),
+                      style: TextStyle(color: colors.onSurfaceAt(0.6), fontSize: 13),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      timeStr,
+                      style: TextStyle(
+                          color: colors.primary, fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: _getStatusColor(colors, appointment.status).withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                              color: _getStatusColor(colors, appointment.status).withValues(alpha: 0.5)),
+                        ),
+                        child: Text(
+                          _getStatusText(sheetContext, appointment.status),
+                          style: TextStyle(
+                              color: _getStatusColor(colors, appointment.status),
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      _buildPaymentBadge(l10n, colors),
+                      _buildFormsButton(sheetContext, l10n, colors),
+                    ],
+                  ),
+                  if (appointment.notes != null && appointment.notes!.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Text(l10n.notes,
+                        style: TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 12)),
+                    const SizedBox(height: 4),
+                    Text(appointment.notes!,
+                        style: TextStyle(color: colors.onSurface, fontSize: 15)),
+                  ],
+                  if (appointment.photoPath != null) ...[
+                    const SizedBox(height: 16),
+                    Text(l10n.appointmentPhoto,
+                        style: TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 12)),
+                    const SizedBox(height: 8),
+                    _buildPhotoSection(sheetContext, colors),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     final timeStr = DateFormat.Hm(Localizations.localeOf(context).toString()).format(appointment.appointmentDate);
     final customerName = appointment.customer?.name ?? 'Unknown Customer';
-    final statusColor = _getStatusColor(colors, appointment.status);
-    final statusText = _getStatusText(context, appointment.status);
 
-    return Container(
+    return InkWell(
+      onTap: () => _showDetail(context),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colors.onSurfaceAt(0.04),
@@ -673,19 +836,30 @@ class _AppointmentCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 16),
-          _buildPhotoThumbnail(context, colors),
           // Info Block
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  customerName,
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 17,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        customerName,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.onSurface,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 17,
+                        ),
+                      ),
+                    ),
+                    if (appointment.photoPath != null) ...[
+                      const SizedBox(width: 6),
+                      Icon(Icons.photo_camera_outlined,
+                          size: 16, color: colors.onSurfaceAt(0.5)),
+                    ],
+                  ],
                 ),
                 if (appointment.notes != null && appointment.notes!.isNotEmpty) ...[
                   const SizedBox(height: 4),
@@ -700,33 +874,7 @@ class _AppointmentCard extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 6),
-                // Status + payment + forms badges. Wrap (not Row) so three
-                // chips flow to a second line on narrow phone cards.
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: statusColor.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: statusColor.withValues(alpha: 0.5), width: 1),
-                      ),
-                      child: Text(
-                        statusText,
-                        style: TextStyle(
-                          color: statusColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    _buildPaymentBadge(l10n, colors),
-                    _buildFormsButton(context, l10n, colors),
-                  ],
-                ),
+                _buildCompactStatusChip(l10n, colors),
               ],
             ),
           ),
@@ -821,6 +969,7 @@ class _AppointmentCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
       ),
     );
   }

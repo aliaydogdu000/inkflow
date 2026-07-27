@@ -17,6 +17,7 @@ import '../../finance/views/finance_screen.dart';
 import '../../settings/views/settings_screen.dart';
 import '../../staff/bloc/staff_bloc.dart';
 import '../../staff/views/staff_screen.dart';
+import 'home_dashboard_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -38,21 +39,23 @@ class _HomeScreenState extends State<HomeScreen> {
     // forever-stale cache (real full-test-run finding: new booking requests
     // never appeared in Inbox, payments never reached the reports overview,
     // cross-device working-hours edits never showed up). Refresh the target
-    // tab's data on entry. Calendar is skipped: it manages its own
-    // month-scoped reloads, and forcing "now" here would clobber whichever
-    // month the user was browsing.
+    // tab's data on entry. Calendar (now index 1) is skipped: it manages its
+    // own month-scoped reloads, and forcing "now" here would clobber
+    // whichever month the user was browsing.
     final staffState = context.read<StaffBloc>().state;
     final isOwner = staffState is StaffLoaded && staffState.isOwner;
     switch (index) {
-      case 1:
-        context.read<CustomerBloc>().add(const LoadCustomers());
-      case 2:
+      case 0:
         context.read<InboxBloc>().add(const LoadRequests());
+      case 2:
+        context.read<CustomerBloc>().add(const LoadCustomers());
       case 3:
-        context.read<InventoryBloc>().add(const LoadInventory());
+        context.read<InboxBloc>().add(const LoadRequests());
       case 4:
-        context.read<StaffBloc>().add(const LoadArtists());
+        context.read<InventoryBloc>().add(const LoadInventory());
       case 5:
+        context.read<StaffBloc>().add(const LoadArtists());
+      case 6:
         if (isOwner) {
           final now = DateTime.now();
           context.read<ReportsBloc>().add(const LoadReports());
@@ -76,6 +79,11 @@ class _HomeScreenState extends State<HomeScreen> {
     // list is useful to all), with owner-only actions gated inside the
     // screen itself rather than hiding the whole tab.
     final destinations = [
+      _NavigationDestinationData(
+        label: l10n.homeTitle,
+        icon: Icons.dashboard_outlined,
+        selectedIcon: Icons.dashboard_rounded,
+      ),
       _NavigationDestinationData(
         label: l10n.navCalendar,
         icon: Icons.calendar_month_outlined,
@@ -115,6 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     final pages = [
+      const HomeDashboardScreen(),
       const CalendarScreen(),
       const CustomersScreen(),
       const InboxScreen(),

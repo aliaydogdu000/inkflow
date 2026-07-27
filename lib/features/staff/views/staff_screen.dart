@@ -16,8 +16,25 @@ const List<String> _kDayOrder = [
   'sun',
 ];
 
-class StaffScreen extends StatelessWidget {
+class StaffScreen extends StatefulWidget {
   const StaffScreen({super.key});
+
+  @override
+  State<StaffScreen> createState() => _StaffScreenState();
+}
+
+class _StaffScreenState extends State<StaffScreen> {
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    context.read<StaffBloc>().add(LoadArtists(query: query));
+  }
 
   void _showInviteDialog(BuildContext context) {
     showDialog<void>(
@@ -58,9 +75,25 @@ class StaffScreen extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          title: Text(
-            l10n.navStaff,
-            style: const TextStyle(fontWeight: FontWeight.bold),
+          title: Container(
+            height: 48,
+            decoration: BoxDecoration(
+              color: colors.onSurfaceAt(0.05),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: colors.onSurfaceAt(0.1)),
+            ),
+            child: TextField(
+              controller: _searchController,
+              onChanged: _onSearchChanged,
+              style: TextStyle(color: colors.onSurface),
+              decoration: InputDecoration(
+                hintText: l10n.searchStaff,
+                hintStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+                prefixIcon: Icon(Icons.search, color: colors.onSurfaceAt(0.54)),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              ),
+            ),
           ),
         ),
         body: BlocBuilder<StaffBloc, StaffState>(
@@ -101,7 +134,9 @@ class StaffScreen extends StatelessWidget {
                 onRefresh: refresh,
                 child: ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(16),
+                  // Bottom inset clears the FAB (owner-only, but the same
+                  // gap existed) so the last card isn't hidden behind it.
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                   itemCount: state.artists.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {

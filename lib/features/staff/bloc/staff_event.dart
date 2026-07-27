@@ -8,7 +8,12 @@ abstract class StaffEvent extends Equatable {
 }
 
 class LoadArtists extends StaffEvent {
-  const LoadArtists();
+  final String query;
+
+  const LoadArtists({this.query = ''});
+
+  @override
+  List<Object?> get props => [query];
 }
 
 class InviteArtist extends StaffEvent {

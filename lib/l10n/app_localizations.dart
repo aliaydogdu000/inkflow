@@ -1316,6 +1316,30 @@ abstract class AppLocalizations {
   /// **'Request Details'**
   String get requestDetail;
 
+  /// No description provided for @appointmentDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment Details'**
+  String get appointmentDetail;
+
+  /// No description provided for @dashboardTodayAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Appointments'**
+  String get dashboardTodayAppointments;
+
+  /// No description provided for @dashboardMonthRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month\'s Revenue'**
+  String get dashboardMonthRevenue;
+
+  /// No description provided for @dashboardPendingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Requests'**
+  String get dashboardPendingRequests;
+
   /// No description provided for @customerDetail.
   ///
   /// In en, this message translates to:
@@ -1393,6 +1417,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No inks found in inventory.'**
   String get noInksInInventory;
+
+  /// No description provided for @searchInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Search inventory...'**
+  String get searchInventory;
+
+  /// No description provided for @searchStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Search staff...'**
+  String get searchStaff;
 
   /// No description provided for @formTemplateIntake.
   ///

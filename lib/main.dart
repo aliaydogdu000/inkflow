@@ -1,12 +1,15 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
+import 'core/services/push_notification_service.dart';
 import 'data/repositories/customer_repository.dart';
 import 'data/repositories/appointment_repository.dart';
 import 'data/repositories/artist_repository.dart';
 import 'data/repositories/consent_form_repository.dart';
+import 'data/repositories/device_token_repository.dart';
 import 'data/repositories/inbox_repository.dart';
 import 'features/auth/bloc/auth_bloc.dart';
 import 'features/customers/bloc/customer_bloc.dart';
@@ -39,6 +42,13 @@ Future<void> main() async {
     url: 'https://qzchujgzsurrlgjwungd.supabase.co',
     publishableKey: 'sb_publishable_YFHkmAtvywJiQzwc0BikRw_6gUl8W_v',
   );
+
+  // GoogleService-Info.plist/google-services.json aren't in the repo until
+  // the user finishes their own Firebase console setup — don't let a
+  // missing/misconfigured config file crash the app before then.
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {}
 
   runApp(const InkFlowApp());
 }
@@ -76,6 +86,14 @@ class InkFlowApp extends StatelessWidget {
         ),
         RepositoryProvider<SubscriptionRepository>(
           create: (_) => SubscriptionRepository(),
+        ),
+        RepositoryProvider<DeviceTokenRepository>(
+          create: (_) => DeviceTokenRepository(),
+        ),
+        RepositoryProvider<PushNotificationService>(
+          create: (context) => PushNotificationService(
+            repository: context.read<DeviceTokenRepository>(),
+          ),
         ),
       ],
       child: MultiBlocProvider(
@@ -216,6 +234,7 @@ class _AppGate extends StatelessWidget {
           context.read<InboxBloc>().add(const LoadRequests());
           context.read<InventoryBloc>().add(const LoadInventory());
           context.read<StudioBloc>().add(const LoadStudio());
+          context.read<PushNotificationService>().initialize();
         } else if (state is Unauthenticated) {
           subscriptionBloc.add(const SubscriptionResetRequested());
         }

@@ -9,6 +9,7 @@ part 'inventory_state.dart';
 
 class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
   final InventoryRepository _inventoryRepository;
+  List<InventoryModel> _allInventory = [];
 
   InventoryBloc({required InventoryRepository inventoryRepository})
       : _inventoryRepository = inventoryRepository,
@@ -22,11 +23,21 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
   Future<void> _onLoadInventory(LoadInventory event, Emitter<InventoryState> emit) async {
     emit(InventoryLoading());
     try {
-      final inventory = await _inventoryRepository.fetchInventory();
-      emit(InventoryLoaded(inventory));
+      _allInventory = await _inventoryRepository.fetchInventory();
+      emit(InventoryLoaded(_filtered(event.query)));
     } catch (e) {
       emit(InventoryError(e.toString()));
     }
+  }
+
+  List<InventoryModel> _filtered(String query) {
+    if (query.isEmpty) return _allInventory;
+    final lower = query.toLowerCase();
+    return _allInventory
+        .where((i) =>
+            i.itemName.toLowerCase().contains(lower) ||
+            (i.brand?.toLowerCase().contains(lower) ?? false))
+        .toList();
   }
 
   Future<void> _onAddInventoryItem(AddInventoryItem event, Emitter<InventoryState> emit) async {

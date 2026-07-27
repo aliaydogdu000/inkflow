@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/stat_card.dart';
 import '../../settings/bloc/studio_bloc.dart';
 import '../bloc/reports_bloc.dart';
 import '../../../l10n/app_localizations.dart';
@@ -105,7 +106,7 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
             ),
             const SizedBox(height: 16),
             // Stat cards
-            _StatCard(
+            StatCard(
               accent: colors.secondary,
               title: l10n.reportsPeriodRevenue,
               value: formatter.format(loaded.periodRevenue),
@@ -114,7 +115,7 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
             Row(
               children: [
                 Expanded(
-                  child: _StatCard(
+                  child: StatCard(
                     accent: colors.primary,
                     title: l10n.reportsOccupancy,
                     value: '%${(loaded.occupancyRate * 100).toStringAsFixed(0)}',
@@ -125,7 +126,7 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _StatCard(
+                  child: StatCard(
                     accent: const Color(0xFF9575CD),
                     title: l10n.reportsNoShowRate,
                     value: loaded.noShowRate == null
@@ -185,79 +186,6 @@ class _SectionTitle extends StatelessWidget {
         fontSize: 16,
         fontWeight: FontWeight.bold,
         color: colors.onSurface,
-      ),
-    );
-  }
-}
-
-/// Gradient stat card — same visual language as the Monthly Revenue card in
-/// PaymentsView, parameterized by accent color.
-class _StatCard extends StatelessWidget {
-  final Color accent;
-  final String title;
-  final String value;
-  final String? subtitle;
-  final bool compact;
-
-  const _StatCard({
-    required this.accent,
-    required this.title,
-    required this.value,
-    this.subtitle,
-    this.compact = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: EdgeInsets.all(compact ? 16 : 24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            accent.withValues(alpha: 0.15),
-            accent.withValues(alpha: 0.05),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: accent.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        children: [
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: compact ? 12 : 14,
-              fontWeight: FontWeight.bold,
-              color: colors.onSurfaceAt(0.7),
-              letterSpacing: 1.1,
-            ),
-          ),
-          SizedBox(height: compact ? 8 : 12),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              style: TextStyle(
-                fontSize: compact ? 26 : 36,
-                fontWeight: FontWeight.w900,
-                color: colors.onSurface,
-                letterSpacing: -0.5,
-              ),
-            ),
-          ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              subtitle!,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11, color: colors.onSurfaceAt(0.5)),
-            ),
-          ],
-        ],
       ),
     );
   }

@@ -175,7 +175,9 @@ class _CustomersScreenState extends State<CustomersScreen> {
               }
 
               return ListView.separated(
-                padding: const EdgeInsets.all(16),
+                // Bottom inset clears the FAB so the last card isn't hidden
+                // behind it.
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 itemCount: customers.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {

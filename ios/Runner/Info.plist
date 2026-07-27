@@ -70,5 +70,9 @@
 	<string>InkFlow uses the camera to take tattoo reference photos for appointments.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>InkFlow accesses your photo library to attach tattoo reference photos to appointments.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 </dict>
 </plist>

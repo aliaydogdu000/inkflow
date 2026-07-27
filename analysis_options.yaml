@@ -9,6 +9,14 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
+analyzer:
+  # SPM checks out each package's own test/example sources under build/ (see
+  # firebase_messaging-16.4.1/test, .../example) — those aren't project code
+  # and pull in dev-only deps (mockito, flutter_local_notifications) we don't
+  # depend on, so they must be excluded rather than "fixed".
+  exclude:
+    - build/**
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`
