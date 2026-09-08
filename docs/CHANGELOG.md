@@ -4,6 +4,31 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-09 — MVP hazırlığı: uygulama adı, iOS privacy manifest, yasal sayfalar
+
+Testçilere vermeden önceki eksiklerin taranmasıyla çıkan üç madde kapatıldı.
+
+### Uygulama adı tutarsızdı
+iOS'ta `Inkflow` (`CFBundleDisplayName`) ve `inkflow` (`CFBundleName`), Android'de `inkflow`. Üçü de **`InkFlow`** yapıldı. Derlenmiş pakette `CFBundleDisplayName = InkFlow` doğrulandı.
+
+### iOS privacy manifest eklendi
+`ios/Runner/PrivacyInfo.xcprivacy` yoktu; Apple bunu App Store Connect yüklemesinde arıyor. Eklendi ve **Xcode target'ının Resources fazına bağlandı** — bugün `GoogleService-Info.plist` ile yaşanan hatanın tekrarı olmasın diye derlenmiş `.app` içinde varlığı ayrıca doğrulandı (3094 bayt).
+
+İçerik uygulamanın gerçek davranışını yansıtıyor: `NSPrivacyTracking = false`, izleme alanı yok, toplanan veri tipleri (e-posta, ad, telefon, fotoğraf, kullanıcı içeriği) yalnızca "App Functionality" amacıyla ve izleme için kullanılmıyor olarak işaretli. Required-reason API'leri olarak UserDefaults (`CA92.1`) ve FileTimestamp (`C617.1`) beyan edildi; eklentiler kendi manifest'lerini zaten taşıyor.
+
+### Yasal sayfalar yazıldı
+`paywall_screen.dart` sahte bir domaine link veriyordu (`https://inkflow.app/terms` — bu domain projeye ait değil) ve kodda `TODO` olarak duruyordu.
+
+- `public/terms.html` ve `public/privacy.html` yazıldı; `booking.html` ile aynı desende (tek dosya, bağımlılıksız, TR/EN dil seçici, aynı koyu tema).
+- İçerik uygulamanın gerçek işleyişine göre yazıldı, genel şablon metni değil: Supabase'in **AB (Frankfurt, eu-central-1)** bölgesi, özel bucket'lar ve dakikalarla sınırlı imzalı URL'ler, RLS, booking formunda IP'nin ham değil **SHA-256 özetinin** saklanması, uygulamadaki anonimleştirme/silme işlevi, ve kullanılan üçüncü taraflar (Supabase, Resend, FCM, RevenueCat, Apple/Google).
+- **Veri sorumlusu / veri işleyen ayrımı** her iki metinde de açıkça yazıldı: müşteri verileri bakımından sorumlu stüdyonun kendisi, InkFlow işleyen. Bu, B2B bir üründe atlanırsa gerçek hukuki risk doğuran bir nokta.
+- `terms.html` madde 3, Apple'ın otomatik yenilenen abonelikler için incelemede aradığı bilgileri içeriyor (dönem, otomatik yenileme, 24 saat kuralı, iptal yolu, iade politikasının mağazaya ait olması).
+- Paywall'daki sabitler gerçek adreslere (`booking.inkflowpro.studio/terms.html` ve `/privacy.html`) çevrildi.
+
+**Yayınlanmadı ve bilerek yayınlanmayacak.** Metinler taslak; şirket adı, adres, iletişim e-postası, abonelik fiyatı ve yetkili mahkeme köşeli parantezli yer tutucu olarak duruyor (toplam 23 adet). Sayfalar okunmadan ve bu alanlar doldurulmadan canlıya alınmamalı; yayın adımı `public/README.md`'de komutuyla birlikte yazılı. O yayına girene kadar paywall linkleri 404 verir — ama daha önce de çalışmıyorlardı, bir gerileme yok.
+
+---
+
 ## 2026-09-09 — Şifre sıfırlama e-postası zenginleştirildi ve repoya alındı
 
 Header'lar SPF / DKIM / DMARC üçünde de **PASS** gösterdi, yani kimlik doğrulama tarafında yapılacak bir şey kalmamıştı; mailin spam'e düşmesi itibar ve içerik kaynaklı. Buna göre şablon yeniden yazıldı.

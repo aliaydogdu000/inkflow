@@ -1,0 +1,293 @@
+<!doctype html>
+<!--
+  TASLAK — yayınlamadan önce Ali'nin okuması, ideal olarak bir hukukçunun
+  gözden geçirmesi gerekir. Köşeli parantezli alanlar doldurulmadan
+  yayınlanmamalı: [ŞİRKET/ŞAHIS ADI], [ADRES], [İLETİŞİM E-POSTASI],
+  [FİYAT VE DÖNEM], [YETKİLİ MAHKEME/İCRA DAİRESİ].
+
+  Otomatik yenilenen abonelik maddeleri (madde 3) Apple'ın App Store
+  incelemesinde aradığı bilgileri içerir; fiyat girilmeden yayınlanmamalı.
+
+  Kaynak: inkflow reposunda public/terms.html. Yayın: inkflow-booking
+  reposuna terms.html olarak kopyalanır.
+-->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InkFlow — Kullanım Şartları</title>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card: rgba(255, 255, 255, 0.05);
+    --primary: #bb86fc;
+    --text: #e8e8ea;
+    --muted: #9a9aa5;
+    --border: rgba(255, 255, 255, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+    font-size: 15px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 72px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+  .brand { font-size: 20px; font-weight: 700; color: var(--primary); letter-spacing: 1px; }
+  .langs button {
+    background: none; border: 1px solid transparent; color: inherit; opacity: 0.5;
+    cursor: pointer; font-size: 13px; padding: 4px 10px; border-radius: 8px; font-family: inherit;
+  }
+  .langs button.active { opacity: 1; border-color: var(--border); background: var(--card); }
+  h1 { font-size: 26px; margin: 24px 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: var(--primary); }
+  h3 { font-size: 15px; margin: 20px 0 4px; }
+  .updated { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  p, li { color: var(--text); }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  .note {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; margin: 20px 0; color: var(--muted); font-size: 14px;
+  }
+  a { color: var(--primary); }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  [data-lang] { display: none; }
+  [data-lang].show { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">InkFlow</div>
+    <div class="langs">
+      <button type="button" id="btnTr" class="active">TR</button>
+      <button type="button" id="btnEn">EN</button>
+    </div>
+  </header>
+
+  <section data-lang="tr" class="show">
+    <h1>Kullanım Şartları</h1>
+    <div class="updated">Son güncelleme: 9 Eylül 2026</div>
+
+    <p>
+      Bu şartlar, InkFlow uygulamasını kullanımınızı düzenler. Uygulamayı kurarak
+      veya bir hesap oluşturarak bu şartları kabul etmiş olursunuz.
+    </p>
+
+    <h2>1. Hizmet</h2>
+    <p>
+      InkFlow, dövme stüdyolarının randevu, müşteri, envanter, personel ve finans
+      kayıtlarını yönetmesi için sunulan bir yazılım hizmetidir. Hizmet
+      [ŞİRKET/ŞAHIS ADI] tarafından sağlanır.
+    </p>
+
+    <h2>2. Hesap ve uygunluk</h2>
+    <ul>
+      <li>Hesap açabilmek için 18 yaşını doldurmuş olmanız gerekir.</li>
+      <li>Hesap bilgilerinizin ve şifrenizin gizliliğinden siz sorumlusunuz.</li>
+      <li>Verdiğiniz bilgilerin doğru ve güncel olmasından siz sorumlusunuz.</li>
+      <li>Stüdyonuza davet ettiğiniz personelin hesap kullanımından siz sorumlusunuz.</li>
+    </ul>
+
+    <h2>3. Deneme süresi ve abonelik</h2>
+    <ul>
+      <li>Yeni stüdyolar <strong>14 günlük ücretsiz deneme</strong> ile başlar; kredi kartı gerekmez.</li>
+      <li>Deneme süresi sonunda uygulamayı kullanmaya devam etmek için abonelik gerekir.</li>
+      <li>Abonelik ücreti ve süresi satın alma ekranında gösterilir: <strong>[FİYAT VE DÖNEM]</strong>.</li>
+      <li>Ödeme, satın alma onaylandığında Apple App Store veya Google Play hesabınızdan tahsil edilir.</li>
+      <li>Abonelik, dönem bitiminden en az 24 saat önce iptal edilmediği sürece <strong>otomatik olarak yenilenir</strong>. Yenileme ücreti, dönemin bitiminden önceki 24 saat içinde tahsil edilir.</li>
+      <li>Aboneliğinizi App Store veya Google Play hesap ayarlarınızdan yönetebilir ve otomatik yenilemeyi kapatabilirsiniz. İptal, içinde bulunduğunuz dönemin sonunda geçerli olur.</li>
+      <li>Ödeme iadeleri, satın almanın yapıldığı mağazanın (Apple veya Google) kendi politikalarına tabidir.</li>
+    </ul>
+
+    <h2>4. Verileriniz</h2>
+    <p>
+      Stüdyonuza ve müşterilerinize ait kayıtlar size aittir. InkFlow bu verileri
+      yalnızca hizmeti sunmak için işler ve üçüncü taraflara satmaz. Verilerin nasıl
+      işlendiği <a href="privacy.html">Gizlilik Politikası</a>'nda açıklanmıştır.
+    </p>
+    <p>
+      <strong>Müşteri verileri bakımından veri sorumlusu sizsiniz.</strong> Müşterilerinizden
+      gerekli açık rızaları almak, onları bilgilendirmek ve kayıtlarını hukuka uygun
+      tutmak sizin sorumluluğunuzdadır. Uygulama bu amaçla onay formu ve veri silme
+      araçları sunar; bunların kullanılması size bağlıdır.
+    </p>
+
+    <h2>5. Kabul edilebilir kullanım</h2>
+    <p>Hizmeti kullanırken şunları yapamazsınız:</p>
+    <ul>
+      <li>Hukuka aykırı amaçlarla kullanmak veya başkalarının haklarını ihlal etmek</li>
+      <li>İzniniz olmayan kişilere ait kişisel verileri yüklemek</li>
+      <li>Sistemi aşırı yükleyecek veya güvenliğini tehlikeye atacak girişimlerde bulunmak</li>
+      <li>Uygulamayı tersine mühendislikle çözmeye veya yetkisiz erişim sağlamaya çalışmak</li>
+    </ul>
+
+    <h2>6. Hizmetin sürekliliği</h2>
+    <p>
+      Hizmetin kesintisiz ve hatasız çalışacağı garanti edilmez. Bakım, güncelleme
+      veya üçüncü taraf altyapı kaynaklı kesintiler yaşanabilir. Verilerinizin
+      düzenli olarak dışa aktarılması ve yedeklenmesi önerilir.
+    </p>
+
+    <h2>7. Sorumluluğun sınırı</h2>
+    <p>
+      Hizmet "olduğu gibi" sunulur. Yürürlükteki hukukun izin verdiği ölçüde,
+      InkFlow'un dolaylı zararlardan, kâr kaybından veya veri kaybından doğan
+      sorumluluğu bulunmaz. Her hâlükârda toplam sorumluluk, talebin doğduğu tarihten
+      önceki 12 ay içinde ödediğiniz abonelik bedelini aşmaz.
+    </p>
+
+    <h2>8. Fesih</h2>
+    <p>
+      Hesabınızı istediğiniz zaman kapatabilirsiniz. Bu şartların ağır ihlali hâlinde
+      hesabınızın erişimi askıya alınabilir veya sonlandırılabilir.
+    </p>
+
+    <h2>9. Değişiklikler</h2>
+    <p>
+      Bu şartlar güncellenebilir. Değişiklik durumunda bu sayfadaki tarih güncellenir
+      ve önemli değişiklikler uygulama içinde duyurulur.
+    </p>
+
+    <h2>10. Uygulanacak hukuk</h2>
+    <p>
+      Bu şartlara Türkiye Cumhuriyeti hukuku uygulanır ve uyuşmazlıklarda
+      [YETKİLİ MAHKEME/İCRA DAİRESİ] yetkilidir.
+    </p>
+
+    <h2>11. İletişim</h2>
+    <p>
+      [ŞİRKET/ŞAHIS ADI]<br>
+      [ADRES]<br>
+      [İLETİŞİM E-POSTASI]
+    </p>
+  </section>
+
+  <section data-lang="en">
+    <h1>Terms of Service</h1>
+    <div class="updated">Last updated: 9 September 2026</div>
+
+    <p>
+      These terms govern your use of the InkFlow application. By installing the app or
+      creating an account, you agree to them.
+    </p>
+
+    <h2>1. The service</h2>
+    <p>
+      InkFlow is a software service that lets tattoo studios manage appointments,
+      customers, inventory, staff and financial records. The service is provided by
+      [COMPANY / SOLE TRADER NAME].
+    </p>
+
+    <h2>2. Account and eligibility</h2>
+    <ul>
+      <li>You must be 18 or older to create an account.</li>
+      <li>You are responsible for keeping your account details and password confidential.</li>
+      <li>You are responsible for the accuracy of the information you provide.</li>
+      <li>You are responsible for how staff you invite to your studio use their accounts.</li>
+    </ul>
+
+    <h2>3. Trial and subscription</h2>
+    <ul>
+      <li>New studios start with a <strong>14-day free trial</strong>; no card is required.</li>
+      <li>Continuing to use the app after the trial requires a subscription.</li>
+      <li>The price and period are shown on the purchase screen: <strong>[PRICE AND PERIOD]</strong>.</li>
+      <li>Payment is charged to your Apple App Store or Google Play account on confirmation of purchase.</li>
+      <li>The subscription <strong>renews automatically</strong> unless cancelled at least 24 hours before the end of the current period. Renewal is charged within the 24 hours before the period ends.</li>
+      <li>You can manage the subscription and turn off auto-renewal in your App Store or Google Play account settings. Cancellation takes effect at the end of the current period.</li>
+      <li>Refunds are governed by the policies of the store where the purchase was made (Apple or Google).</li>
+    </ul>
+
+    <h2>4. Your data</h2>
+    <p>
+      The records belonging to your studio and your customers are yours. InkFlow processes
+      them only to provide the service and does not sell them to third parties. How data is
+      processed is described in the <a href="privacy.html">Privacy Policy</a>.
+    </p>
+    <p>
+      <strong>You are the data controller for your customers' data.</strong> Obtaining the
+      necessary consents, informing your customers and keeping their records lawfully is
+      your responsibility. The app provides consent forms and data erasure tools for this
+      purpose; using them is up to you.
+    </p>
+
+    <h2>5. Acceptable use</h2>
+    <p>While using the service, you may not:</p>
+    <ul>
+      <li>Use it for unlawful purposes or to infringe the rights of others</li>
+      <li>Upload personal data of people who have not consented to it</li>
+      <li>Attempt to overload the system or compromise its security</li>
+      <li>Reverse engineer the app or attempt unauthorised access</li>
+    </ul>
+
+    <h2>6. Availability</h2>
+    <p>
+      The service is not guaranteed to be uninterrupted or error free. Outages may occur
+      due to maintenance, updates or third-party infrastructure. Exporting and backing up
+      your data regularly is recommended.
+    </p>
+
+    <h2>7. Limitation of liability</h2>
+    <p>
+      The service is provided "as is". To the extent permitted by applicable law, InkFlow is
+      not liable for indirect damages, lost profits or data loss. In any case, total
+      liability will not exceed the subscription fees you paid in the 12 months before the
+      claim arose.
+    </p>
+
+    <h2>8. Termination</h2>
+    <p>
+      You may close your account at any time. Access may be suspended or terminated in case
+      of a serious breach of these terms.
+    </p>
+
+    <h2>9. Changes</h2>
+    <p>
+      These terms may be updated. If they change, the date on this page is updated and
+      significant changes are announced inside the app.
+    </p>
+
+    <h2>10. Governing law</h2>
+    <p>
+      These terms are governed by the laws of the Republic of Türkiye, and
+      [COMPETENT COURTS] have jurisdiction over disputes.
+    </p>
+
+    <h2>11. Contact</h2>
+    <p>
+      [COMPANY / SOLE TRADER NAME]<br>
+      [ADDRESS]<br>
+      [CONTACT EMAIL]
+    </p>
+  </section>
+
+  <footer>
+    InkFlow &middot; <a href="privacy.html">Gizlilik Politikası</a> &middot;
+    <a href="https://booking.inkflowpro.studio">inkflowpro.studio</a>
+  </footer>
+</div>
+
+<script>
+  const btnTr = document.getElementById('btnTr');
+  const btnEn = document.getElementById('btnEn');
+  function setLang(lang) {
+    document.querySelectorAll('[data-lang]').forEach(function (el) {
+      el.classList.toggle('show', el.getAttribute('data-lang') === lang);
+    });
+    btnTr.classList.toggle('active', lang === 'tr');
+    btnEn.classList.toggle('active', lang === 'en');
+    document.documentElement.lang = lang;
+    try { localStorage.setItem('inkflow_legal_lang', lang); } catch (e) {}
+  }
+  btnTr.addEventListener('click', function () { setLang('tr'); });
+  btnEn.addEventListener('click', function () { setLang('en'); });
+  let saved = null;
+  try { saved = localStorage.getItem('inkflow_legal_lang'); } catch (e) {}
+  setLang(saved || ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en'));
+</script>
+</body>
+</html>

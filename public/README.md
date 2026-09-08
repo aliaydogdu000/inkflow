@@ -29,3 +29,32 @@ https://booking.inkflowpro.studio/?studio=<slug>
 3. Uygulamadaki **Inbox** sekmesi bu talepleri otomatik olarak gösterir — stüdyo sahibi onaylayıp reddedebilir.
 
 Not: Bu sayfa herhangi bir Supabase API anahtarı **içermez** — tüm veritabanı erişimi Edge Function'lar içinde `service_role` ile yapılır, sayfa yalnızca public URL'lere fetch atar.
+
+## Yasal sayfalar (`terms.html`, `privacy.html`)
+
+`booking.html` ile aynı mantıkta duruyorlar: bu klasör **doğruluk kaynağıdır**,
+yayın için `inkflow-booking` reposuna kopyalanmaları gerekir. Uygulamadaki
+paywall ekranı bu iki adrese link veriyor:
+
+```
+https://booking.inkflowpro.studio/terms.html
+https://booking.inkflowpro.studio/privacy.html
+```
+
+**Yayınlamadan önce doldurulması zorunlu yer tutucular** (ikisinde de köşeli
+parantezle işaretli): `[ŞİRKET/ŞAHIS ADI]`, `[ADRES]`, `[İLETİŞİM E-POSTASI]`,
+ve `terms.html` için ayrıca `[FİYAT VE DÖNEM]` ile
+`[YETKİLİ MAHKEME/İCRA DAİRESİ]`.
+
+Bu metinler **taslaktır**; yayına almadan önce okunmalı ve ideal olarak bir
+hukukçu tarafından gözden geçirilmelidir. `terms.html`'in 3. maddesi
+(otomatik yenilenen abonelik) Apple'ın App Store incelemesinde aradığı
+bilgileri içerir — fiyat girilmeden yayınlanmamalı.
+
+Yayın adımı:
+
+```bash
+# inkflow-booking reposu klonluysa
+cp public/terms.html public/privacy.html /path/to/inkflow-booking/
+cd /path/to/inkflow-booking && git add -A && git commit -m "add legal pages" && git push
+```

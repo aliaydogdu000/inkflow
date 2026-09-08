@@ -10,9 +10,12 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../bloc/subscription_bloc.dart';
 
-// TODO: replace with the real hosted legal documents before store submission.
-const _kTermsUrl = 'https://inkflow.app/terms';
-const _kPrivacyUrl = 'https://inkflow.app/privacy';
+// Source lives in public/terms.html and public/privacy.html. These URLs are
+// live only once those files are copied into the inkflow-booking repo — see
+// public/README.md. Until then the links 404; they previously pointed at
+// inkflow.app, a domain this project does not own.
+const _kTermsUrl = 'https://booking.inkflowpro.studio/terms.html';
+const _kPrivacyUrl = 'https://booking.inkflowpro.studio/privacy.html';
 
 /// Shown by the app gate when the studio has no active entitlement.
 /// The only ways out are a successful purchase/restore or signing out.
