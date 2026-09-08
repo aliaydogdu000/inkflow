@@ -93,14 +93,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get resetPasswordEmailPrompt =>
-      'E-posta adresinizi girin, size 6 haneli bir doğrulama kodu gönderelim.';
+      'E-posta adresinizi girin, size bir doğrulama kodu gönderelim.';
 
   @override
   String get resetPasswordSendCode => 'Kod Gönder';
 
   @override
   String resetPasswordCodePrompt(String email) {
-    return '$email adresine 6 haneli bir kod gönderdik. Kodu ve yeni şifrenizi aşağıya girin.';
+    return '$email adresine bir doğrulama kodu gönderdik. Kodu ve yeni şifrenizi aşağıya girin.';
   }
 
   @override
@@ -119,7 +119,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get validationCodeRequired => 'Doğrulama kodu gerekli';
 
   @override
-  String get validationCodeInvalid => 'Kod 6 haneli olmalı';
+  String get validationCodeInvalid => 'Kodu e-postadaki haliyle girin';
 
   @override
   String get errorResetRequestFailed =>

@@ -4,6 +4,15 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-09 — Parola sıfırlama: kod uzunluğu sabit varsayılmıştı
+
+Supabase'in e-posta OTP uzunluğu bir **proje ayarı** (6-10 arası); bu projede 8'e ayarlıymış. Akış 6 hane varsayarak yazılmıştı: giriş alanı 6 karakterde kesiyor, doğrulayıcı `length != 6` arıyor, metinler de "6 haneli" diyordu. Gerçek e-postayla ilk denemede ortaya çıktı — gelen 8 haneli kod uygulamaya hiç girilemiyordu.
+
+- Giriş alanı 10 karaktere kadar kabul ediyor, doğrulama 6-10 aralığına açıldı. Supabase'i 6'ya çekmek de bir çözümdü ama uygulamanın bir sunucu ayarına kırılgan olmaması tercih edildi.
+- Metinlerden sabit "6 haneli" ifadesi kaldırıldı (TR + EN); `validationCodeInvalid` artık uzunluk saymak yerine "kodu e-postadaki haliyle girin" diyor.
+
+---
+
 ## 2026-09-09 — Android'de ön plan bildirimi (flutter_local_notifications)
 
 iOS'ta `setForegroundNotificationPresentationOptions` ile çözülen sorunun Android karşılığı kapatıldı. Android'de böyle bir anahtar yok: uygulama ön plandayken gelen mesaj doğrudan uygulamaya teslim ediliyor ve sistem bildirim çekmecesine hiç düşmüyor, dolayısıyla elle bir yerel bildirim çizmek gerekiyor.

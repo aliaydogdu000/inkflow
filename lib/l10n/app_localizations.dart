@@ -263,7 +263,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetPasswordEmailPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Enter your email address and we will send you a 6-digit verification code.'**
+  /// **'Enter your email address and we will send you a verification code.'**
   String get resetPasswordEmailPrompt;
 
   /// No description provided for @resetPasswordSendCode.
@@ -275,7 +275,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetPasswordCodePrompt.
   ///
   /// In en, this message translates to:
-  /// **'We sent a 6-digit code to {email}. Enter it below along with your new password.'**
+  /// **'We sent a verification code to {email}. Enter it below along with your new password.'**
   String resetPasswordCodePrompt(String email);
 
   /// No description provided for @resetPasswordCode.
@@ -311,7 +311,7 @@ abstract class AppLocalizations {
   /// No description provided for @validationCodeInvalid.
   ///
   /// In en, this message translates to:
-  /// **'The code must be 6 digits'**
+  /// **'Enter the code exactly as it appears in the email'**
   String get validationCodeInvalid;
 
   /// No description provided for @errorResetRequestFailed.

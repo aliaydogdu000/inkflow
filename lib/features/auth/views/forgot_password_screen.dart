@@ -161,14 +161,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 keyboardType: TextInputType.number,
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly,
-                                  LengthLimitingTextInputFormatter(6),
+                                  LengthLimitingTextInputFormatter(10),
                                 ],
                                 validator: (value) {
                                   final code = value?.trim() ?? '';
                                   if (code.isEmpty) {
                                     return l10n.validationCodeRequired;
                                   }
-                                  if (code.length != 6) {
+                                  // Supabase's email OTP length is a project
+                                  // setting (6-10), so don't hardcode one
+                                  // length here — a server-side change should
+                                  // not break the app.
+                                  if (code.length < 6 || code.length > 10) {
                                     return l10n.validationCodeInvalid;
                                   }
                                   return null;

@@ -95,14 +95,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetPasswordEmailPrompt =>
-      'Enter your email address and we will send you a 6-digit verification code.';
+      'Enter your email address and we will send you a verification code.';
 
   @override
   String get resetPasswordSendCode => 'Send Code';
 
   @override
   String resetPasswordCodePrompt(String email) {
-    return 'We sent a 6-digit code to $email. Enter it below along with your new password.';
+    return 'We sent a verification code to $email. Enter it below along with your new password.';
   }
 
   @override
@@ -121,7 +121,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationCodeRequired => 'Verification code is required';
 
   @override
-  String get validationCodeInvalid => 'The code must be 6 digits';
+  String get validationCodeInvalid =>
+      'Enter the code exactly as it appears in the email';
 
   @override
   String get errorResetRequestFailed =>
