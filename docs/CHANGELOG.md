@@ -4,6 +4,19 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-09 — Doğrulama kodu tek dokunuşla dolduruluyor + DMARC eklendi
+
+- Kod alanına `AutofillHints.oneTimeCode` eklendi. iOS ve Android gelen koddaki rakamları tanıyıp klavyenin üstünde öneri olarak sunuyor; kullanıcı uygulamadan çıkıp maili okumak yerine tek dokunuşla dolduruyor. `AutofillGroup` sarmalı bilerek kullanılmadı — tek alanlı OTP için gerekmiyor ve tüm bloğun yeniden girintilenmesine yol açıyordu.
+- Bu dosya bir ara `dart format` ile biçimlendirilmişti; **geri alındı**. Projenin geri kalanı dart-format'lı değil (kontrol edildi: `login_screen`, `register_screen`, `main.dart`, `push_notification_service` — hiçbiri format'lı değil), dolayısıyla tek dosyayı biçimlendirmek onu geri kalanından ayırıyor ve 9 satırlık bir değişikliği 238 satırlık bir diff'e çeviriyordu.
+
+### Spam sorunu çözüldü: DMARC eksikmiş
+İlk gerçek sıfırlama maili spam'e düştü. DNS kontrolünde DKIM (`resend._domainkey`) ve SPF/MX (`send.inkflowpro.studio`) yerindeydi ama **DMARC kaydı hiç yoktu**. Gmail ve Yahoo Şubat 2024'ten beri gönderen domain'de DMARC arıyor; kaydı olmayan domain'ler SPF/DKIM geçse bile spam'e düşüyor. `_dmarc.inkflowpro.studio` TXT → `v=DMARC1; p=none;` eklendi ve yayıldığı doğrulandı. Hizalama zaten doğru olduğu için (DKIM `inkflowpro.studio` adına imzalıyor, gönderen `no-reply@inkflowpro.studio`) DMARC "pass" veriyor. `p=none` izleme modu; birkaç hafta sonra `p=quarantine`'e sıkılaştırılabilir.
+
+### Parola sıfırlama uçtan uca doğrulandı
+Gerçek e-posta + kod + yeni şifre ile akış baştan sona çalıştı, şifre başarıyla değişti.
+
+---
+
 ## 2026-09-09 — Parola sıfırlama: aynı şifre girilince kullanıcı dışarı atılıyordu
 
 Gerçek e-postayla yapılan ilk tam denemede çıktı. Supabase auth log'u zinciri net gösterdi: `/verify` 200 (kod doğru), `PUT /user` 422 `same_password` ("New password should be different from the old password."), ardından `/logout` 204. Yani akışın kendisi çalışıyordu; kullanıcı yeni şifre olarak mevcut şifresini girmişti.

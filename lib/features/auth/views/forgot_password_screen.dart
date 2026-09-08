@@ -159,6 +159,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 label: l10n.resetPasswordCode,
                                 icon: Icons.pin_outlined,
                                 keyboardType: TextInputType.number,
+                                // Lets iOS and Android offer the code from the
+                                // email above the keyboard, so it can be filled
+                                // with one tap instead of switching apps to
+                                // read it.
+                                autofillHints: const [
+                                  AutofillHints.oneTimeCode,
+                                ],
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly,
                                   LengthLimitingTextInputFormatter(10),
@@ -252,6 +259,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     bool obscure = false,
     Widget? suffixIcon,
     TextInputType keyboardType = TextInputType.text,
+    Iterable<String>? autofillHints,
     List<TextInputFormatter>? inputFormatters,
     String? Function(String?)? validator,
     void Function(String)? onFieldSubmitted,
@@ -260,6 +268,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       controller: controller,
       obscureText: obscure,
       keyboardType: keyboardType,
+      autofillHints: autofillHints,
       inputFormatters: inputFormatters,
       validator: validator,
       onFieldSubmitted: onFieldSubmitted,
