@@ -86,6 +86,7 @@
   "appointmentAdded": "Appointment scheduled successfully.",
   "appointmentStatusUpdated": "Appointment status updated.",
   "appointmentDeleted": "Appointment cancelled.",
+  "appointmentDeleteOrCancel": "Delete / Cancel",
   "questionAdult": "I am over 18 years old.",
   "questionBloodDisease": "I do not have any blood-borne diseases (Hepatitis, HIV, etc.).",
   "questionSkinDisease": "I do not have diabetes, keloids, or any skin allergies.",

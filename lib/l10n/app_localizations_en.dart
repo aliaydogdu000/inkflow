@@ -258,6 +258,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appointmentDeleted => 'Appointment cancelled.';
 
   @override
+  String get appointmentDeleteOrCancel => 'Delete / Cancel';
+
+  @override
   String get questionAdult => 'I am over 18 years old.';
 
   @override

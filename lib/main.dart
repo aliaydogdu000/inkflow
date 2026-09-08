@@ -99,7 +99,9 @@ class InkFlowApp extends StatelessWidget {
       child: MultiBlocProvider(
         providers: [
           BlocProvider(
-            create: (_) => AuthBloc()..add(const AuthCheckRequested()),
+            create: (context) => AuthBloc(
+              pushService: context.read<PushNotificationService>(),
+            )..add(const AuthCheckRequested()),
           ),
           BlocProvider(
             create: (context) => CustomerBloc(

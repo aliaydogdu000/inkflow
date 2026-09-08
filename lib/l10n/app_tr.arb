@@ -79,6 +79,7 @@
   "appointmentAdded": "Randevu başarıyla eklendi.",
   "appointmentStatusUpdated": "Randevu durumu güncellendi.",
   "appointmentDeleted": "Randevu iptal edildi.",
+  "appointmentDeleteOrCancel": "Sil / İptal Et",
   "questionAdult": "18 yaşından büyüğüm.",
   "questionBloodDisease": "Kan yoluyla bulaşan bir hastalığım (Hepatit, HIV vb.) yoktur.",
   "questionSkinDisease": "Diyabet, keloid veya herhangi bir cilt alerjim yoktur.",

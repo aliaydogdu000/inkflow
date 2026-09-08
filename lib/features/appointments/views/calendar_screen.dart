@@ -964,7 +964,10 @@ class _AppointmentCard extends StatelessWidget {
               const PopupMenuDivider(),
               PopupMenuItem(
                 value: 'delete',
-                child: Text('Delete / Cancel', style: TextStyle(color: colors.error)),
+                child: Text(
+                  l10n.appointmentDeleteOrCancel,
+                  style: TextStyle(color: colors.error),
+                ),
               ),
             ],
           ),

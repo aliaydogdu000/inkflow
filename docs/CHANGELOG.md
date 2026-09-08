@@ -4,6 +4,59 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-09 — Tüm proje review'ü: bulgular ve düzeltmeler
+
+MVP öncesi bütün proje gözden geçirildi (83 Dart dosyası / ~12.600 satır, veritabanı, RLS, Edge Function'lar, platform yapılandırmaları).
+
+### Düzeltilen gerçek hatalar
+
+**1. Çıkışta cihaz bildirim kaydı silinmiyordu.** Kullanıcı çıkış yaptıktan sonra `device_tokens` satırı duruyordu; cihaz, artık erişimi olmayan stüdyonun bildirimlerini almaya devam ediyordu. Stüdyodan ayrılan bir sanatçı için bu doğrudan bir gizlilik sorunu.
+
+`PushNotificationService.unregisterDevice()` eklendi ve `AuthBloc`'un çıkış akışında `signOut()`'tan **önce** çağrılıyor — satır `user_id = auth.uid()` RLS kuralıyla korunduğu için oturum kapandıktan sonra silme sessizce hiçbir şey yapmazdı. Çıkış üç ekrandan tetiklendiği için (ayarlar, paywall, abonelik yeniden deneme) temizlik çağrı yerlerine değil bloc'a konuldu; ileride eklenecek dördüncü bir çıkış yolu aksi hâlde sessizce kaydı bırakırdı.
+
+**2. Stüdyo değişince cihaz kaydı eskide kalıyordu.** `device_tokens.studio_id` kolonunun varsayılanı `current_studio_id()`, ama varsayılanlar yalnızca INSERT'te işler. `upsert(onConflict: 'token')` çakışmada UPDATE yapıyor ve `studio_id` gönderilmediği için kolon ilk oluşturulduğu stüdyoyu göstermeye devam ediyordu. Sonuç: başka bir stüdyoya geçen sanatçı eski stüdyonun bildirimlerini alır, kendi stüdyosununkini hiç almazdı.
+
+`upsertToken` bilinçli olarak delete-then-insert'e çevrildi; silme RLS ile çağıranın kendi satırlarıyla sınırlı olduğu için başka bir hesabın kaydına dokunamaz, insert ise varsayılanı yeniden uygular.
+
+**3. İki dilli uygulamada sabit İngilizce metin.** `calendar_screen.dart`'taki randevu menüsünde `Delete / Cancel` doğrudan gömülüydü; Türkçe kullanıcı burada İngilizce görüyordu. `appointmentDeleteOrCancel` anahtarı eklendi (TR/EN).
+
+**4. `rls_auto_enable()` API rollerine açıktı.** `anon` ve `authenticated` bu `SECURITY DEFINER` işlevi REST üzerinden çağırabiliyordu. İşlev bir **event trigger** olduğu için PostgREST tarafından zaten çalıştırılamaz — yani sömürülebilir değildi — ama yetkinin durması için bir sebep de yoktu. `revoke execute` uygulandı ve `has_function_privilege` ile doğrulandı.
+
+**5. 16 yabancı anahtar indekssizdi.** Performans denetçisinin işaretlediği tüm FK kolonlarına kapsayıcı indeks eklendi. Tamamen eklemeli, davranış değişikliği yok.
+
+### İncelendi, sağlam bulundu (değişiklik yapılmadı)
+
+- **`SECURITY DEFINER` işlevlerin tamamında yetki kontrolü var.** `invite_artist`, `remove_artist`, `update_artist_role` hem `owner` rolünü hem stüdyo eşleşmesini doğruluyor; `remove_artist` ayrıca kişinin kendini silmesini engelliyor; `anonymize_customer` müşterinin çağıranın stüdyosuna ait olduğunu kontrol ediyor. Yetki yükseltme yolu yok.
+- **`handle_new_user`** iki yolu da doğru ele alıyor: davetli sanatçı kaydolduğunda mevcut `artists` satırına bağlanıyor (yeni stüdyo açılmıyor), yeni sahip kaydolduğunda stüdyo + owner satırı oluşturuluyor. Yani her testçi kesinlikle bir stüdyoya ve 14 günlük denemeye sahip oluyor.
+- **`get-studio-info`** (kimlik doğrulamasız) yalnızca `name` seçip yalnızca onu döndürüyor; PII veya iç kimlik sızdırmıyor.
+- **`create-booking-request`** honeypot + IP başına saatlik sınır + doğrulama içeriyor, IP asla ham saklanmıyor.
+- **Abonelik kontrolü başarısız olursa** `SubscriptionCheckFailed` → yeniden deneme ekranı; çökme değil.
+- **`booking_request_log`** RLS açık ama politikası yok — bu kasıtlı ve doğru: yalnızca service role yazıyor, kimse okumamalı, politikasız RLS "hepsini reddet" demek.
+- **`artists_email_lower_idx`** denetçide "kullanılmamış" görünüyor ama `invite_artist`'teki büyük/küçük harf duyarsız yinelenen kontrolünü destekliyor; az davet yapıldığı için istatistiği boş. Silinmemeli.
+- Kaynaktaki Supabase anahtarı **publishable** (public) anahtar; yayınlanmak üzere tasarlanmış, sorun değil.
+- Boş `catch` blokları kasıtlı: geçersiz renk kodunda griye düşüş.
+
+### Bilerek yapılmadı (kullanıcı uyurken dokunulmaması gerekenler)
+
+- **`auth_rls_initplan`** — 5 politikada `auth.uid()`'nin `(select auth.uid())` ile sarılması. Yalnızca performans; mevcut ölçekte (tek stüdyo, küçük veri) ölçülebilir bir faydası yok. Üretimdeki RLS politikalarını gözetimsiz yeniden yazmak, mikro-optimizasyon için alınacak bir risk değil.
+- **`artists` tablosunda çift permissive UPDATE politikası** (`artists_update_own` + `artists_update_owner`) — birleştirmek yetkilendirme mantığını değiştirir.
+- **`pg_net` public şemada** — eklenti taşımak bağımlılıkları kırabilir.
+- **Sızdırılmış parola koruması kapalı** — Supabase panelinden açılacak bir ayar (Auth → Password settings), kod tarafı değil.
+- **Kalan cihaz-jetonu uç durumu:** oturum açıkça çıkış yapılmadan süresi dolarsa satır kalır; o cihazda başka bir kullanıcı giriş yaptığında RLS UPDATE'i engellediği için kayıt **sessizce** başarısız olur ve o kullanıcı push almaz. Sağlam çözüm, satırı devralan bir `register_device_token` SECURITY DEFINER RPC'si. Bugün çalışır hâle yeni getirdiğimiz bir özelliği gözetimsiz değiştirmemek için yapılmadı.
+
+### Hâlâ açık (kullanıcı kararı/eylemi gerekiyor)
+
+1. **Uygulama ikonu varsayılan Flutter logosu.** Testçinin ana ekranında mavi Flutter kuşu görünür. Tasarım kararı.
+2. **Android release imzalama debug anahtarıyla yapılıyor** (`build.gradle.kts`'te `TODO`). Gerçek keystore parola gerektirdiği için kullanıcıda.
+3. **Yasal sayfalardaki 23 yer tutucu** doldurulup sayfalar yayınlanmalı.
+4. **Test yok** — `widget_test.dart` boş bir placeholder. Testçiye vermeyi engellemez ama gerçek bir eksik.
+5. **Çökme raporlama yok.** Testçilerden gelen "açılmıyor" tarzı geri bildirimleri teşhis etmek zorlaşır.
+
+### Doğrulama
+`flutter analyze` temiz; iOS simülatör ve Android debug APK derlemeleri geçiyor.
+
+---
+
 ## 2026-09-09 — MVP hazırlığı: uygulama adı, iOS privacy manifest, yasal sayfalar
 
 Testçilere vermeden önceki eksiklerin taranmasıyla çıkan üç madde kapatıldı.

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
+import '../../../core/services/push_notification_service.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
@@ -11,10 +12,18 @@ export 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final SupabaseClient _client;
+
+  /// Only used to deregister this device on sign-out. Sign-out is reachable
+  /// from three screens (settings, paywall, the subscription retry screen), so
+  /// the cleanup lives here rather than at each call site — a future fourth
+  /// entry point would otherwise silently leave the device registered.
+  final PushNotificationService? _pushService;
+
   late final StreamSubscription<dynamic> _authSubscription;
 
-  AuthBloc({SupabaseClient? client})
+  AuthBloc({SupabaseClient? client, PushNotificationService? pushService})
       : _client = client ?? Supabase.instance.client,
+        _pushService = pushService,
         super(const AuthInitial()) {
     // Register event handlers
     on<AuthCheckRequested>(_onAuthCheckRequested);
@@ -108,6 +117,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(const AuthLoading());
     try {
+      // Before signing out, while the session still satisfies the row's RLS
+      // check. Afterwards the device would keep receiving push notifications
+      // for a studio the user no longer has access to.
+      await _pushService?.unregisterDevice();
       await _client.auth.signOut();
       emit(const Unauthenticated());
     } catch (_) {

@@ -572,6 +572,12 @@ abstract class AppLocalizations {
   /// **'Appointment cancelled.'**
   String get appointmentDeleted;
 
+  /// No description provided for @appointmentDeleteOrCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete / Cancel'**
+  String get appointmentDeleteOrCancel;
+
   /// No description provided for @questionAdult.
   ///
   /// In en, this message translates to:

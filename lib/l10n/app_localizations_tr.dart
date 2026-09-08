@@ -255,6 +255,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appointmentDeleted => 'Randevu iptal edildi.';
 
   @override
+  String get appointmentDeleteOrCancel => 'Sil / İptal Et';
+
+  @override
   String get questionAdult => '18 yaşından büyüğüm.';
 
   @override

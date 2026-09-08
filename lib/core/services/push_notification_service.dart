@@ -122,5 +122,20 @@ class PushNotificationService {
     );
   }
 
+  /// Removes this device's registration. Must run **before** signing out:
+  /// the row is protected by RLS on `user_id = auth.uid()`, so once the
+  /// session is gone the delete would silently affect nothing and the device
+  /// would keep receiving the studio's notifications.
+  Future<void> unregisterDevice() async {
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null) {
+        await _repository.deleteToken(token: token);
+      }
+    } catch (e) {
+      // Best-effort, exactly like registration — never block signing out.
+    }
+  }
+
   String get _platform => Platform.isIOS ? 'ios' : 'android';
 }
