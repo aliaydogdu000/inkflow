@@ -4,6 +4,20 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-09 — Parola sıfırlama: aynı şifre girilince kullanıcı dışarı atılıyordu
+
+Gerçek e-postayla yapılan ilk tam denemede çıktı. Supabase auth log'u zinciri net gösterdi: `/verify` 200 (kod doğru), `PUT /user` 422 `same_password` ("New password should be different from the old password."), ardından `/logout` 204. Yani akışın kendisi çalışıyordu; kullanıcı yeni şifre olarak mevcut şifresini girmişti.
+
+İki sorun vardı:
+- `same_password` hata eşlemesinde yoktu, `unexpected`'a düşüyordu — kullanıcı "Beklenmeyen bir hata oluştu" görüyor, ne yapması gerektiğini anlamıyordu.
+- Bu durumda `signOut` çağrılıyordu, dolayısıyla kullanıcı giriş ekranına atılıyor ve baştan yeni bir kod istemek zorunda kalıyordu.
+
+Düzeltme: `AuthErrorCode.samePassword` eklendi ve bu durumda **oturum kapatılmıyor**. Gerekçe: kod doğrulanmış, oturum geçerli ve hesabın şifresi gerçekten kullanıcının yazdığı değer — yani kırık bir durum yok. Kullanıcı içeride kalıyor, sadece bir şeyin değişmediği bildiriliyor. `signOut` yalnızca gerçekten tutarsız durumlar için korundu.
+
+Yan not: aynı denemede bir `otp_expired` de görüldü — art arda iki kez kod istenirse ilki geçersizleşiyor. Beklenen davranış, kod değişikliği gerektirmedi.
+
+---
+
 ## 2026-09-09 — Parola sıfırlama: kod uzunluğu sabit varsayılmıştı
 
 Supabase'in e-posta OTP uzunluğu bir **proje ayarı** (6-10 arası); bu projede 8'e ayarlıymış. Akış 6 hane varsayarak yazılmıştı: giriş alanı 6 karakterde kesiyor, doğrulayıcı `length != 6` arıyor, metinler de "6 haneli" diyordu. Gerçek e-postayla ilk denemede ortaya çıktı — gelen 8 haneli kod uygulamaya hiç girilemiyordu.

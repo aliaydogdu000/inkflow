@@ -164,8 +164,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
       emit(Authenticated(userId: user.id, email: user.email));
     } on AuthException catch (e) {
+      final code = _mapAuthError(e.message);
+      // Supabase rejects setting the password to the one already in use. That
+      // is not a broken state: the code was verified, the session is valid and
+      // the account's password really is what the user just typed — so leave
+      // them signed in and only tell them nothing changed. Signing out here
+      // would force them to request a brand new code for no reason.
+      if (code == AuthErrorCode.samePassword) {
+        emit(const AuthError(code: AuthErrorCode.samePassword));
+        return;
+      }
       await _client.auth.signOut();
-      emit(AuthError(code: _mapAuthError(e.message)));
+      emit(AuthError(code: code));
     } catch (_) {
       await _client.auth.signOut();
       emit(const AuthError(code: AuthErrorCode.resetFailed));
@@ -210,6 +220,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
     if (lower.contains('password') && lower.contains('short')) {
       return AuthErrorCode.passwordTooShort;
+    }
+    if (lower.contains('should be different from the old password') ||
+        lower.contains('same_password')) {
+      return AuthErrorCode.samePassword;
     }
     return AuthErrorCode.unexpected;
   }

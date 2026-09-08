@@ -39,6 +39,7 @@
   "errorResetRequestFailed": "Kod gönderilemedi. Lütfen tekrar deneyin.",
   "errorResetCodeInvalid": "Kod geçersiz veya süresi dolmuş.",
   "errorResetFailed": "Şifreniz güncellenemedi. Lütfen tekrar deneyin.",
+  "errorSamePassword": "Bu zaten mevcut şifreniz, bu yüzden bir değişiklik yapılmadı. Oturumunuz açıldı.",
   "notificationChannelName": "Randevu talepleri",
   "notificationChannelDescription": "Stüdyonuza gelen yeni randevu taleplerinin bildirimleri.",
   "homeTitle": "Ana Ekran",

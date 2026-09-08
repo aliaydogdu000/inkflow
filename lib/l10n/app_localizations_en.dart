@@ -136,6 +136,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your password could not be updated. Please try again.';
 
   @override
+  String get errorSamePassword =>
+      'That is already your current password, so nothing was changed. You are signed in.';
+
+  @override
   String get notificationChannelName => 'Booking requests';
 
   @override

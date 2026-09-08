@@ -46,6 +46,7 @@
   "errorResetRequestFailed": "The code could not be sent. Please try again.",
   "errorResetCodeInvalid": "The code is invalid or has expired.",
   "errorResetFailed": "Your password could not be updated. Please try again.",
+  "errorSamePassword": "That is already your current password, so nothing was changed. You are signed in.",
   "notificationChannelName": "Booking requests",
   "notificationChannelDescription": "Alerts about new booking requests for your studio.",
   "homeTitle": "Home",

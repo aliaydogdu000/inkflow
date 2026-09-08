@@ -13,6 +13,7 @@ enum AuthErrorCode {
   resetRequestFailed,
   resetCodeInvalid,
   resetFailed,
+  samePassword,
   unexpected,
 }
 

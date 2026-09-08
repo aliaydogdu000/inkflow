@@ -332,6 +332,12 @@ abstract class AppLocalizations {
   /// **'Your password could not be updated. Please try again.'**
   String get errorResetFailed;
 
+  /// No description provided for @errorSamePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That is already your current password, so nothing was changed. You are signed in.'**
+  String get errorSamePassword;
+
   /// No description provided for @notificationChannelName.
   ///
   /// In en, this message translates to:

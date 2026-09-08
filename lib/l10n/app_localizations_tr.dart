@@ -133,6 +133,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Şifreniz güncellenemedi. Lütfen tekrar deneyin.';
 
   @override
+  String get errorSamePassword =>
+      'Bu zaten mevcut şifreniz, bu yüzden bir değişiklik yapılmadı. Oturumunuz açıldı.';
+
+  @override
   String get notificationChannelName => 'Randevu talepleri';
 
   @override

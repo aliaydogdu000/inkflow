@@ -25,6 +25,8 @@ extension AuthErrorCodeL10n on AuthErrorCode {
         return l10n.errorResetCodeInvalid;
       case AuthErrorCode.resetFailed:
         return l10n.errorResetFailed;
+      case AuthErrorCode.samePassword:
+        return l10n.errorSamePassword;
       case AuthErrorCode.unexpected:
         return l10n.errorUnexpected;
     }
