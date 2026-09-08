@@ -26,11 +26,21 @@ Firebase/APNs/Vault kurulumu tamamlandı ve cihaza kurmadan önce imza zinciri k
 
 Gömülü provisioning profile da `aps-environment` taşıyor. Yani App ID'deki capability, `Runner.entitlements`, `CODE_SIGN_ENTITLEMENTS` bağı ve Xcode'un ürettiği profil birbiriyle tutarlı.
 
+### Uçtan uca test — BAŞARILI (fiziksel iPhone, iOS 26.6.1)
+Push bildirimi artık gerçekten çalışıyor; bu özellik 2026-07-05'ten beri doğrulanmayı bekliyordu.
+
+- Uygulama fiziksel cihaza kuruldu, owner hesabıyla giriş yapıldı, bildirim izni verildi.
+- `device_tokens`'a satır düştü: `platform=ios`, 142 karakterlik FCM token'ı, doğru `studio_id`.
+- `create-booking-request` gerçek bir talep ile tetiklendi → `POST | 200`, 2952 ms, hata logu yok.
+- **Bildirim cihaza ulaştı ve uygulama ön plandayken banner olarak göründü** — yukarıdaki `setForegroundNotificationPresentationOptions` düzeltmesinin doğrudan kanıtı; o satır olmasaydı hiçbir şey görünmeyecekti.
+- Test amaçlı oluşturulan `appointment_requests` kaydı sonrasında silindi.
+
+**iOS tuzağı (zaman kaybettirdi, not edilmeye değer):** Flutter'ın **debug** derlemesi fiziksel cihazda ana ekrandan bağımsız açılamaz — JIT kullanıyor, iOS ise JIT'e yalnızca debugger bağlıyken izin veriyor. `flutter run` ile kurulup debugger beklerken uygulama **beyaz ekranda** kalır ve bu bir uygulama hatası sanılır. Kablosuz bağlantıda LLDB'nin bağlanması ayrıca yavaş. Cihazda elle test için `--release` (veya `--profile`) kullanın.
+
 ### Kalan
-1. [ ] Uygulamayı fiziksel iPhone'a kur, giriş yap → izin ver → `device_tokens`'a satır düşmeli.
-2. [ ] booking.inkflowpro.studio üzerinden talep gönder → Edge Function → cihaza bildirim.
-3. [ ] (Opsiyonel) Android için `google-services.json`.
-4. [ ] Firebase'deki ölü app kayıtlarını sil (`com.example.inkflow`, `studio.inkflowpro.app`).
+1. [ ] (Opsiyonel) Android için `google-services.json` → `android/app/`.
+2. [ ] Firebase'deki ölü app kayıtlarını sil (`com.example.inkflow`, `studio.inkflowpro.app`).
+3. [ ] Uygulamada **parola sıfırlama akışı yok** — `lib/` altında `resetPasswordForEmail` çağrısı veya "şifremi unuttum" bağlantısı bulunmuyor. Test sırasında fark edildi; App Store'a çıkmadan önce eklenmeli (Supabase `resetPasswordForEmail` + deep-link).
 
 ---
 
