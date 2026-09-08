@@ -4,6 +4,32 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-08 — Bundle ID düzeltmesi: `studio.inkflowpro.app` → `studio.inkflowpro`
+
+Aynı gün içindeki ikinci bundle ID değişikliği. Sebep: Apple portalı `studio.inkflowpro.app` App ID'sini kaydetmeyi reddetti — *"An App ID with Identifier 'studio.inkflowpro.app' is not available"*. App ID'ler Apple'da tüm hesaplar arasında global olarak benzersiz; bu dize başkasında. Portalın onay ekranı benzersizliği **Register'a basılana kadar denetlemiyor**, o yüzden hata ancak son adımda ortaya çıktı (Xcode ise sadece "cannot be registered" diyip sebebi göstermiyordu).
+
+- Yeni değer `studio.inkflowpro`: sahip olunan `inkflowpro.studio` alan adının birebir ters-DNS karşılığı. İki segment; Apple da Android de bunu kabul ediyor.
+- iOS `project.pbxproj` (6 yer), Android `namespace`/`applicationId`, `MainActivity.kt` paketi; dosya `kotlin/studio/inkflowpro/` altına taşındı.
+- App ID Apple portalında **elle** kaydedildi (Xcode'un otomatik kaydı portal hatası veriyordu) ve App ID üzerinde **Push Notifications** capability'si işaretlendi. Bu, Xcode'daki capability'den ayrı bir şey: biri portal tarafını, diğeri `Runner.entitlements` bağını açıyor.
+- Xcode, `Runner.entitlements` dosyasını `CODE_SIGN_ENTITLEMENTS` ile Runner target'ının üç build config'ine bağladı. Bu bağ daha önce **yoktu**: dosya `ios/Runner/` içinde duruyordu ama projeye bağlı olmadığı için entitlement fiilen uygulanmıyordu.
+- Firebase'de yeni bundle ID ile iOS app kaydedildi, yeni `GoogleService-Info.plist` alındı (`GOOGLE_APP_ID` → `...b9c747b...`). Konsolda artık iki ölü kayıt var: `com.example.inkflow` ve `studio.inkflowpro.app`.
+- APNs Authentication Key (Key ID `PL7KL3KMPB`, Team ID `4H5NGLGC23`) yeni uygulamanın **development + production** slotlarının ikisine de yüklendi. Anahtar Sandbox & Production kapsamlı ve takım geneli olduğu için Apple tarafında yeniden üretilmesi gerekmedi. Firebase'in bu sürümü auth key için iki ayrı slot gösteriyor; aynı `.p8` ikisine de yükleniyor. `APNs Certificates` bölümü (eski `.p12` yöntemi) bilerek boş bırakıldı.
+
+### Test kapsamı
+- iOS simülatör derlemesi ✓, Android debug APK derlemesi ✓.
+- `Runner.app` içinde `GoogleService-Info.plist` → `BUNDLE_ID` ile `Info.plist` → `CFBundleIdentifier` eşleşiyor (`studio.inkflowpro`).
+- Dart kodu bu turda hiç değişmedi; önceki temiz `flutter analyze` sonucu geçerli.
+
+### Kalan adımlar
+1. [x] Xcode → Signing & Capabilities → entitlements bağı kuruldu (`CODE_SIGN_ENTITLEMENTS`). Sekmede imza hatası kalmadığı gözle teyit edilmeli.
+2. [ ] Google Cloud Console (`inkflowpro-f6e11`) → IAM & Admin → Service Accounts → FCM için servis hesabı JSON key indir.
+3. [ ] JSON'u Supabase Vault'a `fcm_service_account_json` adıyla **Dashboard üzerinden** kaydet — kimlik bilgisi, sohbete yapıştırılmayacak.
+4. [ ] Fiziksel iPhone ile gerçek push testi (simülatör gerçek APNs push alamaz).
+5. [ ] (Opsiyonel) Android için `google-services.json` → `android/app/`.
+6. [ ] Firebase'deki ölü app kayıtlarını sil (`com.example.inkflow`, `studio.inkflowpro.app`).
+
+---
+
 ## 2026-09-08 — Bundle ID gerçek değere taşındı + Firebase config'i Xcode target'ına bağlandı
 
 Apple Developer Program aktifleştikten sonra, APNs adımlarına geçmeden önce yapılması gereken düzeltmeler.
