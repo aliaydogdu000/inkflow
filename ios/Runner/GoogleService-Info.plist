@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.inkflow</string>
+	<string>studio.inkflowpro.app</string>
 	<key>PROJECT_ID</key>
 	<string>inkflowpro-f6e11</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:1061911035565:ios:c5df29ccb4e32fd55b9024</string>
+	<string>1:1061911035565:ios:16d54053531aa0055b9024</string>
 </dict>
 </plist>

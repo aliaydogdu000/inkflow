@@ -1,4 +1,4 @@
-package com.example.inkflow
+package studio.inkflowpro.app
 
 import io.flutter.embedding.android.FlutterActivity
 

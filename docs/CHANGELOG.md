@@ -4,6 +4,47 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-08 — Bundle ID gerçek değere taşındı + Firebase config'i Xcode target'ına bağlandı
+
+Apple Developer Program aktifleştikten sonra, APNs adımlarına geçmeden önce yapılması gereken düzeltmeler.
+
+### Bundle ID: `com.example.inkflow` → `studio.inkflowpro.app`
+- `com.example` Apple'ın rezerve örnek alan adı (RFC 2606); App Store'a çıkacak bir uygulamada kullanılamaz ve App ID kaydında sorun çıkarır. Yeni değer, sahip olunan `inkflowpro.studio` alan adının ters-DNS karşılığı. Adım 1-7'yi bitirdikten sonra değiştirmek Firebase kurulumunu ve cihaz testini baştan yaptıracağı için **önce** bu yapıldı.
+- iOS: `Runner.xcodeproj/project.pbxproj`, 6 yer (RunnerTests dahil).
+- Android: `app/build.gradle.kts` (`namespace` + `applicationId`); `MainActivity.kt` paketi güncellendi ve dosya `kotlin/studio/inkflowpro/app/` altına taşındı.
+- Firebase'de bu bundle ID ile **yeni** bir iOS app kaydedildi (nickname `InkFlowPro iOS`), yeni `GoogleService-Info.plist` indirildi — `GOOGLE_APP_ID` değişti (`...c5df29c...` → `...16d5405...`). Eski `com.example.inkflow` kaydı konsolda duruyor, uçtan uca doğrulama sonrası silinecek.
+- macOS/Linux/Windows scaffold'larında `com.example` hâlâ duruyor; bu platformlar kullanılmadığı için bilinçli olarak dokunulmadı.
+
+### Team ID: `BA9RRV978J` → `4H5NGLGC23`
+- pbxproj'daki `DEVELOPMENT_TEAM` değeri ücretli üyelik öncesindeki kişisel takımdan kalmıştı. Membership sayfasındaki gerçek Team ID ile değiştirildi (3 yer). Aynı değer APNs anahtarı Firebase'e yüklenirken de kullanılacak.
+
+### Gerçek bug: `GoogleService-Info.plist` Xcode projesine hiç eklenmemişti
+- Dosya `ios/Runner/` içinde duruyordu ama `project.pbxproj`'da **hiçbir referansı yoktu**, dolayısıyla `Runner.app` bundle'ına kopyalanmıyordu (derlenmiş pakette Firebase SDK bundle'ları vardı, config dosyası yoktu).
+- Sonucu sinsi olurdu: `Firebase.initializeApp()` config'i bulamayıp hata verecek, `main.dart`'taki try/catch bunu yutacak, push **sessizce** devre dışı kalacaktı. `.p8`, capability ve Vault secret'ı doğru kurulsa bile cihaza bildirim gelmeyecek, ortada görünür bir hata da olmayacaktı.
+- Dosya `xcodeproj` kütüphanesiyle Runner target'ının Resources build phase'ine eklendi (elle pbxproj düzenlenmedi).
+
+### Diğer (araç kaynaklı, commit'e dahil)
+- `android/gradle.properties`: Flutter migrator'ın eklediği `android.builtInKotlin=false` + `android.newDsl=false`.
+- `project.pbxproj`: Flutter'ın Xcode uyumluluk migrator'ı `objectVersion`'ı 60 → 54 yaptı.
+
+### Test kapsamı
+- `flutter analyze` temiz.
+- iOS simülatör derlemesi ✓; Android debug APK derlemesi ✓ (Kotlin paket taşımasını doğruluyor).
+- `Runner.app` içinde `GoogleService-Info.plist` var; içindeki `BUNDLE_ID`, `Info.plist`'teki `CFBundleIdentifier` ile birebir eşleşiyor (`studio.inkflowpro.app`).
+- Push teslimatı hâlâ doğrulanmadı — aşağıdaki adımları ve fiziksel cihazı bekliyor.
+
+### Kalan adımlar (2026-07-05 girdisindeki listenin güncel hali)
+1. [ ] developer.apple.com → Keys → APNs Authentication Key (.p8) oluştur; **yalnızca bir kez indiriliyor**, Key ID'yi not et.
+2. [ ] Firebase Console → Cloud Messaging → Apple app configuration → `.p8` + Key ID + Team ID `4H5NGLGC23` yükle.
+3. [ ] Xcode → Runner target → Signing & Capabilities → **+Capability → Push Notifications** (`Runner.entitlements` hazır ama pbxproj'a bağlı değil; bağlamayı Xcode yapacak).
+4. [ ] Google Cloud Console (`inkflowpro-f6e11`) → IAM & Admin → Service Accounts → FCM için servis hesabı JSON key indir.
+5. [ ] JSON'u Supabase Vault'a `fcm_service_account_json` adıyla **Dashboard üzerinden** kaydet — kimlik bilgisi olduğu için sohbete yapıştırılmayacak.
+6. [ ] Fiziksel iPhone ile gerçek push testi (simülatör gerçek APNs push alamaz).
+7. [ ] (Opsiyonel) Android kullanılacaksa `google-services.json` → `android/app/`.
+8. [ ] Uçtan uca doğrulama sonrası Firebase'deki eski `com.example.inkflow` app kaydını sil.
+
+---
+
 ## 2026-07-05 — UI/UX cilalama paketi + Push bildirimi (Firebase+APNs)
 
 Rakip/UI-UX analizinden çıkan bulguların tamamı + kullanıcının özellikle istediği push bildirimi (gerçek uzak push, Firebase+APNs).
