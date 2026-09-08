@@ -4,6 +4,23 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-09 — Android'de Firebase (FCM) devreye alındı
+
+- Firebase'e Android app kaydedildi (package `studio.inkflowpro`, iOS ile aynı), `google-services.json` `android/app/` altına kondu. SHA-1 parmak izi istenmedi: yalnızca Google ile Giriş, Dynamic Links ve telefon doğrulaması için gerekli, FCM için değil.
+- **Gerçek eksik:** `google-services.json` tek başına hiçbir şey yapmıyor — `com.google.gms.google-services` Gradle eklentisi projede **yoktu**. Eklenti olmadan dosya hiç okunmaz, Firebase Android'de başlatılamaz ve `main.dart`'taki try/catch yüzünden uygulama sessizce push'suz kalırdı. Bu, iOS'ta plist'in Xcode target'ına ekli olmaması sorununun birebir Android karşılığı.
+- `settings.gradle.kts`'e eklenti tanımı (sürüm 4.4.2), `app/build.gradle.kts`'e uygulaması eklendi.
+- `applicationId` artık gerçek bir değer olduğu için Flutter şablonundan kalan `TODO: Specify your own unique Application ID` yorumu kaldırıldı.
+
+### Doğrulama
+- `flutter build apk --debug` geçiyor.
+- Eklentinin config'i gerçekten işlediği, ürettiği kaynaklardan doğrulandı — `build/app/generated/res/processDebugGoogleServices/values/values.xml`: `google_app_id = 1:1061911035565:android:4c84...`, `project_id = inkflowpro-f6e11`, `gcm_defaultSenderId = 1061911035565`.
+- Android'de gerçek push teslimatı **denenmedi** — fiziksel bir Android cihaz gerekiyor. Ayrıca Android'de ön plan bildirimini göstermek `flutter_local_notifications` istiyor, o paket projede yok; iOS'taki `setForegroundNotificationPresentationOptions` düzeltmesinin Android karşılığı henüz yapılmadı.
+
+### Not
+`google-services.json` bir önceki commit'e (parola sıfırlama) `git add -A` yüzünden sehven dahil olmuştu; commit push edilmeden önce oradan çıkarılıp bu commit'e taşındı.
+
+---
+
 ## 2026-09-09 — Parola sıfırlama akışı eklendi (e-posta ile 6 haneli kod)
 
 Push testi sırasında ortaya çıkan eksik kapatıldı: uygulamada parola sıfırlama hiç yoktu — `lib/` altında ne `resetPasswordForEmail` çağrısı ne de "şifremi unuttum" bağlantısı vardı. Parolasını unutan bir kullanıcının uygulamaya girmesi imkânsızdı.
