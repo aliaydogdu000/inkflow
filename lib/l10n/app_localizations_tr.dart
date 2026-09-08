@@ -86,6 +86,53 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorUnexpected => 'Beklenmeyen bir hata oluştu.';
 
   @override
+  String get forgotPassword => 'Şifremi unuttum';
+
+  @override
+  String get resetPasswordTitle => 'Şifre Sıfırlama';
+
+  @override
+  String get resetPasswordEmailPrompt =>
+      'E-posta adresinizi girin, size 6 haneli bir doğrulama kodu gönderelim.';
+
+  @override
+  String get resetPasswordSendCode => 'Kod Gönder';
+
+  @override
+  String resetPasswordCodePrompt(String email) {
+    return '$email adresine 6 haneli bir kod gönderdik. Kodu ve yeni şifrenizi aşağıya girin.';
+  }
+
+  @override
+  String get resetPasswordCode => 'Doğrulama kodu';
+
+  @override
+  String get resetPasswordNewPassword => 'Yeni şifre';
+
+  @override
+  String get resetPasswordSubmit => 'Şifreyi Güncelle';
+
+  @override
+  String get resetPasswordBackToSignIn => 'Girişe dön';
+
+  @override
+  String get validationCodeRequired => 'Doğrulama kodu gerekli';
+
+  @override
+  String get validationCodeInvalid => 'Kod 6 haneli olmalı';
+
+  @override
+  String get errorResetRequestFailed =>
+      'Kod gönderilemedi. Lütfen tekrar deneyin.';
+
+  @override
+  String get errorResetCodeInvalid => 'Kod geçersiz veya süresi dolmuş.';
+
+  @override
+  String get errorResetFailed =>
+      'Şifreniz güncellenemedi. Lütfen tekrar deneyin.';
+
+  @override
   String get homeTitle => 'Ana Ekran';
 
   @override

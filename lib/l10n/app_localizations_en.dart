@@ -88,6 +88,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnexpected => 'An unexpected error occurred.';
 
   @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get resetPasswordTitle => 'Reset Password';
+
+  @override
+  String get resetPasswordEmailPrompt =>
+      'Enter your email address and we will send you a 6-digit verification code.';
+
+  @override
+  String get resetPasswordSendCode => 'Send Code';
+
+  @override
+  String resetPasswordCodePrompt(String email) {
+    return 'We sent a 6-digit code to $email. Enter it below along with your new password.';
+  }
+
+  @override
+  String get resetPasswordCode => 'Verification code';
+
+  @override
+  String get resetPasswordNewPassword => 'New password';
+
+  @override
+  String get resetPasswordSubmit => 'Update Password';
+
+  @override
+  String get resetPasswordBackToSignIn => 'Back to sign in';
+
+  @override
+  String get validationCodeRequired => 'Verification code is required';
+
+  @override
+  String get validationCodeInvalid => 'The code must be 6 digits';
+
+  @override
+  String get errorResetRequestFailed =>
+      'The code could not be sent. Please try again.';
+
+  @override
+  String get errorResetCodeInvalid => 'The code is invalid or has expired.';
+
+  @override
+  String get errorResetFailed =>
+      'Your password could not be updated. Please try again.';
+
+  @override
   String get homeTitle => 'Home';
 
   @override

@@ -4,6 +4,40 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-09 — Parola sıfırlama akışı eklendi (e-posta ile 6 haneli kod)
+
+Push testi sırasında ortaya çıkan eksik kapatıldı: uygulamada parola sıfırlama hiç yoktu — `lib/` altında ne `resetPasswordForEmail` çağrısı ne de "şifremi unuttum" bağlantısı vardı. Parolasını unutan bir kullanıcının uygulamaya girmesi imkânsızdı.
+
+### Neden kod, neden link değil
+İki yöntem değerlendirildi. E-postadaki linke tıklama (deep link) daha az adımlı ama iOS URL scheme + Android intent-filter + Supabase redirect allowlist yapılandırması ve cihazda ayrı test gerektiriyor. **6 haneli kod** yöntemi tamamen uygulama içinde kalıyor, iki platformda birebir aynı çalışıyor ve hiçbir platform yapılandırması istemiyor. Kullanıcı kararı: kod.
+
+### Akış
+Giriş ekranı → "Şifremi unuttum" → e-posta gir → kod e-postayla gelir → kod + yeni şifre → oturum açılmış olarak Ana Ekran.
+
+### Değişiklikler
+- **`auth_event.dart`**: `PasswordResetCodeRequested`, `PasswordResetSubmitted`.
+- **`auth_state.dart`**: `PasswordResetCodeSent` state'i; `AuthErrorCode`'a `resetRequestFailed`, `resetCodeInvalid`, `resetFailed`.
+- **`auth_bloc.dart`**: `resetPasswordForEmail` ile kod gönderimi; `verifyOTP(type: recovery)` + `updateUser(password:)` ile sıfırlama.
+- **`forgot_password_screen.dart`** (yeni): tek ekranda iki adım; `_sentToEmail` doluysa form kod+şifre adımına geçiyor. Kod alanı yalnızca rakam kabul ediyor ve 6 haneyle sınırlı. Görsel dil giriş/kayıt ekranlarıyla aynı; `_GlassCard`/`_PrimaryButton` bu projedeki mevcut desene uyularak ekranın kendi private kopyaları olarak duruyor (üç ekranı refactor etmek bu işin kapsamı değildi).
+- **`login_screen.dart`**: giriş düğmesinin altına "Şifremi unuttum" bağlantısı.
+- **l10n**: 14 yeni anahtar, TR + EN.
+
+### Dikkat edilen iki nokta
+- **Yarım başarı durumu**: `verifyOTP` başarılı olduğu anda Supabase oturum açıyor. Ardından `updateUser` başarısız olursa kullanıcı **eski parolasıyla** giriş yapmış olurdu — kafa karıştırıcı bir yarı-başarı. Bu durumda `signOut` edilip hata gösteriliyor.
+- **Hesap sızdırma**: `resetPasswordForEmail` bilinmeyen adresler için de başarı döndürüyor; akış bunu olduğu gibi bırakıyor, yani bir e-postanın kayıtlı olup olmadığı dışarıdan anlaşılmıyor.
+
+### Gereken tek manuel adım
+Supabase Dashboard → Authentication → Emails → **Reset Password** şablonuna `{{ .Token }}` eklenmeli. Varsayılan şablon yalnızca `{{ .ConfirmationURL }}` içeriyor; **şablon güncellenmeden kullanıcıya kod gitmez ve akış çalışmaz.**
+
+### Test kapsamı
+- `flutter analyze` temiz, iOS derlemesi geçiyor.
+- Uçtan uca akış (gerçek e-posta + kod) henüz denenmedi — e-posta şablonu güncellendikten sonra yapılacak.
+
+### Ayrıca
+- Firebase'deki ölü app kayıtları (`com.example.inkflow`, `studio.inkflowpro.app`) kullanıcı tarafından silindi.
+
+---
+
 ## 2026-09-09 — Push kurulumu uçtan uca doğrulandı + ön plan bildirimi düzeltmesi
 
 Firebase/APNs/Vault kurulumu tamamlandı ve cihaza kurmadan önce imza zinciri kanıtlandı.

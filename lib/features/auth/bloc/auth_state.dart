@@ -10,6 +10,9 @@ enum AuthErrorCode {
   emailNotConfirmed,
   userAlreadyRegistered,
   passwordTooShort,
+  resetRequestFailed,
+  resetCodeInvalid,
+  resetFailed,
   unexpected,
 }
 
@@ -45,6 +48,17 @@ class Authenticated extends AuthState {
 /// No active session exists.
 class Unauthenticated extends AuthState {
   const Unauthenticated();
+}
+
+/// A password reset code has been emailed. The user must now enter that code
+/// together with a new password.
+class PasswordResetCodeSent extends AuthState {
+  final String email;
+
+  const PasswordResetCodeSent({required this.email});
+
+  @override
+  List<Object?> get props => [email];
 }
 
 /// An error occurred during authentication.

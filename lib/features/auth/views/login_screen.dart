@@ -5,6 +5,7 @@ import 'package:inkflow/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../bloc/auth_bloc.dart';
 import 'auth_error_l10n.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -192,6 +193,28 @@ class _LoginScreenState extends State<LoginScreen>
                                 label: l10n.signIn,
                                 isLoading: state is AuthLoading,
                                 onPressed: _submit,
+                              ),
+                              const SizedBox(height: 16),
+
+                              // Forgot password
+                              Center(
+                                child: GestureDetector(
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const ForgotPasswordScreen(),
+                                      ),
+                                    );
+                                  },
+                                  child: Text(
+                                    l10n.forgotPassword,
+                                    style: TextStyle(
+                                      color: colors.onSurfaceAt(0.6),
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ],
                           ),

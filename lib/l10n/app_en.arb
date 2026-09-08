@@ -25,6 +25,27 @@
   "errorUserAlreadyRegistered": "This email is already registered.",
   "errorPasswordTooShort": "Password is too short. Must be at least 6 characters.",
   "errorUnexpected": "An unexpected error occurred.",
+  "forgotPassword": "Forgot password?",
+  "resetPasswordTitle": "Reset Password",
+  "resetPasswordEmailPrompt": "Enter your email address and we will send you a 6-digit verification code.",
+  "resetPasswordSendCode": "Send Code",
+  "resetPasswordCodePrompt": "We sent a 6-digit code to {email}. Enter it below along with your new password.",
+  "@resetPasswordCodePrompt": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "resetPasswordCode": "Verification code",
+  "resetPasswordNewPassword": "New password",
+  "resetPasswordSubmit": "Update Password",
+  "resetPasswordBackToSignIn": "Back to sign in",
+  "validationCodeRequired": "Verification code is required",
+  "validationCodeInvalid": "The code must be 6 digits",
+  "errorResetRequestFailed": "The code could not be sent. Please try again.",
+  "errorResetCodeInvalid": "The code is invalid or has expired.",
+  "errorResetFailed": "Your password could not be updated. Please try again.",
   "homeTitle": "Home",
   "homeWelcome": "Welcome! 🎨",
   "navCalendar": "Calendar",

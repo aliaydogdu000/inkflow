@@ -21,6 +21,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<SignInRequested>(_onSignInRequested);
     on<SignUpRequested>(_onSignUpRequested);
     on<SignOutRequested>(_onSignOutRequested);
+    on<PasswordResetCodeRequested>(_onPasswordResetCodeRequested);
+    on<PasswordResetSubmitted>(_onPasswordResetSubmitted);
     on<_AuthStateChanged>(_onAuthStateChanged);
 
     // Listen to Supabase onAuthStateChange stream
@@ -110,6 +112,63 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(const Unauthenticated());
     } catch (_) {
       emit(const AuthError(code: AuthErrorCode.signOutFailed));
+    }
+  }
+
+  /// Email a 6-digit recovery code. Supabase reports success even for
+  /// addresses that have no account, so this never reveals whether one exists.
+  Future<void> _onPasswordResetCodeRequested(
+    PasswordResetCodeRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const AuthLoading());
+    try {
+      await _client.auth.resetPasswordForEmail(event.email);
+      emit(PasswordResetCodeSent(email: event.email));
+    } catch (_) {
+      emit(const AuthError(code: AuthErrorCode.resetRequestFailed));
+    }
+  }
+
+  /// Verify the emailed code, then set the new password.
+  ///
+  /// Verifying the code already creates a session, so if the password update
+  /// then fails the user would be left signed in with their *old* password —
+  /// a confusing half-success. Sign out in that case so the state stays honest.
+  Future<void> _onPasswordResetSubmitted(
+    PasswordResetSubmitted event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const AuthLoading());
+
+    try {
+      await _client.auth.verifyOTP(
+        type: OtpType.recovery,
+        email: event.email,
+        token: event.code,
+      );
+    } catch (_) {
+      emit(const AuthError(code: AuthErrorCode.resetCodeInvalid));
+      return;
+    }
+
+    try {
+      final response = await _client.auth.updateUser(
+        UserAttributes(password: event.newPassword),
+      );
+      final user = response.user;
+      if (user == null) {
+        await _client.auth.signOut();
+        emit(const AuthError(code: AuthErrorCode.resetFailed));
+        return;
+      }
+      emit(Authenticated(userId: user.id, email: user.email));
+    } on AuthException catch (e) {
+      await _client.auth.signOut();
+      emit(AuthError(code: _mapAuthError(e.message)));
+    } catch (_) {
+      await _client.auth.signOut();
+      emit(const AuthError(code: AuthErrorCode.resetFailed));
     }
   }
 

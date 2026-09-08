@@ -248,6 +248,90 @@ abstract class AppLocalizations {
   /// **'An unexpected error occurred.'**
   String get errorUnexpected;
 
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordEmailPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address and we will send you a 6-digit verification code.'**
+  String get resetPasswordEmailPrompt;
+
+  /// No description provided for @resetPasswordSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Code'**
+  String get resetPasswordSendCode;
+
+  /// No description provided for @resetPasswordCodePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {email}. Enter it below along with your new password.'**
+  String resetPasswordCodePrompt(String email);
+
+  /// No description provided for @resetPasswordCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get resetPasswordCode;
+
+  /// No description provided for @resetPasswordNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get resetPasswordNewPassword;
+
+  /// No description provided for @resetPasswordSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Password'**
+  String get resetPasswordSubmit;
+
+  /// No description provided for @resetPasswordBackToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get resetPasswordBackToSignIn;
+
+  /// No description provided for @validationCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code is required'**
+  String get validationCodeRequired;
+
+  /// No description provided for @validationCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The code must be 6 digits'**
+  String get validationCodeInvalid;
+
+  /// No description provided for @errorResetRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The code could not be sent. Please try again.'**
+  String get errorResetRequestFailed;
+
+  /// No description provided for @errorResetCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is invalid or has expired.'**
+  String get errorResetCodeInvalid;
+
+  /// No description provided for @errorResetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password could not be updated. Please try again.'**
+  String get errorResetFailed;
+
   /// No description provided for @homeTitle.
   ///
   /// In en, this message translates to:

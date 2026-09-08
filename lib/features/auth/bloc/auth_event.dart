@@ -40,3 +40,29 @@ class SignOutRequested extends AuthEvent {
   const SignOutRequested();
 }
 
+/// Fired when the user asks for a password reset code to be emailed.
+class PasswordResetCodeRequested extends AuthEvent {
+  final String email;
+
+  const PasswordResetCodeRequested({required this.email});
+
+  @override
+  List<Object?> get props => [email];
+}
+
+/// Fired when the user submits the emailed code together with a new password.
+class PasswordResetSubmitted extends AuthEvent {
+  final String email;
+  final String code;
+  final String newPassword;
+
+  const PasswordResetSubmitted({
+    required this.email,
+    required this.code,
+    required this.newPassword,
+  });
+
+  @override
+  List<Object?> get props => [email, code, newPassword];
+}
+

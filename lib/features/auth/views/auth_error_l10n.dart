@@ -19,6 +19,12 @@ extension AuthErrorCodeL10n on AuthErrorCode {
         return l10n.errorUserAlreadyRegistered;
       case AuthErrorCode.passwordTooShort:
         return l10n.errorPasswordTooShort;
+      case AuthErrorCode.resetRequestFailed:
+        return l10n.errorResetRequestFailed;
+      case AuthErrorCode.resetCodeInvalid:
+        return l10n.errorResetCodeInvalid;
+      case AuthErrorCode.resetFailed:
+        return l10n.errorResetFailed;
       case AuthErrorCode.unexpected:
         return l10n.errorUnexpected;
     }
