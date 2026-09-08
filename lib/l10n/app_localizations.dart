@@ -332,6 +332,18 @@ abstract class AppLocalizations {
   /// **'Your password could not be updated. Please try again.'**
   String get errorResetFailed;
 
+  /// No description provided for @notificationChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking requests'**
+  String get notificationChannelName;
+
+  /// No description provided for @notificationChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts about new booking requests for your studio.'**
+  String get notificationChannelDescription;
+
   /// No description provided for @homeTitle.
   ///
   /// In en, this message translates to:

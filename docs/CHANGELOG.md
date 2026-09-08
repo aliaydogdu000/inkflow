@@ -4,6 +4,26 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-09 — Android'de ön plan bildirimi (flutter_local_notifications)
+
+iOS'ta `setForegroundNotificationPresentationOptions` ile çözülen sorunun Android karşılığı kapatıldı. Android'de böyle bir anahtar yok: uygulama ön plandayken gelen mesaj doğrudan uygulamaya teslim ediliyor ve sistem bildirim çekmecesine hiç düşmüyor, dolayısıyla elle bir yerel bildirim çizmek gerekiyor.
+
+- `flutter_local_notifications` ^22.3.0 eklendi. Bu sürümün API'si eski sürümlerden farklı: `initialize({required settings})` ve `show({required id, ...})` artık **adlandırılmış** parametre alıyor.
+- `PushNotificationService`: Android'de yüksek öncelikli bir bildirim kanalı (`inkflow_high_importance`) oluşturuluyor ve `FirebaseMessaging.onMessage` dinlenip yerel bildirim gösteriliyor. iOS bu yolu kullanmıyor — orada bildirimi sistem kendisi çiziyor, ikisi birden çalışsa bildirim iki kez görünürdü.
+- Kanal adı ve açıklaması Android sistem ayarlarında kullanıcıya göründüğü için sabit metin olarak gömülmedi; l10n'dan geliyor ve `main.dart`'taki çağrı yerinden parametre olarak veriliyor (2 yeni anahtar, TR + EN).
+- **Yan bulgu — mevcut bir hata düzeltildi:** `initialize()` her girişte çağrılıyor ama `onTokenRefresh` dinleyicisini koşulsuz ekliyordu. Çıkış yapıp tekrar giren bir kullanıcıda dinleyiciler üst üste birikiyordu. `_listenersAttached` bayrağı eklendi; bu olmadan yeni `onMessage` dinleyicisi de aynı şekilde birikip her bildirimi iki kez gösterecekti.
+- **AndroidManifest**: `com.google.firebase.messaging.default_notification_channel_id` meta-data'sı eklendi. Uygulama çalışmıyorken gelen bildirimler kanalı manifest'ten okuyor; bu satır olmadan düşük öncelikli varsayılan kanala düşüp sessiz kalırlardı.
+- **Gradle**: `flutter_local_notifications` core library desugaring zorunlu kılıyor (`java.time` kullanıyor). `isCoreLibraryDesugaringEnabled = true` + `desugar_jdk_libs:2.1.4` eklendi — bunlar olmadan derleme `checkDebugAarMetadata` adımında kırılıyor.
+
+### Test kapsamı
+- `flutter analyze` temiz; Android debug APK ve iOS simülatör derlemeleri geçiyor.
+- Android'de gerçek bildirim görüntüsü **denenmedi** — fiziksel Android cihaz gerekiyor.
+
+### Parola sıfırlama: beklenen engel
+Supabase **Free planda e-posta şablonları salt okunur** ("Set up custom SMTP to edit templates"). Yani `{{ .Token }}` eklenemiyor ve kod yöntemi şu an çalışamaz. Çözüm, zaten kurulu olan Resend'i custom SMTP olarak bağlamak (`smtp.resend.com:465`, kullanıcı adı `resend`, parola bir Resend API key'i, gönderen `no-reply@inkflowpro.studio`). Bu üretim için zaten gerekli: Supabase'in yerleşik e-posta servisi sıkı bir hız sınırına sahip ve üretim için önerilmiyor.
+
+---
+
 ## 2026-09-09 — Android'de Firebase (FCM) devreye alındı
 
 - Firebase'e Android app kaydedildi (package `studio.inkflowpro`, iOS ile aynı), `google-services.json` `android/app/` altına kondu. SHA-1 parmak izi istenmedi: yalnızca Google ile Giriş, Dynamic Links ve telefon doğrulaması için gerekli, FCM için değil.

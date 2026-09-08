@@ -39,6 +39,8 @@
   "errorResetRequestFailed": "Kod gönderilemedi. Lütfen tekrar deneyin.",
   "errorResetCodeInvalid": "Kod geçersiz veya süresi dolmuş.",
   "errorResetFailed": "Şifreniz güncellenemedi. Lütfen tekrar deneyin.",
+  "notificationChannelName": "Randevu talepleri",
+  "notificationChannelDescription": "Stüdyonuza gelen yeni randevu taleplerinin bildirimleri.",
   "homeTitle": "Ana Ekran",
   "homeWelcome": "Hoş geldiniz! 🎨",
   "navCalendar": "Takvim",

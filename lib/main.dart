@@ -234,7 +234,11 @@ class _AppGate extends StatelessWidget {
           context.read<InboxBloc>().add(const LoadRequests());
           context.read<InventoryBloc>().add(const LoadInventory());
           context.read<StudioBloc>().add(const LoadStudio());
-          context.read<PushNotificationService>().initialize();
+          final l10n = AppLocalizations.of(context)!;
+          context.read<PushNotificationService>().initialize(
+                channelName: l10n.notificationChannelName,
+                channelDescription: l10n.notificationChannelDescription,
+              );
         } else if (state is Unauthenticated) {
           subscriptionBloc.add(const SubscriptionResetRequested());
         }

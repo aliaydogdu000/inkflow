@@ -135,6 +135,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your password could not be updated. Please try again.';
 
   @override
+  String get notificationChannelName => 'Booking requests';
+
+  @override
+  String get notificationChannelDescription =>
+      'Alerts about new booking requests for your studio.';
+
+  @override
   String get homeTitle => 'Home';
 
   @override

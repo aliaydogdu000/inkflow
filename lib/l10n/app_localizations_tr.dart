@@ -133,6 +133,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Şifreniz güncellenemedi. Lütfen tekrar deneyin.';
 
   @override
+  String get notificationChannelName => 'Randevu talepleri';
+
+  @override
+  String get notificationChannelDescription =>
+      'Stüdyonuza gelen yeni randevu taleplerinin bildirimleri.';
+
+  @override
   String get homeTitle => 'Ana Ekran';
 
   @override
