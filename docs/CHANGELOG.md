@@ -4,6 +4,20 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-09 — Şifre sıfırlama e-postası zenginleştirildi ve repoya alındı
+
+Header'lar SPF / DKIM / DMARC üçünde de **PASS** gösterdi, yani kimlik doğrulama tarafında yapılacak bir şey kalmamıştı; mailin spam'e düşmesi itibar ve içerik kaynaklı. Buna göre şablon yeniden yazıldı.
+
+- Şablonun kaynağı artık `docs/email-templates/reset-password.html` içinde. Daha önce yalnızca Supabase panelinde duruyordu — sürüm kontrolünde görünmeyen, bir makine değişiminde kaybolacak türden bir yapılandırmaydı. Dosyanın başındaki yorum hangi ekrana yapıştırılacağını ve kullanılan değişkenleri açıklıyor.
+- İçerik dengesi: eski hali pratikte tek başına duran dev bir sayıydı; bu, spam filtrelerinin klasik sinyali. Yeni şablonda marka başlığı, isteğin ne olduğunun açıklaması, kodun tek kullanımlık ve kısa ömürlü olduğu notu, "siz istemediyseniz" bölümü ve alıcı adresi ({{ .Email }}) ile domain'i içeren bir footer var. Metin/sayı oranı artık normal bir transactional maile benziyor.
+- Tablo düzeni ve satır içi CSS kullanıldı — e-posta istemcileri flexbox/grid desteklemiyor. Görsel eklenmedi: yeni bir domain için metin ağırlıklı sade mail daha iyi duruyor ve resim engelleme sorunları yaşanmıyor.
+- Konu satırı önerisi `InkFlow — Şifre sıfırlama kodunuz`. Kod bilerek konuya konmadı; kilit ekranı bildiriminde görünmesin.
+- `{{ .ConfirmationURL }}` kullanılmıyor (kod yöntemi seçildiği için) ve şablonda hiç link yok — booking domain'ine giden footer bağlantısı dışında.
+
+Not: spam yerleşimi tek bir değişiklikle çözülmez. Sıradaki adım Google Postmaster Tools'a domain'i ekleyip gerçek itibar verisine bakmak; yeni bir domain'de bu haftalar içinde oturuyor.
+
+---
+
 ## 2026-09-09 — Doğrulama kodu tek dokunuşla dolduruluyor + DMARC eklendi
 
 - Kod alanına `AutofillHints.oneTimeCode` eklendi. iOS ve Android gelen koddaki rakamları tanıyıp klavyenin üstünde öneri olarak sunuyor; kullanıcı uygulamadan çıkıp maili okumak yerine tek dokunuşla dolduruyor. `AutofillGroup` sarmalı bilerek kullanılmadı — tek alanlı OTP için gerekmiyor ve tüm bloğun yeniden girintilenmesine yol açıyordu.
