@@ -4,6 +4,36 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-09 — Push kurulumu uçtan uca doğrulandı + ön plan bildirimi düzeltmesi
+
+Firebase/APNs/Vault kurulumu tamamlandı ve cihaza kurmadan önce imza zinciri kanıtlandı.
+
+### Gerçek eksik: ön plandayken bildirim hiç görünmüyordu
+- `PushNotificationService.initialize()` içinde `setForegroundNotificationPresentationOptions` çağrısı yoktu ve `onMessage` dinleyicisi de yok. iOS'ta bunun sonucu: uygulama **açıkken** gelen bildirim sessizce teslim edilir, ekranda hiçbir şey görünmez.
+- Bu doğrudan birincil senaryoyu vuruyordu — stüdyo sahibi uygulama açıkken gelen randevu talebini fark edemezdi. Ayrıca test sırasında "push çalışmıyor" yanılgısının en yaygın sebebi budur.
+- `alert/badge/sound: true` eklendi. Android'de ön plan bildirimi ayrıca `flutter_local_notifications` gerektiriyor (paket projede yok); Android zaten opsiyonel listede.
+
+### Sunucu tarafı doğrulamaları
+- Vault secret'ı `fcm_service_account_json` adıyla kayıtlı; **içeriği okunmadan** yalnızca biçim doğrulandı: geçerli JSON, `project_id = inkflowpro-f6e11` (Firebase projesiyle aynı), `type = service_account`, `private_key` `-----BEGIN PRIVATE KEY-----` ile başlıyor (satır sonları bozulmamış), PEM uzunluğu 1704.
+- Edge Function'ın dayandığı iki şey yerinde: `get_vault_secret(secret_name text)` RPC'si mevcut, `device_tokens` tablosunda `studio_id` kolonu var.
+- `device_tokens` boş — eski bundle ID'den kalan bayat token yok.
+
+### iOS imza zinciri (cihaza kurmadan kanıtlandı)
+`flutter build ios --debug` ile gerçek imzalı derleme alındı; imzalanan uygulamanın entitlements'ı:
+- `application-identifier` = `4H5NGLGC23.studio.inkflowpro`
+- `aps-environment` = `development`
+- `com.apple.developer.team-identifier` = `4H5NGLGC23`
+
+Gömülü provisioning profile da `aps-environment` taşıyor. Yani App ID'deki capability, `Runner.entitlements`, `CODE_SIGN_ENTITLEMENTS` bağı ve Xcode'un ürettiği profil birbiriyle tutarlı.
+
+### Kalan
+1. [ ] Uygulamayı fiziksel iPhone'a kur, giriş yap → izin ver → `device_tokens`'a satır düşmeli.
+2. [ ] booking.inkflowpro.studio üzerinden talep gönder → Edge Function → cihaza bildirim.
+3. [ ] (Opsiyonel) Android için `google-services.json`.
+4. [ ] Firebase'deki ölü app kayıtlarını sil (`com.example.inkflow`, `studio.inkflowpro.app`).
+
+---
+
 ## 2026-09-08 — Bundle ID düzeltmesi: `studio.inkflowpro.app` → `studio.inkflowpro`
 
 Aynı gün içindeki ikinci bundle ID değişikliği. Sebep: Apple portalı `studio.inkflowpro.app` App ID'sini kaydetmeyi reddetti — *"An App ID with Identifier 'studio.inkflowpro.app' is not available"*. App ID'ler Apple'da tüm hesaplar arasında global olarak benzersiz; bu dize başkasında. Portalın onay ekranı benzersizliği **Register'a basılana kadar denetlemiyor**, o yüzden hata ancak son adımda ortaya çıktı (Xcode ise sadece "cannot be registered" diyip sebebi göstermiyordu).

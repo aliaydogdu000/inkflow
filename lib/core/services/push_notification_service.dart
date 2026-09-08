@@ -20,6 +20,15 @@ class PushNotificationService {
       final settings = await messaging.requestPermission();
       if (settings.authorizationStatus == AuthorizationStatus.denied) return;
 
+      // Without this, iOS delivers foreground messages silently — the studio
+      // owner would never see an incoming booking request while the app is
+      // open, which is the main way they use it.
+      await messaging.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+
       final token = await messaging.getToken();
       if (token != null) {
         await _repository.upsertToken(token: token, platform: _platform);
