@@ -1,0 +1,82 @@
+# Flutter + fastlane, iOS only for now.
+#
+# Runs on your own Mac; there is no CI in this setup. Everything a CI would
+# need later (signing, versioning, upload) already lives in this lane, so
+# moving to a hosted runner is a configuration change rather than a rewrite.
+#
+# One-time setup — see docs/RELEASE.md:
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH environment variables.
+
+opt_out_usage
+default_platform(:ios)
+
+APP_IDENTIFIER = "studio.inkflowpro".freeze
+PROJECT_ROOT = File.expand_path("../..", __dir__).freeze
+
+platform :ios do
+  desc "Build the Flutter release and upload it to TestFlight"
+  lane :beta do
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: ENV.fetch("ASC_KEY_PATH"),
+      in_house: false
+    )
+
+    # TestFlight rejects a build number it has already seen, and pubspec's
+    # "+1" never changes on its own. Derive it from what is already uploaded
+    # so repeated runs cannot collide.
+    build_number = latest_testflight_build_number(
+      api_key: api_key,
+      app_identifier: APP_IDENTIFIER,
+      initial_build_number: 0
+    ) + 1
+
+    UI.message("Building #{APP_IDENTIFIER} build #{build_number} against the prod backend")
+
+    # Dart is compiled by Flutter; signing and packaging are left to gym below,
+    # hence --no-codesign here. config/prod.json is passed explicitly rather
+    # than relying on AppConfig's defaults, so the target backend is visible in
+    # the build log.
+    Dir.chdir(PROJECT_ROOT) do
+      sh(
+        "fvm", "flutter", "build", "ios",
+        "--release",
+        "--no-codesign",
+        "--build-number=#{build_number}",
+        "--dart-define-from-file=config/prod.json"
+      )
+    end
+
+    build_app(
+      workspace: "Runner.xcworkspace",
+      scheme: "Runner",
+      export_method: "app-store",
+      output_directory: "#{PROJECT_ROOT}/build/ios/fastlane",
+      clean: false
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      app_identifier: APP_IDENTIFIER,
+      skip_waiting_for_build_processing: true,
+      # Internal testers only: no Beta App Review, so builds land in minutes.
+      # Adding external testers later requires a review round per version.
+      distribute_external: false
+    )
+
+    UI.success("Build #{build_number} uploaded. It appears in TestFlight once Apple finishes processing.")
+  end
+
+  desc "Build a release .app locally without uploading — useful to check the release build compiles and signs"
+  lane :check do
+    Dir.chdir(PROJECT_ROOT) do
+      sh(
+        "fvm", "flutter", "build", "ios",
+        "--release",
+        "--dart-define-from-file=config/prod.json"
+      )
+    end
+    UI.success("Release build succeeded.")
+  end
+end

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
+import 'core/config/app_config.dart';
 import 'core/services/push_notification_service.dart';
 import 'data/repositories/customer_repository.dart';
 import 'data/repositories/appointment_repository.dart';
@@ -39,8 +40,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Supabase.initialize(
-    url: 'https://qzchujgzsurrlgjwungd.supabase.co',
-    publishableKey: 'sb_publishable_YFHkmAtvywJiQzwc0BikRw_6gUl8W_v',
+    url: AppConfig.supabaseUrl,
+    publishableKey: AppConfig.supabasePublishableKey,
   );
 
   // GoogleService-Info.plist/google-services.json aren't in the repo until
@@ -195,6 +196,18 @@ class InkFlowApp extends StatelessWidget {
                 theme: AppTheme.light,
                 darkTheme: AppTheme.dark,
                 themeMode: themeMode,
+
+                // Corner ribbon on dev builds. Cheap insurance against the
+                // classic mistake of demoing — or worse, writing test data —
+                // against the production backend without noticing.
+                builder: AppConfig.isDev
+                    ? (context, child) => Banner(
+                          message: 'DEV',
+                          location: BannerLocation.topEnd,
+                          color: Colors.deepOrange,
+                          child: child ?? const SizedBox.shrink(),
+                        )
+                    : null,
                 home: const _AppGate(),
               );
             },

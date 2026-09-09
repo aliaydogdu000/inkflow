@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "prod",
+  "SUPABASE_URL": "https://qzchujgzsurrlgjwungd.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_YFHkmAtvywJiQzwc0BikRw_6gUl8W_v"
+}

@@ -4,6 +4,35 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-09 — dev/prod ortamları + fastlane ile TestFlight
+
+### Ortam ayrımı
+- Yeni Supabase projesi **InkFlow Dev** (`hjmcdvnxhhorbieguqby`, eu-central-1, ücretsiz kota — aylık $0 olduğu oluşturmadan önce doğrulandı).
+- `lib/core/config/app_config.dart`: `APP_ENV`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` `--dart-define`'dan okunuyor. **Varsayılan prod** — bayrağı unutulmuş bir release derlemesi asla dev'e yazmamalı; ters hata zararsız ve görünür.
+- `config/dev.json` ve `config/prod.json`: `--dart-define-from-file` ile tek bayrakla ortam seçimi. İçlerindeki anahtarlar publishable (public) anahtarlar, repoda durmaları sorun değil.
+- Dev derlemelerinde sağ üstte turuncu **DEV** şeridi. Prod'a karşı demo yapıp farkına varmama klasik hatasına karşı ucuz sigorta.
+- Tek bundle ID ve tek Firebase projesi korundu. Tam flavor ayrımı (ayrı bundle ID, ayrı App ID, ikinci Firebase uygulaması, ikinci APNs yapılandırması) MVP için ağır bulundu; iki uygulamanın telefonda yan yana durması karşılığında iki kat imzalama yönetimi gerekiyordu.
+
+### fastlane
+- Homebrew ile `fastlane 2.239.0` ve `supabase CLI 2.117.0` kuruldu. fastlane brew'dan geldiği için ayrıca Gemfile/bundler kurulmadı — aynı ikiliden iki kurulum yolu olmaması bilinçli (bkz. fvm'de yaşanan brew/pub-global çakışması).
+- `ios/fastlane/Fastfile`, iki lane: `beta` (derle + TestFlight'a yükle) ve `check` (yalnızca release derlemesi, yükleme yok).
+- Kimlik doğrulama App Store Connect **API anahtarıyla**; Apple ID parolası ve 2FA istemiyor, yani gerçekten betiklenebilir. Anahtar ve kimlikler ortam değişkenlerinden okunuyor, repoda durmuyor (`.gitignore`'a `*.p8` eklendi).
+- Build numarası TestFlight'taki son numaradan türetiliyor. Sabit bırakılırsa ikinci yükleme reddedilir ve pubspec'teki `+1` kendiliğinden değişmez.
+- `opt_out_usage` ile fastlane'in analitik gönderimi kapatıldı.
+
+### CI kararı: şimdilik yok
+Tek kişilik bir projede hosted runner'ın asıl faydası ekip koordinasyonu; karşılığında imzalama sertifikalarını CI'a taşıma külfeti geliyor. GitHub Actions'ta macOS dakikası private repoda 10x sayılıyor (ücretsiz kota pratikte ayda ~200 macOS dakikası, bu projede build 10-20 dk). Lane'ler CI'a taşınmaya hazır yazıldı; gerektiğinde aynı `beta` lane'i bir runner'da çalışır.
+
+### Ortaya çıkan asıl bulgu: backend versiyonlanmıyor
+`supabase/` klasörü repoda **yoktu**. Şema, RLS politikaları, RPC'ler, tetikleyiciler ve dört Edge Function'ın kaynağı yalnızca bulutta duruyor. Bu, dev ortamının önkoşulu olmasının ötesinde tek başına bir risk: bugün proje silinse geri getirecek kaynak yok.
+
+`supabase init` ile yapı kuruldu ama migration'lar **indirilmedi**: `supabase db pull` Supabase girişi ve veritabanı parolası istiyor, ikisi de kimlik bilgisi. Komutlar `docs/RELEASE.md`'de adım adım yazılı, çalıştırılması kullanıcıya bırakıldı.
+
+### docs/RELEASE.md
+Ortam tablosu, günlük komutlar, şema değişikliği akışı (önce dev, sonra prod), dev projesinde elle yapılması gerekenler (Vault secret'ı, Edge Function'lar, auth ayarları — migration'lar bunları taşımaz), TestFlight hazırlığı ve Android'in neden henüz kurulmadığı.
+
+---
+
 ## 2026-09-09 — Güvenlik: muvafakatname imzaları herkese açıktı
 
 Backend'i repoya indirme çalışması sırasında, `signatures_bucket_rls_policies` migration'ının yorumunda fark edildi: bucket `public = true` olarak oluşturulmuştu.

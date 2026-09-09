@@ -49,3 +49,12 @@ app.*.map.json
 
 # Claude Code local permission settings (machine-specific, not shared)
 .claude/settings.local.json
+
+# fastlane
+ios/fastlane/report.xml
+ios/fastlane/Preview.html
+ios/fastlane/screenshots/**/*.png
+ios/fastlane/test_output
+
+# App Store Connect API key — never commit; see docs/RELEASE.md
+*.p8

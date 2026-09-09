@@ -1,0 +1,6 @@
+app_identifier("studio.inkflowpro")
+team_id("4H5NGLGC23")
+
+# apple_id is deliberately not set: authentication goes through an App Store
+# Connect API key (see Fastfile), which needs no Apple ID password and never
+# triggers a 2FA prompt — the thing that otherwise makes uploads unscriptable.
