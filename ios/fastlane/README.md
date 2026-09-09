@@ -1,0 +1,48 @@
+fastlane documentation
+----
+
+# Installation
+
+Make sure you have the latest version of the Xcode command line tools installed:
+
+```sh
+xcode-select --install
+```
+
+For _fastlane_ installation instructions, see [Installing _fastlane_](https://docs.fastlane.tools/#installing-fastlane)
+
+# Available Actions
+
+## iOS
+
+### ios beta
+
+```sh
+[bundle exec] fastlane ios beta
+```
+
+Build the Flutter release and upload it to TestFlight
+
+### ios verify
+
+```sh
+[bundle exec] fastlane ios verify
+```
+
+Check the App Store Connect credentials without building or uploading anything
+
+### ios check
+
+```sh
+[bundle exec] fastlane ios check
+```
+
+Build a release .app locally without uploading — useful to check the release build compiles and signs
+
+----
+
+This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
+
+More information about _fastlane_ can be found on [fastlane.tools](https://fastlane.tools).
+
+The documentation of _fastlane_ can be found on [docs.fastlane.tools](https://docs.fastlane.tools).
