@@ -5,6 +5,23 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-10 — İlk TestFlight sürümü yüklendi (build 1)
+
+`fastlane beta` çalıştı; sürüm 1.0.0, build 1 TestFlight'ta. Doğrulama: `fastlane verify` artık son build'i 1 olarak okuyor ve bir sonraki yüklemenin 2 olacağını söylüyor.
+
+### İki adımda çözülen imzalama sorunu
+
+**1. Dağıtım sertifikası yoktu.** Arşiv alınıyor ama dışa aktarma `No signing certificate "iOS Distribution" found` ve `No profiles for 'studio.inkflowpro' were found` ile düşüyordu. Makinede yalnızca *Apple Development* sertifikası vardı; TestFlight yüklemesi *Apple Distribution* ve bir App Store provisioning profile'ı istiyor.
+
+Sertifikayı elle oluşturmak yerine `-allowProvisioningUpdates` eklendi — App Store Connect kimlik doğrulamasıyla birlikte Xcode ikisini de kendisi üretiyor. `xcargs` arşivleme adımına, `export_xcargs` dışa aktarma adımına gidiyor; asıl gereken ikincisi.
+
+**2. Kimlik doğrulama parametreleri mükerrer oldu.** İlk denemede `-authenticationKeyPath/ID/IssuerID` elle eklenmişti ve xcodebuild `option '-authenticationKeyPath' may only be provided once` dedi. Sebep: gym, yukarıdaki `app_store_connect_api_key` çağrısını görüp bu parametreleri xcodebuild'e **kendisi** geçiyor. Elle eklenenler kaldırıldı, yalnızca `-allowProvisioningUpdates` bırakıldı. Fastfile'da bu bir yorumla işaretlendi.
+
+### Not
+Dağıtım sertifikası hesap başına sınırlı (genelde 3). Bu ilk üretilendi; ileride "sertifika limiti" hatası görülürse eskiler developer.apple.com'dan temizlenmeli.
+
+---
+
 ## 2026-09-10 — Uygulama ikonu
 
 Varsayılan Flutter logosu değiştirildi. Kaynak `assets/icon/app_icon.svg`; PNG'ler `rsvg-convert` ile, platform boyutları `flutter_launcher_icons` ile üretiliyor.

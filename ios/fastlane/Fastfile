@@ -47,12 +47,25 @@ platform :ios do
          "--dart-define-from-file=config/prod.json")
     end
 
+    # Dışa aktarma bir "Apple Distribution" sertifikası ve App Store
+    # provisioning profile'ı ister; makinede yalnızca "Apple Development"
+    # vardı ve export "No signing certificate / No profiles" ile düşüyordu.
+    # -allowProvisioningUpdates verildiğinde Xcode ikisini de kendisi üretir.
+    #
+    # -authenticationKey* parametreleri BİLEREK eklenmiyor: gym, yukarıdaki
+    # app_store_connect_api_key'i görüp bunları xcodebuild'e kendisi geçiyor.
+    # Elle eklemek "option '-authenticationKeyPath' may only be provided once"
+    # hatasına yol açıyor.
+    provisioning_args = "-allowProvisioningUpdates"
+
     build_app(
       workspace: "Runner.xcworkspace",
       scheme: "Runner",
       export_method: "app-store",
       output_directory: "#{PROJECT_ROOT}/build/ios/fastlane",
-      clean: false
+      clean: false,
+      xcargs: provisioning_args,
+      export_xcargs: provisioning_args
     )
 
     upload_to_testflight(
