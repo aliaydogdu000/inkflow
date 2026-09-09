@@ -39,13 +39,12 @@ platform :ios do
     # than relying on AppConfig's defaults, so the target backend is visible in
     # the build log.
     Dir.chdir(PROJECT_ROOT) do
-      sh(
-        "fvm", "flutter", "build", "ios",
-        "--release",
-        "--no-codesign",
-        "--build-number=#{build_number}",
-        "--dart-define-from-file=config/prod.json"
-      )
+      # Tek dize olarak veriliyor: fastlane'in sh'i argümanları tek tek
+      # kaçışlarken "=" işaretini de kaçışlıyor ve bayrak Flutter'a
+      # "--dart-define-from-file\\=..." olarak ulaşıyor.
+      sh("fvm flutter build ios --release --no-codesign " \
+         "--build-number=#{build_number} " \
+         "--dart-define-from-file=config/prod.json")
     end
 
     build_app(
@@ -90,11 +89,8 @@ platform :ios do
   desc "Build a release .app locally without uploading — useful to check the release build compiles and signs"
   lane :check do
     Dir.chdir(PROJECT_ROOT) do
-      sh(
-        "fvm", "flutter", "build", "ios",
-        "--release",
-        "--dart-define-from-file=config/prod.json"
-      )
+      sh("fvm flutter build ios --release " \
+         "--dart-define-from-file=config/prod.json")
     end
     UI.success("Release build succeeded.")
   end

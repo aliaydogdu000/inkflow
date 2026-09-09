@@ -4,6 +4,21 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+
+## 2026-09-10 — App Store Connect bağlandı; Fastfile'da kaçış hatası
+
+- Uygulama kaydı ve App Store Connect API anahtarı hazır. `verify` lane'i eklendi: hiçbir şey derlemeden ve yüklemeden ASC'ye bağlanıp son TestFlight build numarasını okuyor. İlk çalıştırmada `studio.inkflowpro` için 0 döndü — uygulama kaydı yerinde, henüz yükleme yok.
+- `ASC_KEY_ID` / `ASC_ISSUER_ID` / `ASC_KEY_PATH` `~/.zshrc`'ye eklendi. Bunlar tanımlayıcı, gizli değil; `.p8` dosyası `~/.appstoreconnect/private_keys/` altında ve `.gitignore`'da `*.p8` var.
+
+### Fastfile'da kaçış hatası (kendi hatam)
+`sh` çağrısı argümanları ayrı ayrı veriyordu; fastlane her argümanı kaçışlarken `=` işaretini de kaçışlıyor ve bayrak Flutter'a `--dart-define-from-file\=config/prod.json` olarak ulaşıyordu. Derleme, **dağıtım hedefiyle ilgili tamamen yanıltıcı bir hatayla** düştü ("increase your app's minimum platform version to 15.0") — oysa hedef üç build config'inde de zaten 15.0'dı. Aynı komut elle çalıştırıldığında sorunsuz derlendi (37 MB, imzalı), yani sebep bayraktı.
+
+`sh` artık tek dize alıyor. `fastlane check` geçiyor.
+
+Ders: fastlane'in `sh`'ine argümanları ayrı ayrı vermeyin; kaçışlama bayrakları bozuyor ve ortaya çıkan hata sebebi göstermiyor.
+
+---
+
 ## 2026-09-10 — Dev veritabanı kuruldu; migration dosyaları yetkili içerikle değiştirildi
 
 ### `supabase migration fetch` — doğru araç
