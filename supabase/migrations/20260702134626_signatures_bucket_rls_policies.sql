@@ -1,3 +1,4 @@
+
 -- authenticated users (any studio) may upload/manage consent-form signature
 -- images in the 'signatures' bucket. Reads are already public via the
 -- bucket's public=true flag (getPublicUrl bypasses RLS entirely), so this
@@ -18,3 +19,4 @@ create policy "signatures_update_authenticated" on storage.objects
 create policy "signatures_delete_authenticated" on storage.objects
   for delete to authenticated
   using (bucket_id = 'signatures');
+;

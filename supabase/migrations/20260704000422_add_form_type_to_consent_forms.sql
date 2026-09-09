@@ -6,4 +6,4 @@ alter table public.consent_forms
   check (form_type in ('intake', 'guardian', 'photo_release', 'aftercare'));
 
 create unique index consent_forms_appointment_type_unique
-  on public.consent_forms (appointment_id, form_type);
+  on public.consent_forms (appointment_id, form_type);;

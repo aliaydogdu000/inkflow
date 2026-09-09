@@ -28,4 +28,4 @@ for each row
 when (new.status = 'completed'
       and old.status is distinct from 'completed'
       and new.aftercare_sent_at is null)
-execute function public.notify_appointment_completed();
+execute function public.notify_appointment_completed();;

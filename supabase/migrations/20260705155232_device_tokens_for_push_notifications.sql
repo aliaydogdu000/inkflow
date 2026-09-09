@@ -18,4 +18,4 @@ create policy device_tokens_update_own on public.device_tokens for update to aut
 create policy device_tokens_delete_own on public.device_tokens for delete to authenticated using (user_id = auth.uid());
 
 grant select, insert, update, delete on public.device_tokens to authenticated;
-grant select on public.device_tokens to service_role;
+grant select on public.device_tokens to service_role;;

@@ -69,4 +69,4 @@ revoke all on function public.remove_artist(uuid) from public, anon;
 revoke all on function public.update_artist_role(uuid, text) from public, anon;
 grant execute on function public.invite_artist(text, text) to authenticated;
 grant execute on function public.remove_artist(uuid) to authenticated;
-grant execute on function public.update_artist_role(uuid, text) to authenticated;
+grant execute on function public.update_artist_role(uuid, text) to authenticated;;

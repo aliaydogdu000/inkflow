@@ -1,3 +1,4 @@
+
 select cron.schedule(
   'send-appointment-reminders-hourly',
   '0 * * * *',
@@ -12,3 +13,4 @@ select cron.schedule(
   );
   $$
 );
+;

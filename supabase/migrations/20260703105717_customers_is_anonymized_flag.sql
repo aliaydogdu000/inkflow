@@ -1,3 +1,4 @@
+
 alter table public.customers add column if not exists is_anonymized boolean not null default false;
 
 create or replace function public.anonymize_customer(target_customer_id uuid, reason text default null)
@@ -33,3 +34,4 @@ begin
   values (caller_studio_id, target_customer_id, auth.uid(), reason);
 end;
 $$;
+;

@@ -19,4 +19,4 @@ create index if not exists idx_deletion_log_deleted_by on public.deletion_log (d
 create index if not exists idx_deletion_log_studio_id on public.deletion_log (studio_id);
 create index if not exists idx_device_tokens_user_id on public.device_tokens (user_id);
 create index if not exists idx_payments_appointment_id on public.payments (appointment_id);
-create index if not exists idx_payments_customer_id on public.payments (customer_id);
+create index if not exists idx_payments_customer_id on public.payments (customer_id);;

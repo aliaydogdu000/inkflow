@@ -6,4 +6,4 @@
 -- The existing signatures_* policies on storage.objects already grant
 -- authenticated users select/insert/update/delete on this bucket, which is what
 -- createSignedUrl needs, so flipping the flag does not break the app.
-update storage.buckets set public = false where id = 'signatures';
+update storage.buckets set public = false where id = 'signatures';;

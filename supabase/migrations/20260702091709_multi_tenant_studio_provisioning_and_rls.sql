@@ -1,3 +1,4 @@
+
 -- 1. Helper function: resolve the studio_id for the currently authenticated user.
 -- SECURITY DEFINER so it can read artists regardless of RLS on that table
 -- (avoids recursive-policy issues when used inside artists' own policies).
@@ -179,3 +180,4 @@ create policy "appointment_inks_delete" on public.appointment_inks
   for delete to authenticated using (
     exists (select 1 from public.appointments a where a.id = appointment_inks.appointment_id and a.studio_id = public.current_studio_id())
   );
+;

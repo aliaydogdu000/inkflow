@@ -6,4 +6,4 @@ alter table public.artists
 alter table public.artists
   add constraint artists_status_check check (status in ('invited', 'active'));
 
-create index if not exists artists_email_lower_idx on public.artists (lower(email));
+create index if not exists artists_email_lower_idx on public.artists (lower(email));;

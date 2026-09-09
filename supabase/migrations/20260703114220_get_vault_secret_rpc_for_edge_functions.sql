@@ -1,3 +1,4 @@
+
 -- PostgREST never exposes the `vault` schema (by design — that's the whole
 -- point of Vault). Edge Functions talk to Postgres over PostgREST via
 -- supabase-js, so they can't query vault.decrypted_secrets directly; this
@@ -13,3 +14,4 @@ $$;
 
 revoke all on function public.get_vault_secret(text) from public, anon, authenticated;
 grant execute on function public.get_vault_secret(text) to service_role;
+;

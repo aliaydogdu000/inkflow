@@ -1,3 +1,4 @@
+
 -- Written only by the create-booking-request Edge Function via the service
 -- role (which bypasses RLS), so no client-facing grants/policies at all —
 -- this table is invisible to both anon and authenticated clients.
@@ -12,3 +13,4 @@ alter table public.booking_request_log enable row level security;
 
 create index booking_request_log_lookup_idx
   on public.booking_request_log (studio_id, ip_hash, created_at);
+;

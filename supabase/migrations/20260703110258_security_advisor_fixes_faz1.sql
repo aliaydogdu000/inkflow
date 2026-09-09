@@ -1,3 +1,4 @@
+
 -- anonymize_customer must only be callable by signed-in studio owners —
 -- anon calling it would always fail (current_studio_id() is null for anon)
 -- but there's no reason to leave the attack surface open.
@@ -50,3 +51,4 @@ begin
   return new;
 end;
 $$;
+;

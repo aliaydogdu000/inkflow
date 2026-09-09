@@ -11,4 +11,4 @@ create policy tattoo_photos_insert_authenticated on storage.objects
 create policy tattoo_photos_update_authenticated on storage.objects
   for update to authenticated using (bucket_id = 'tattoo-photos');
 create policy tattoo_photos_delete_authenticated on storage.objects
-  for delete to authenticated using (bucket_id = 'tattoo-photos');
+  for delete to authenticated using (bucket_id = 'tattoo-photos');;

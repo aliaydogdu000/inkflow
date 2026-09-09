@@ -4,6 +4,28 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-10 — Dev veritabanı kuruldu; migration dosyaları yetkili içerikle değiştirildi
+
+### `supabase migration fetch` — doğru araç
+Migration dosyaları önce elle, uzak geçmiş tablosundan okunarak yazılmıştı. CLI'da tam bu iş için **`supabase migration fetch`** komutu varmış; çalıştırıldı ve 28 dosya yetkili içerikle üzerine yazıldı. Elle yazılanlarla farkın yalnızca baştaki boş satır ve sondaki noktalı virgül olduğu `diff -w -B` ile doğrulandı — içerik doğruydu, ama komut baştan bulunmalıydı.
+
+### Baseline: `supabase/baseline/schema.sql`
+Docker kurulunca `supabase db dump` çalıştı (38 KB, `public` şeması). Zincir boş bir veritabanını ayağa kaldıramadığı için — dokuz çekirdek tablo hiçbir migration'da `create table` ile yaratılmıyor — bu anlık görüntü `supabase/baseline/` altına, **migration olarak değil**, ortam kurma aracı olarak kondu. `migrations/` altına konulsaydı sonraki migration'lar çakışırdı: `add column form_type` `if not exists` içermiyor ve `add constraint` ifadeleri tekrarlanamaz.
+
+### Dev projesi kuruldu (`hjmcdvnxhhorbieguqby`)
+1. Baseline geçici bir çalışma klasöründen `db push` ile uygulandı (ana repo prod'a bağlı bırakıldı).
+2. `db dump` `storage` şemasını kapsamadığı için iki bucket (`signatures`, `tattoo-photos`, ikisi de private) ve sekiz politika elle oluşturuldu.
+3. **Aftercare tetikleyicisi dev'in kendi URL'ine çevrildi.** Dump prod URL'iyle geldiği için, düzeltilmeseydi dev'de tamamlanan bir test randevusu **gerçek müşteriye** bakım e-postası gönderecekti. Bu, dev ortamının en somut riskiydi.
+4. Migration geçmişi 28 gerçek kayıtla eşitlendi (baseline satırı silindi), böylece sonraki `db push` her iki ortamda da artımlı çalışıyor.
+5. `cron` şeması dump'a dahil olmadığı için dev'de cron işi yok — istenen de bu: dev'deki bir zamanlama prod'un hatırlatma fonksiyonunu çağırmamalı.
+
+Doğrulama: dev'de 12 tablo, 38 politika, 12 fonksiyon, 2 özel bucket, 8 storage politikası, 0 cron işi; `supabase migration list` yerel ile dev geçmişinin tamamen eşleştiğini gösteriyor.
+
+### Dev'de hâlâ eksik olanlar (kasıtlı)
+Vault secret'ları, Edge Function'ların deploy'u ve auth ayarları (SMTP, e-posta şablonları). Dev'de push veya e-posta denenecekse gerekli; yoksa Edge Function'lar zaten sessizce devre dışı kalıyor. `supabase/baseline/README.md`'de yazılı.
+
+---
+
 ## 2026-09-09 — Backend migration geçmişi repoya alındı (28 migration)
 
 `supabase db pull` bu projede çalışmadı: yerel `supabase/migrations/` boşken uzak geçmişle uyuşmadığı için `LegacyDbPullMigrationConflictError` verdi ve çözüm olarak 28 kaydı `--status reverted` ile işaretlemeyi önerdi. **Bu öneri izlenmedi**: her migration'ın SQL'inin tek kopyası o tabloda duruyordu, komutlar çalıştırılsa kalıcı olarak kaybolacaktı. `supabase db dump` de denendi, Docker gerektirdiği için (`LegacyDockerRunError`) çalışmadı.

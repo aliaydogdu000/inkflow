@@ -6,4 +6,4 @@
 create policy artists_update_owner on public.artists
 for update to authenticated
 using (studio_id = current_studio_id() and public.current_user_role() = 'owner')
-with check (studio_id = current_studio_id() and public.current_user_role() = 'owner');
+with check (studio_id = current_studio_id() and public.current_user_role() = 'owner');;

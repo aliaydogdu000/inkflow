@@ -1,3 +1,4 @@
+
 -- Audit trail for GDPR (right to erasure) / KVKK anonymization actions.
 create table public.deletion_log (
   id uuid primary key default gen_random_uuid(),
@@ -57,3 +58,4 @@ end;
 $$;
 
 grant execute on function public.anonymize_customer(uuid, text) to authenticated;
+;

@@ -1,3 +1,4 @@
+
 -- Subscription state lives on the studio (subscription is per-studio, not per-user).
 alter table public.studios
   add column if not exists subscription_status varchar not null default 'trial',
@@ -12,3 +13,4 @@ alter table public.studios
 -- Replace the blanket UPDATE grant with a column-level grant.
 revoke update on public.studios from authenticated;
 grant update (name, address, phone) on public.studios to authenticated;
+;

@@ -8,4 +8,4 @@ as $$
 $$;
 
 revoke all on function public.current_user_role() from public, anon;
-grant execute on function public.current_user_role() to authenticated;
+grant execute on function public.current_user_role() to authenticated;;

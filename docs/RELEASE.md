@@ -40,44 +40,22 @@ kaydı "reverted" işaretlemeyi önerir — bu, her migration'ın SQL'inin tek
 kopyasını siler. **O komutlar çalıştırılmamalı.** Dosyalar bunun yerine uzak
 `supabase_migrations.schema_migrations` tablosundan doğrudan yazıldı.
 
-### Dikkat: zincir boş bir veritabanını ayağa kaldıramaz
+### Dev projesi kuruldu
 
-Migration takibi, tablolar zaten oluşturulduktan sonra başlamış. Dokuz çekirdek
-tablo (`studios`, `artists`, `customers`, `appointments`, `appointment_requests`,
-`inventory`, `consent_forms`, `payments`, `appointment_inks`) hiçbir migration'da
-`create table` ile yaratılmıyor; ilk migration doğrudan `alter table` ile
-başlıyor. Dolayısıyla `supabase db push` boş bir projede ilk `alter table`
-satırında hata verir.
+Migration takibi tablolar oluşturulduktan sonra başladığı için zincir boş bir
+veritabanını ayağa kaldıramıyor: dokuz çekirdek tablo hiçbir migration'da
+`create table` ile yaratılmıyor. Dev bu yüzden migration'lardan değil,
+`supabase/baseline/schema.sql` anlık görüntüsünden kuruldu ve 28 migration
+"uygulanmış" olarak işaretlendi. Ayrıntı ve yeni bir ortam kurma adımları:
+`supabase/baseline/README.md`.
 
-Eksik olan **baseline migration**'ı üretmenin doğru yolu:
+Dev'in durumu: 12 tablo, 38 politika, 12 fonksiyon, iki özel storage bucket'ı,
+cron işi yok. `supabase migration list` yerel ile dev geçmişinin eşleştiğini
+doğruluyor.
 
-```bash
-brew install --cask docker      # db dump pg_dump'ı konteynerde çalıştırıyor
-# Docker Desktop'ı bir kez açıp çalıştırın, sonra:
-supabase link --project-ref qzchujgzsurrlgjwungd
-supabase db dump -f supabase/migrations/20260702000000_baseline_schema.sql
-```
-
-Üretilen dosya mevcut şemanın tamamını içerir; içinden yalnızca dokuz tablonun
-`create table` ifadeleri alınıp baseline olarak bırakılmalı (gerisi zaten
-sonraki migration'larda var). Sonra:
-
-```bash
-supabase link --project-ref hjmcdvnxhhorbieguqby
-supabase db push
-```
-
-Dev projesi (`hjmcdvnxhhorbieguqby`) şu an **boş** — bu adım tamamlanana kadar
-`config/dev.json` ile çalıştırılan uygulama giriş yapamaz.
-
-Bundan sonra şema değişiklikleri **önce dev'de** denenir:
-
-```bash
-supabase migration new aciklayici_ad     # supabase/migrations/ altına dosya açar
-supabase link --project-ref hjmcdvnxhhorbieguqby && supabase db push
-# doğrulandıktan sonra
-supabase link --project-ref qzchujgzsurrlgjwungd && supabase db push
-```
+**Aftercare tetikleyicisi dev'de kendi URL'ine çevrildi.** Dump prod URL'iyle
+geldiği için, düzeltilmeseydi dev'de tamamlanan bir test randevusu gerçek
+müşteriye bakım e-postası gönderecekti.
 
 ### Dev projesinde ayrıca elle yapılması gerekenler
 

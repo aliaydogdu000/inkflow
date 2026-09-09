@@ -1,3 +1,4 @@
+
 -- Slugify a studio name into a URL-safe, unique identifier for the public
 -- booking link (inkflow.app/book?studio=<slug>).
 create or replace function public.generate_studio_slug(base_name text)
@@ -55,3 +56,4 @@ update public.studios set slug = public.generate_studio_slug(name) where slug is
 
 alter table public.studios alter column slug set not null;
 alter table public.studios add constraint studios_slug_unique unique (slug);
+;
