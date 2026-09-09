@@ -68,6 +68,25 @@ platform :ios do
     UI.success("Build #{build_number} uploaded. It appears in TestFlight once Apple finishes processing.")
   end
 
+  desc "Check the App Store Connect credentials without building or uploading anything"
+  lane :verify do
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: ENV.fetch("ASC_KEY_PATH"),
+      in_house: false
+    )
+
+    build_number = latest_testflight_build_number(
+      api_key: api_key,
+      app_identifier: APP_IDENTIFIER,
+      initial_build_number: 0
+    )
+
+    UI.success("App Store Connect reachable. Latest TestFlight build for #{APP_IDENTIFIER}: #{build_number}")
+    UI.message("`fastlane beta` would upload build #{build_number + 1}.")
+  end
+
   desc "Build a release .app locally without uploading — useful to check the release build compiles and signs"
   lane :check do
     Dir.chdir(PROJECT_ROOT) do

@@ -90,14 +90,30 @@ hazır yazıldı; gerektiğinde aynı `beta` lane'i bir runner'da çalışır.
 2. **App Store Connect API anahtarı** — ASC → Users and Access → Integrations →
    Keys → `+`. Rol olarak *App Manager* yeterli. İnen `.p8` dosyası **bir kez**
    veriliyor; repo dışında güvenli bir yere koyun (`.gitignore` `*.p8` içeriyor).
-3. **Ortam değişkenleri** — `~/.zshrc`'ye:
+3. **Ortam değişkenleri** — `~/.zshrc`'ye eklendi (2026-09-10). Yeni bir makinede
+   tekrar gerekirse:
 
 ```bash
-export ASC_KEY_ID="XXXXXXXXXX"
-export ASC_ISSUER_ID="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-export ASC_KEY_PATH="$HOME/.appstoreconnect/AuthKey_XXXXXXXXXX.p8"
+export ASC_KEY_ID="24M34TQ32Y"
+export ASC_ISSUER_ID="9be9d5a7-4a1b-4a47-8e7d-fd67ca364675"
+export ASC_KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_24M34TQ32Y.p8"
 export LANG="en_US.UTF-8"   # fastlane UTF-8 locale istiyor
 ```
+
+Key ID ve Issuer ID kimlik bilgisi değil, tanımlayıcıdır; gizli olan yalnızca
+`.p8` dosyasıdır ve repoda durmaz (`.gitignore`'da `*.p8`). Dosya Apple'dan bir
+kez indirilebiliyor — kaybolursa yeni bir anahtar üretip bu üç satırı
+güncelleyin.
+
+### Kimlik doğrulamayı sınama
+
+```bash
+cd ios && fastlane verify
+```
+
+Hiçbir şey derlemez ve yüklemez; yalnızca API anahtarıyla App Store Connect'e
+bağlanıp son TestFlight build numarasını okur. Anahtar, uygulama kaydı veya
+ortam değişkenleri eksikse hata burada çıkar.
 
 ### Sürüm çıkma
 
