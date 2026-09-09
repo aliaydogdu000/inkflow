@@ -5,6 +5,27 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-10 — Uygulama ikonu
+
+Varsayılan Flutter logosu değiştirildi. Kaynak `assets/icon/app_icon.svg`; PNG'ler `rsvg-convert` ile, platform boyutları `flutter_launcher_icons` ile üretiliyor.
+
+### Tasarım
+Dönel (rotary) tipi dövme makinesi silueti, mor degrade üzerinde beyaz. Klasik bobinli makine tercih edilmedi: bobin ve armatür detayları 40 pikselde okunmaz hâle geliyor, kalem gövdeli rotary ise silueti koruyor — ayrıca modern stüdyolarda fiilen kullanılan tip bu.
+
+**İlk deneme atıldı.** İğnenin altında ayrı duran simetrik bir yay vardı; makineyle birlikte **gülen bir yüz** gibi okunuyordu ve iğne küçük boyutta tamamen kayboluyordu. İkinci sürümde iz, iğne ucundan **geçen** yükselen ve asimetrik tek bir hamleye çevrildi — hem yüz illüzyonu kalktı hem makinenin çizim yaptığı anlatılmış oldu. İğne kısaltılıp kalınlaştırıldı. 96 pikselde okunurluk ayrıca doğrulandı.
+
+### Teknik
+- iOS 1024x1024 ikonunda alfa kanalı yok (`remove_alpha_ios`); App Store alfa kabul etmiyor.
+- Android adaptive icon için ayrı bir ön plan katmanı (`app_icon_foreground.svg`) var, içerik %62'ye küçültülüp ortalandı — maske kenarlardan kırpıyor. Arka plan düz renk (`#5D17C4`).
+- 21 iOS ikonu + 5 Android mipmap + adaptive icon XML üretildi; `Contents.json`'daki 25 girdinin tamamı yerinde.
+
+### flutter_launcher_icons'ın bozduğu ayar (düzeltildi)
+Araç `ASSETCATALOG_COMPILER_APPICON_NAME` yazmayı hedeflerken, bu ayarın bulunmadığı iki **RunnerTests** yapılandırmasında yanlış anahtarı ezdi: boolean bekleyen `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` `YES` yerine `AppIcon` oldu. İki satır elle geri alındı; `project.pbxproj` commit'lenmiş hâline döndü. **İkon yeniden üretilirse bu kontrol tekrarlanmalı** — `git diff ios/Runner.xcodeproj/project.pbxproj` boş olmalı.
+
+Doğrulama: `flutter analyze` temiz, iOS ve Android derlemeleri geçiyor.
+
+---
+
 ## 2026-09-10 — App Store Connect bağlandı; Fastfile'da kaçış hatası
 
 - Uygulama kaydı ve App Store Connect API anahtarı hazır. `verify` lane'i eklendi: hiçbir şey derlemeden ve yüklemeden ASC'ye bağlanıp son TestFlight build numarasını okuyor. İlk çalıştırmada `studio.inkflowpro` için 0 döndü — uygulama kaydı yerinde, henüz yükleme yok.
