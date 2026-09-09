@@ -19,6 +19,15 @@ class ConsentFormRepository {
     return path;
   }
 
+  /// Short-lived signed URL for displaying a stored signature.
+  ///
+  /// Signatures are personal data — a customer's actual handwriting — so the
+  /// bucket is private and no public URL is ever generated, the same rule the
+  /// tattoo-photos bucket already follows.
+  Future<String> getSignatureUrl(String path) {
+    return _client.storage.from('signatures').createSignedUrl(path, 300);
+  }
+
   /// Inserts the form into the database. A unique index on
   /// (appointment_id, form_type) rejects a second form of the same template
   /// on one appointment — the UI's view-mode normally prevents this, the

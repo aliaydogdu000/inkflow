@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:signature/signature.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/models/consent_form_model.dart';
+import '../../../data/repositories/consent_form_repository.dart';
 import '../../settings/bloc/studio_bloc.dart';
 import '../bloc/consent_form_bloc.dart';
 import '../bloc/consent_form_event.dart';
@@ -283,10 +283,26 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
                     border: Border.all(color: colors.onSurfaceAt(0.1)),
                   ),
                   child: Center(
-                    child: Image.network(
-                      Supabase.instance.client.storage.from('signatures').getPublicUrl(widget.existingForm!.signaturePath!),
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => Icon(Icons.broken_image, color: colors.onSurfaceAt(0.54)),
+                    child: FutureBuilder<String>(
+                      future: context
+                          .read<ConsentFormRepository>()
+                          .getSignatureUrl(widget.existingForm!.signaturePath!),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) {
+                          return CircularProgressIndicator(
+                            color: colors.primary,
+                            strokeWidth: 2,
+                          );
+                        }
+                        return Image.network(
+                          snapshot.data!,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) => Icon(
+                            Icons.broken_image,
+                            color: colors.onSurfaceAt(0.54),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 )

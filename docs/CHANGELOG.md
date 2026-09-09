@@ -4,6 +4,29 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-09 — Güvenlik: muvafakatname imzaları herkese açıktı
+
+Backend'i repoya indirme çalışması sırasında, `signatures_bucket_rls_policies` migration'ının yorumunda fark edildi: bucket `public = true` olarak oluşturulmuştu.
+
+**Etkisi:** muvafakatname imzaları — müşterinin gerçek el yazısı imzası, yani hem kişisel veri hem hukuki belge — `getPublicUrl` ile üretilen **kalıcı ve kimlik doğrulaması gerektirmeyen** adreslerden okunabiliyordu. Public bucket'ta RLS tamamen devre dışıdır; adresi ele geçiren herkes dosyaya erişebilirdi.
+
+Aynı projede `tattoo-photos` bucket'ı doğru şekilde özel yapılmış ve 300 saniyelik imzalı URL'lerle okunuyordu; imzalar bu desenden atlanmış. Yani eksik olan bilgi değil, tutarlılıktı.
+
+Ayrıca dün yazılan `public/privacy.html` "fotoğraflar ve imzalar herkese açık olmayan özel depolama alanlarında tutulur" diyordu — bu, düzeltmeden önce **imzalar için doğru değildi**. Politikanın yanlış olmaması için metin değil, davranış düzeltildi.
+
+### Yapılanlar
+- `ConsentFormRepository.getSignatureUrl(path)` eklendi; `tattoo-photos`'takiyle aynı 300 saniyelik `createSignedUrl` desenini kullanıyor.
+- `consent_form_screen.dart` artık `getPublicUrl` yerine `FutureBuilder` + imzalı URL kullanıyor (projedeki fotoğraf gösterimiyle birebir aynı desen).
+- Migration `make_signatures_bucket_private`: `storage.buckets.public = false`. Mevcut `signatures_select_authenticated` politikası `createSignedUrl` için yeterli olduğundan uygulama akışı bozulmuyor.
+
+### Doğrulama
+Her iki bucket de artık `public = false`; `flutter analyze` temiz; iOS derlemesi geçiyor.
+
+### Kalan, daha küçük bir konu
+Storage politikaları bucket düzeyinde: `authenticated` rolündeki herkes, **hangi stüdyoda olursa olsun**, yolu bilirse iki bucket'taki dosyaları okuyabilir. Yollar UUID tabanlı olduğu için tahmin edilebilir değil, ama çok kiracılı bir üründe doğru çözüm dosya yollarını stüdyo kimliğiyle öneklemek ve politikaları buna göre daraltmaktır. Depolanmış dosyaların taşınmasını gerektirdiği için ayrı bir iş olarak bırakıldı.
+
+---
+
 ## 2026-09-09 — Tüm proje review'ü: bulgular ve düzeltmeler
 
 MVP öncesi bütün proje gözden geçirildi (83 Dart dosyası / ~12.600 satır, veritabanı, RLS, Edge Function'lar, platform yapılandırmaları).
