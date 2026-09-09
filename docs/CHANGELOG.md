@@ -4,6 +4,26 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 
 ---
 
+## 2026-09-09 — Backend migration geçmişi repoya alındı (28 migration)
+
+`supabase db pull` bu projede çalışmadı: yerel `supabase/migrations/` boşken uzak geçmişle uyuşmadığı için `LegacyDbPullMigrationConflictError` verdi ve çözüm olarak 28 kaydı `--status reverted` ile işaretlemeyi önerdi. **Bu öneri izlenmedi**: her migration'ın SQL'inin tek kopyası o tabloda duruyordu, komutlar çalıştırılsa kalıcı olarak kaybolacaktı. `supabase db dump` de denendi, Docker gerektirdiği için (`LegacyDockerRunError`) çalışmadı.
+
+Dosyalar bunun yerine uzak `supabase_migrations.schema_migrations` tablosundaki `statements` kolonundan doğrudan yazıldı. `supabase migration list` artık 28 satırın tamamında `local` ve `remote` sütunlarının eşleştiğini gösteriyor; `db pull`/`db push` bundan sonra normal çalışır.
+
+Bu, dev ortamının önkoşulu olmasının ötesinde tek başına bir risk kapatıyor: 2 Temmuz'dan bu yana yapılan tüm şema, RLS, RPC ve tetikleyici değişikliklerinin kaynağı artık yalnızca bulutta değil.
+
+### Bulunan asıl sorun: zincir boş bir veritabanını ayağa kaldıramaz
+
+Migration takibi, tablolar **zaten oluşturulduktan sonra** başlamış. Dokuz çekirdek tablo — `studios`, `artists`, `customers`, `appointments`, `appointment_requests`, `inventory`, `consent_forms`, `payments`, `appointment_inks` — hiçbir migration'da `create table` ile yaratılmıyor; ilk migration doğrudan `alter table public.customers alter column studio_id set default ...` ile başlıyor. Muhtemelen panelin tablo editöründen oluşturulmuşlar.
+
+Sonuç: `supabase db push` boş bir projede ilk `alter table` satırında patlar, yani **dev projesi henüz kurulamaz**. Eksik baseline'ı doğru üretmenin yolu `supabase db dump` (Docker gerektiriyor); elle `create table` yazmak kısıtlar, varsayılanlar ve yabancı anahtarlar bakımından sessiz sapma riski taşıdığı için tercih edilmedi. Adımlar `docs/RELEASE.md`'de.
+
+### İkinci bulgu: iki migration prod URL'ini sabit içeriyor
+
+`schedule_appointment_reminders` ve `auto_aftercare_setup`, Edge Function adresi olarak prod projesinin URL'ini gömülü tutuyor. Dev'e olduğu gibi uygulanırsa **dev'deki cron ve tetikleyici prod'un fonksiyonlarını çağırır** — yani dev'de tamamlanan bir randevu, gerçek müşteriye bakım e-postası gönderebilir. Dev'de bu ikisi atlanmalı veya URL değiştirilmelidir. `docs/RELEASE.md`'ye yazıldı.
+
+---
+
 ## 2026-09-09 — dev/prod ortamları + fastlane ile TestFlight
 
 ### Ortam ayrımı

@@ -31,25 +31,44 @@ sorun değildir.
 
 ## Veritabanı şeması
 
-Şema bu repoda `supabase/migrations/` altında versiyonlanır. **Şu an boş** —
-27 migration yalnızca prod sunucusunda kayıtlı. İlk iş olarak indirilmeli:
+Şema `supabase/migrations/` altında versiyonlanır. **28 migration indirildi** ve
+`supabase migration list` yerel ile uzak geçmişin birebir eşleştiğini doğruluyor.
+
+`supabase db pull` bu projede çalışmaz: yerel klasör boşken uzak geçmişle
+uyuşmadığı için `LegacyDbPullMigrationConflictError` verir ve çözüm olarak 28
+kaydı "reverted" işaretlemeyi önerir — bu, her migration'ın SQL'inin tek
+kopyasını siler. **O komutlar çalıştırılmamalı.** Dosyalar bunun yerine uzak
+`supabase_migrations.schema_migrations` tablosundan doğrudan yazıldı.
+
+### Dikkat: zincir boş bir veritabanını ayağa kaldıramaz
+
+Migration takibi, tablolar zaten oluşturulduktan sonra başlamış. Dokuz çekirdek
+tablo (`studios`, `artists`, `customers`, `appointments`, `appointment_requests`,
+`inventory`, `consent_forms`, `payments`, `appointment_inks`) hiçbir migration'da
+`create table` ile yaratılmıyor; ilk migration doğrudan `alter table` ile
+başlıyor. Dolayısıyla `supabase db push` boş bir projede ilk `alter table`
+satırında hata verir.
+
+Eksik olan **baseline migration**'ı üretmenin doğru yolu:
 
 ```bash
-supabase login
+brew install --cask docker      # db dump pg_dump'ı konteynerde çalıştırıyor
+# Docker Desktop'ı bir kez açıp çalıştırın, sonra:
 supabase link --project-ref qzchujgzsurrlgjwungd
-supabase db pull
+supabase db dump -f supabase/migrations/20260702000000_baseline_schema.sql
 ```
 
-`db pull` veritabanı parolasını sorar (Supabase Dashboard → Project Settings →
-Database → Reset database password ile yenileyebilirsiniz). Ürettiği migration
-dosyası commit'lenmelidir.
-
-Sonra aynı şemayı dev projesine uygula:
+Üretilen dosya mevcut şemanın tamamını içerir; içinden yalnızca dokuz tablonun
+`create table` ifadeleri alınıp baseline olarak bırakılmalı (gerisi zaten
+sonraki migration'larda var). Sonra:
 
 ```bash
 supabase link --project-ref hjmcdvnxhhorbieguqby
 supabase db push
 ```
+
+Dev projesi (`hjmcdvnxhhorbieguqby`) şu an **boş** — bu adım tamamlanana kadar
+`config/dev.json` ile çalıştırılan uygulama giriş yapamaz.
 
 Bundan sonra şema değişiklikleri **önce dev'de** denenir:
 
@@ -73,6 +92,11 @@ Migration'lar şemayı taşır ama şunları taşımaz:
   `supabase functions download <ad>` — indirildikten sonra `supabase/functions/`
   altında versiyonlanmalı.
 - **Auth ayarları:** SMTP yapılandırması, e-posta şablonları, OTP uzunluğu.
+- **Prod URL'i gömülü iki migration.** `schedule_appointment_reminders` ve
+  `auto_aftercare_setup`, Edge Function adresi olarak prod projesinin URL'ini
+  sabit içeriyor. Dev'e olduğu gibi uygulanırsa dev'deki cron ve tetikleyici
+  **prod'un** fonksiyonlarını çağırır. Dev'de bu ikisi ya atlanmalı ya da URL
+  dev projesininkiyle değiştirilmelidir.
 
 ## TestFlight'a sürüm çıkma
 
