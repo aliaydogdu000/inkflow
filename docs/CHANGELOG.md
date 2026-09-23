@@ -5,6 +5,23 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-23 — Çökme raporlama (Crashlytics)
+
+Yol haritasında Sentry yazıyordu; **Crashlytics'e çevrildi**. Firebase zaten push için kurulu ve yapılandırma dosyaları yerinde — Sentry yeni bir satıcı, yeni hesap ve yeni anahtar demekti. Aynı işi yeni bağımlılık eklemeden yapıyor.
+
+- `main.dart`: Firebase başlatma artık başarısını izliyor ve başarılıysa çökme raporlama kuruluyor. İki ayrı yakalayıcı var çünkü farklı şeyleri yakalıyorlar: `FlutterError.onError` çerçeve içindeki hatalar (build/layout/paint), `PlatformDispatcher.instance.onError` ise çerçeveye hiç ulaşmayan asenkron hatalar.
+- **Dev derlemelerinde kapalı** (`AppConfig.isProd`). Geliştirirken üretilen çökmeler gerçek testçi raporlarıyla aynı panele karışsa sayılar anlamsızlaşırdı.
+- Kurulum kendisi `try/catch` içinde: raporlama kurulumu hiçbir koşulda uygulamanın açılmasını engellemez.
+- Android: `com.google.firebase.crashlytics` Gradle eklentisi eklendi (google-services'te olduğu gibi, eklenti olmadan mapping dosyası yüklenmez ve release yığın izleri okunmaz kalır).
+- `main.dart`'taki eskimiş yorum düzeltildi: "yapılandırma dosyaları repoda değil" diyordu, ikisi de repoda.
+
+### Doğrulanmadı
+Kablolama doğru ve iki platformda da derleniyor, ama **uçtan uca gerçek bir çökmeyle denenmedi**. Crashlytics ilk veriyi aldığında Firebase konsolunda kendiliğinden etkinleşir; ilk gerçek testçi çökmesi hem özelliği hem panelin açılışını doğrulayacak.
+
+iOS'ta **native** çökmelerin sembolize edilmesi için dSYM yüklemesi gerekiyor (Xcode'a bir run script build phase'i). Eklenmedi: Dart tarafındaki hatalar yığın izini metin olarak taşıdığı için dSYM olmadan da okunabiliyor ve testçilerden beklenen asıl sinyal bu. Native sembolizasyon ayrı bir iş olarak bırakıldı.
+
+---
+
 ## 2026-09-23 — Rakip analizi ve yol haritası
 
 `tattooappy.com` tarandı ve `docs/ROADMAP.md` yazıldı.

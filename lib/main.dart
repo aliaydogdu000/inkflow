@@ -1,4 +1,7 @@
+import 'dart:ui';
+
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -44,14 +47,47 @@ Future<void> main() async {
     publishableKey: AppConfig.supabasePublishableKey,
   );
 
-  // GoogleService-Info.plist/google-services.json aren't in the repo until
-  // the user finishes their own Firebase console setup — don't let a
-  // missing/misconfigured config file crash the app before then.
+  // Config files (GoogleService-Info.plist / google-services.json) are in the
+  // repo, but a misconfigured or revoked Firebase project must still not stop
+  // the app from starting — push and crash reporting are both best-effort.
+  var firebaseReady = false;
   try {
     await Firebase.initializeApp();
+    firebaseReady = true;
   } catch (_) {}
 
+  if (firebaseReady) {
+    await _setUpCrashReporting();
+  }
+
   runApp(const InkFlowApp());
+}
+
+/// Routes uncaught errors to Crashlytics.
+///
+/// Off in dev builds on purpose: crashes produced while developing would
+/// otherwise mix into the same dashboard as real tester reports and make the
+/// numbers meaningless.
+///
+/// Two handlers are needed and they catch different things —
+/// [FlutterError.onError] covers errors thrown inside the framework (build,
+/// layout, paint), while [PlatformDispatcher.instance.onError] catches
+/// uncaught asynchronous errors that never reach the framework at all.
+Future<void> _setUpCrashReporting() async {
+  try {
+    final crashlytics = FirebaseCrashlytics.instance;
+    await crashlytics.setCrashlyticsCollectionEnabled(AppConfig.isProd);
+    if (!AppConfig.isProd) return;
+
+    FlutterError.onError = crashlytics.recordFlutterFatalError;
+
+    PlatformDispatcher.instance.onError = (error, stack) {
+      crashlytics.recordError(error, stack, fatal: true);
+      return true;
+    };
+  } catch (_) {
+    // Never let reporting setup be the thing that breaks startup.
+  }
 }
 
 class InkFlowApp extends StatelessWidget {
