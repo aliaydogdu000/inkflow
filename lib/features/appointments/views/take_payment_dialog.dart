@@ -33,7 +33,11 @@ class _TakePaymentDialogState extends State<TakePaymentDialog> {
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      final amount = double.tryParse(_amountController.text.trim()) ?? 0.0;
+      // Turkish keyboards give a decimal comma, and every other money form
+      // in the app normalises it. Without this "1500,50" parsed as null and
+      // a 0.00 payment was recorded with no warning at all.
+      final normalized = _amountController.text.trim().replaceAll(',', '.');
+      final amount = double.parse(normalized);
       
       final payment = PaymentModel(
         appointmentId: widget.appointment.id,
@@ -78,96 +82,112 @@ class _TakePaymentDialogState extends State<TakePaymentDialog> {
         padding: const EdgeInsets.all(24),
         child: Form(
           key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.takePayment,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.onSurface),
-              ),
-              const SizedBox(height: 24),
-              // Amount
-              TextFormField(
-                controller: _amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: TextStyle(color: colors.onSurface),
-                decoration: InputDecoration(
-                  labelText: l10n.amount,
-                  labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                  prefixIcon: Icon(currency.icon, color: colors.onSurfaceAt(0.54)),
-                  filled: true,
-                  fillColor: colors.onSurfaceAt(0.05),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+          // Dialog adds MediaQuery.viewInsets to its own padding, so the
+          // keyboard roughly halves the height available here. Without a
+          // scroll view the Save button is unreachable while typing the
+          // amount — which is the only time this dialog is ever open.
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.takePayment,
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.onSurface),
                 ),
-                validator: (v) => v == null || v.isEmpty ? '*' : null,
-              ),
-              const SizedBox(height: 16),
-              // Payment Type
-              DropdownButtonFormField<String>(
-                initialValue: _paymentType,
-                dropdownColor: colors.surfaceContainerHighest,
-                style: TextStyle(color: colors.onSurface),
-                decoration: InputDecoration(
-                  labelText: l10n.paymentType,
-                  labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                  filled: true,
-                  fillColor: colors.onSurfaceAt(0.05),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                ),
-                items: [
-                  DropdownMenuItem(value: 'full', child: Text(l10n.fullPayment)),
-                  DropdownMenuItem(value: 'deposit', child: Text(l10n.deposit)),
-                ],
-                onChanged: (val) {
-                  if (val != null) setState(() => _paymentType = val);
-                },
-              ),
-              const SizedBox(height: 16),
-              // Payment Method
-              DropdownButtonFormField<String>(
-                initialValue: _paymentMethod,
-                dropdownColor: colors.surfaceContainerHighest,
-                style: TextStyle(color: colors.onSurface),
-                decoration: InputDecoration(
-                  labelText: l10n.paymentMethod,
-                  labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                  filled: true,
-                  fillColor: colors.onSurfaceAt(0.05),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                ),
-                items: [
-                  DropdownMenuItem(value: 'cash', child: Text(l10n.cash)),
-                  DropdownMenuItem(value: 'credit_card', child: Text(l10n.creditCard)),
-                ],
-                onChanged: (val) {
-                  if (val != null) setState(() => _paymentMethod = val);
-                },
-              ),
-              const SizedBox(height: 32),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
-                    ),
+                const SizedBox(height: 24),
+                // Amount
+                TextFormField(
+                  controller: _amountController,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  style: TextStyle(color: colors.onSurface),
+                  decoration: InputDecoration(
+                    labelText: l10n.amount,
+                    labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+                    prefixIcon: Icon(currency.icon, color: colors.onSurfaceAt(0.54)),
+                    filled: true,
+                    fillColor: colors.onSurfaceAt(0.05),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: colors.secondary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  // Was `v.isEmpty ? '*' : null`, which let any text through:
+                  // the parse below then silently produced 0.00.
+                  validator: (value) {
+                    final raw = value?.trim().replaceAll(',', '.') ?? '';
+                    if (raw.isEmpty) return l10n.validationAmountRequired;
+                    final parsed = double.tryParse(raw);
+                    if (parsed == null || parsed <= 0) {
+                      return l10n.validationAmountInvalid;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                // Payment Type
+                DropdownButtonFormField<String>(
+                  initialValue: _paymentType,
+                  dropdownColor: colors.surfaceContainerHighest,
+                  style: TextStyle(color: colors.onSurface),
+                  decoration: InputDecoration(
+                    labelText: l10n.paymentType,
+                    labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+                    filled: true,
+                    fillColor: colors.onSurfaceAt(0.05),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                  ),
+                  items: [
+                    DropdownMenuItem(value: 'full', child: Text(l10n.fullPayment)),
+                    DropdownMenuItem(value: 'deposit', child: Text(l10n.deposit)),
+                  ],
+                  onChanged: (val) {
+                    if (val != null) setState(() => _paymentType = val);
+                  },
+                ),
+                const SizedBox(height: 16),
+                // Payment Method
+                DropdownButtonFormField<String>(
+                  initialValue: _paymentMethod,
+                  dropdownColor: colors.surfaceContainerHighest,
+                  style: TextStyle(color: colors.onSurface),
+                  decoration: InputDecoration(
+                    labelText: l10n.paymentMethod,
+                    labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+                    filled: true,
+                    fillColor: colors.onSurfaceAt(0.05),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                  ),
+                  items: [
+                    DropdownMenuItem(value: 'cash', child: Text(l10n.cash)),
+                    DropdownMenuItem(value: 'credit_card', child: Text(l10n.creditCard)),
+                  ],
+                  onChanged: (val) {
+                    if (val != null) setState(() => _paymentMethod = val);
+                  },
+                ),
+                const SizedBox(height: 32),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
                       ),
-                      onPressed: _submit,
-                      child: Text(l10n.save, style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold)),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: colors.secondary,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        onPressed: _submit,
+                        child: Text(l10n.save, style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

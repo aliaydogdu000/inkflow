@@ -222,9 +222,13 @@ class _LoginScreenState extends State<LoginScreen>
                       ),
                       const SizedBox(height: 24),
 
-                      // Register link
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      // Register link. Wrap, not Row: the prompt and the
+                      // link are both fixed-width, so a narrow phone or
+                      // larger text overflows the row (the register screen's
+                      // twin of this is tighter still).
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             l10n.noAccountPrompt,

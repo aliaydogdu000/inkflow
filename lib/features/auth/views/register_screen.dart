@@ -240,9 +240,13 @@ class _RegisterScreenState extends State<RegisterScreen>
                       ),
                       const SizedBox(height: 24),
 
-                      // Back to login
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      // Back to login. Wrap, not Row: the prompt and the
+                      // link are both fixed-width, and "Zaten hesabınız var
+                      // mı? Giriş Yap" only just fits a 320pt phone — one
+                      // notch of Dynamic Type pushes it over.
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             l10n.hasAccountPrompt,

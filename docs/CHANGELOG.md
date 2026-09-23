@@ -5,6 +5,60 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-24 — Sıfır lira kaydeden tahsilat ve giriş ekranlarındaki taşma
+
+Beşinci tur: kimlik doğrulama ekranları ve tahsilat diyaloğu. Bu turun iki
+bulgusundan biri paranın kendisiyle ilgili.
+
+### "1500,50" yazınca 0,00 TL kaydediliyordu
+`take_payment_dialog.dart` tutarı `double.tryParse(text) ?? 0.0` ile
+okuyordu — virgülü noktaya çevirmeden. Türkçe klavyenin ondalık ayracı
+virgül, yani "1500,50" `null` dönüyor, `?? 0.0` devreye giriyor ve
+**sıfır liralık bir ödeme sessizce kaydediliyordu.** Diyalog kapanıyor,
+hata gösterilmiyor; stüdyo sahibinin fark etmesinin tek yolu raporlara
+bakmak.
+
+Doğrulayıcı da bunu yakalamıyordu, çünkü tamamı şuydu:
+`(v) => v == null || v.isEmpty ? '*' : null` — boş olmayan her metin
+geçiyor, mesaj olarak da yerelleştirilmemiş bir yıldız.
+
+Projede zaten doğru desen üç yerde vardı (`expenses_view`,
+`calendar_screen`, `services_screen`): virgülü çevir, parse et, pozitif
+olduğunu doğrula. Tahsilat diyaloğu tek istisnaydı. Tüm `double.parse`
+çağrıları tarandı, başka istisna yok.
+
+### Aynı diyalogda kaydırma da yoktu
+Üçüncü kez aynı desen. `Dialog` kendi padding'ine `viewInsets` ekliyor,
+yani klavye açıkken yükseklik neredeyse yarıya iniyor — ve bu diyalog
+zaten yalnızca klavye açıkken kullanılıyor. Kaydet düğmesi ekranın altında
+kalıyordu. `SingleChildScrollView`.
+
+### Giriş ve kayıt ekranlarının alt satırı
+"Hesabınız yok mu? Kayıt Ol" ve "Zaten hesabınız var mı? Giriş Yap" —
+ikisi de esnek olmayan iki `Text`'ten oluşan bir `Row`'du. 320pt'de kayıt
+ekranındaki çift gerçek fontla ~241px alan kaplıyor, mevcut genişlik
+264px: varsayılan boyutta sığıyor ama Dynamic Type'ın bir kademesi taşırmaya
+yetiyor. İkisi de `Wrap`.
+
+### Şifre sıfırlama akışı teste alındı
+İki adımlı ve bloc durumuna göre değişiyor, yani sessizce bozulabilecek
+cinsten. Özellikle kod uzunluğu doğrulaması sabitlendi: Supabase'in e-posta
+OTP uzunluğu proje ayarı (6-10) ve bir kez uygulamada 6, sunucuda 8'ken
+her sıfırlama başarısız olmuştu. Test 6, 8 ve 10 haneyi kabul ettiğini,
+5 haneyi reddettiğini doğruluyor.
+
+### Bir ölçüm notu
+Tahsilat diyaloğunun klavyeli testi 320pt yerine 375pt'de çalışıyor. 320'de
+taşan tek şey `DropdownButtonFormField`'in kendi iç satırı ve sebebi
+`flutter_test`'in her karakteri tam em karesi çizmesi — "Kredi Kartı"
+gerçeğin iki katı genişlikte ölçülüyor. Bu bir ölçüm eseri, uygulamada
+değiştirilecek bir şey değil; testin yorumunda da böyle yazıyor.
+
+Toplam 78 test (60 → 78).
+
+
+
+
 ## 2026-09-24 — Türkçe harf hataları, ödeme duvarı ve iki yasal 404
 
 Dördüncü tur. Bu kez test edilmemiş dört ekran (onam formu, ayarlar, ödeme
