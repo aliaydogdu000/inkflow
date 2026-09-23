@@ -240,9 +240,15 @@ class _InkCard extends StatelessWidget {
                   children: [
                     Icon(Icons.numbers, size: 14, color: colors.onSurfaceAt(0.54)),
                     const SizedBox(width: 4),
-                    Text(
-                      "${l10n.lotNumber}: ${item.lotNumber ?? l10n.notSpecified}",
-                      style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 13),
+                    // Esnek: lot numarası ve etiketi birlikte uzun ve sabit
+                    // genişlikteyken dar telefonda satırı taşırıyordu.
+                    Expanded(
+                      child: Text(
+                        "${l10n.lotNumber}: ${item.lotNumber ?? l10n.notSpecified}",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 13),
+                      ),
                     ),
                   ],
                 ),
@@ -251,12 +257,16 @@ class _InkCard extends StatelessWidget {
                   children: [
                     Icon(Icons.date_range, size: 14, color: colors.onSurfaceAt(0.54)),
                     const SizedBox(width: 4),
-                    Text(
-                      "${l10n.expirationDate}: ${item.expirationDate != null ? DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(item.expirationDate!) : l10n.notSpecified}",
-                      style: TextStyle(
-                        color: isExpired ? colors.error : colors.onSurfaceAt(0.7),
-                        fontSize: 13,
-                        fontWeight: isExpired ? FontWeight.bold : FontWeight.normal,
+                    Expanded(
+                      child: Text(
+                        "${l10n.expirationDate}: ${item.expirationDate != null ? DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(item.expirationDate!) : l10n.notSpecified}",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isExpired ? colors.error : colors.onSurfaceAt(0.7),
+                          fontSize: 13,
+                          fontWeight: isExpired ? FontWeight.bold : FontWeight.normal,
+                        ),
                       ),
                     ),
                   ],

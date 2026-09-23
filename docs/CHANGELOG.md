@@ -5,6 +5,37 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-24 — Aynı mercek eski ekranlara: ödeme ve envanter kartları
+
+Üçüncü tur. Ödemeler, personel ve envanter ekranları da dar telefonda
+sınandı. Personel ekranı temiz çıktı; diğer ikisi aynı deseni taşıyordu.
+
+- **Ödeme kartı**: tür rozeti ve ödeme yöntemi etiketi sabit genişlikte bir
+  `Row`'daydı. `Wrap`'e çevrildi — sığmadıklarında alt alta geçiyorlar.
+- **Mürekkep kartı**: lot numarası ve son kullanma tarihi satırları
+  ikonlarının yanında sabit genişlikteydi ve epey taşıyorlardı. `Expanded` +
+  ellipsis.
+
+Bu iki ekran da #3-#6b ile değişmedi; bulgular önceden de oradaydı.
+
+### Testin kendi tuzağı
+Yardımcı fonksiyonun parametresi `List<BlocProvider>` olarak yazılmıştı. Tip
+argümanı olmayan `BlocProvider`, `BlocProvider<dynamic>` demek — bloc'lar
+yanlış tiple kaydoluyor ve her `context.read<PaymentBloc>()` başarısız
+oluyordu. Doğru tip `SingleChildWidget` ama o `provider` paketinde ve bu
+proje ona doğrudan bağımlı değil, o yüzden sağlayıcılar yerinde kuruluyor.
+Ekranlar zaten patladığı için fark edildi; patlamasalardı "hiçbir şeyi test
+etmediği için geçen" testler olurlardı.
+
+Toplam 23 test.
+
+### Not
+`inventory_screen.dart`'ta 'Expired'/'Expiring' metinleri l10n'dan değil,
+gömülü İngilizce. Bu turda dokunulmadı.
+
+---
+
+
 ## 2026-09-24 — Testler genişletildi; formlar kaydırılamıyordu
 
 Bir önceki turun yöntemi işe yaradığı için aynı mercek kullanılan ekranlara

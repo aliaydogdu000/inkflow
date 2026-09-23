@@ -191,7 +191,13 @@ class _PaymentCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Row(
+                // Wrap, not Row: tür rozeti sabit genişlikte ve yöntem
+                // etiketi yanındayken dar telefonda satır taşıyordu.
+                // Sığmadıklarında alt alta geçiyorlar.
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -210,7 +216,6 @@ class _PaymentCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
                     Text(
                       methodText,
                       style: TextStyle(color: colors.onSurfaceAt(0.54), fontSize: 13),
