@@ -5,6 +5,24 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-23 — Kaynak etiketleme (#6b) + Edge Function kaynakları repoya alındı
+
+#6a ve P2'nin işe yarayıp yaramadığını **ölçen** madde. Booking linki Instagram biyografisine, WhatsApp'a ve QR koda konuyor ama hangisinin gerçekten talep getirdiği bilinmiyordu — bu olmadan "Instagram entegrasyonu" gibi pahalı bir işe girmek körlemesine yatırım olurdu.
+
+- `appointment_requests.source` kolonu. **Check constraint yok, uzunluk sınırı var**: kanallar zamanla değişir ve kısıtlı bir liste her yeni kanalda migration gerektirirdi.
+- `booking.html` `?src=` parametresini okuyup gönderiyor.
+- Edge Function değeri **temizliyor**: küçük harfe çeviriyor, `[a-z0-9_-]` dışındaki her şeyi atıyor, 40 karaktere kesiyor. Burası kimlik doğrulamasız bir uç nokta, gelen veri hiçbir koşulda ham geçmemeli.
+- `BookingLinkScreen`'e kanal seçici (Genel / Instagram / WhatsApp / QR). Seçim **QR kodu da etiketliyor** — kod dükkânda okutuluyor, yani ayrı bir kanal.
+- Inbox kartında kanal rozeti; yalnızca etiketli taleplerde görünüyor, eski kayıtlar olduğu gibi kalıyor.
+
+### Edge Function kaynakları artık repoda
+`create-booking-request` şimdiye kadar yalnızca deploy edilmiş hâlde vardı, kaynağı hiçbir yerde versiyonlanmıyordu. `supabase/functions/create-booking-request/` altına alındı (`index.ts` + `fcm.ts`) ve güncel sürüm CLI ile oradan deploy edildi. Kalan üç fonksiyon (`get-studio-info`, `send-appointment-reminders`, `send-aftercare`) hâlâ yalnızca bulutta.
+
+### Doğrulandı
+Gerçek bir çağrıyla uçtan uca test edildi. Bilerek kötü bir değer gönderildi (`Instagram!! <script>`), veritabanına `instagramscript` olarak düştü — temizleme çalışıyor. Test kaydı silindi. `flutter analyze` temiz, iki platform da derleniyor.
+
+---
+
 ## 2026-09-23 — Booking linkini paylaşma (#6a) + booking sayfası büyüme döngüsü (P2)
 
 ### Uygulama tarafı (#6a)

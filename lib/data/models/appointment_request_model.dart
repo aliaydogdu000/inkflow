@@ -10,6 +10,10 @@ class AppointmentRequestModel extends Equatable {
   final DateTime? preferredDate;
   final String status;
   final String? photoPath;
+
+  /// Hangi kanaldan geldiği (instagram, whatsapp, qr…). Link ?src= ile
+  /// etiketlenmediyse null.
+  final String? source;
   final DateTime? createdAt;
 
   const AppointmentRequestModel({
@@ -22,6 +26,7 @@ class AppointmentRequestModel extends Equatable {
     this.preferredDate,
     this.status = 'pending',
     this.photoPath,
+    this.source,
     this.createdAt,
   });
 
@@ -38,6 +43,7 @@ class AppointmentRequestModel extends Equatable {
           : null,
       status: json['status'] as String? ?? 'pending',
       photoPath: json['photo_path'] as String?,
+      source: json['source'] as String?,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String).toLocal()
           : null,
@@ -69,6 +75,7 @@ class AppointmentRequestModel extends Equatable {
     DateTime? preferredDate,
     String? status,
     String? photoPath,
+    String? source,
     DateTime? createdAt,
   }) {
     return AppointmentRequestModel(
@@ -81,6 +88,7 @@ class AppointmentRequestModel extends Equatable {
       preferredDate: preferredDate ?? this.preferredDate,
       status: status ?? this.status,
       photoPath: photoPath ?? this.photoPath,
+      source: source ?? this.source,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -95,7 +103,7 @@ class AppointmentRequestModel extends Equatable {
         tattooDescription,
         preferredDate,
         status,
-        photoPath,
+        photoPath, source,
         createdAt,
       ];
 }

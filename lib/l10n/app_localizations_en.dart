@@ -513,6 +513,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Share this link so customers can request an appointment themselves. It works well in your Instagram bio; the QR code is handy in the studio or on a card.';
 
   @override
+  String get bookingChannelPrompt => 'Where will you share it?';
+
+  @override
+  String get bookingChannelGeneral => 'General';
+
+  @override
+  String get bookingChannelInstagram => 'Instagram';
+
+  @override
+  String get bookingChannelWhatsapp => 'WhatsApp';
+
+  @override
+  String get bookingChannelQr => 'QR code';
+
+  @override
+  String inboxSourceLabel(String source) {
+    return 'via $source';
+  }
+
+  @override
   String get bookingLinkCopyForBio => 'Copy link';
 
   @override

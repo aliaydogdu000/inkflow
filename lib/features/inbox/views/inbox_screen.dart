@@ -346,6 +346,28 @@ class InboxScreen extends StatelessWidget {
                             ),
                           ),
                         ),
+                        // Kanal rozeti: yalnızca link ?src= ile etiketlenmişse
+                        // görünüyor, eski talepler ve etiketsiz linkler
+                        // olduğu gibi kalıyor.
+                        if (request.source != null) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: colors.secondary.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              l10n.inboxSourceLabel(request.source!),
+                              style: TextStyle(
+                                color: colors.secondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                     if (request.customerPhone != null || request.customerEmail != null) ...[

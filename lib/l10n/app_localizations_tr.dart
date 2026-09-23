@@ -512,6 +512,26 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu linki paylaşın, müşteriler randevu talebini kendileri oluştursun. Instagram biyografisinde iyi çalışıyor; QR kod ise dükkânda veya kartvizitte işe yarıyor.';
 
   @override
+  String get bookingChannelPrompt => 'Nerede paylaşacaksınız?';
+
+  @override
+  String get bookingChannelGeneral => 'Genel';
+
+  @override
+  String get bookingChannelInstagram => 'Instagram';
+
+  @override
+  String get bookingChannelWhatsapp => 'WhatsApp';
+
+  @override
+  String get bookingChannelQr => 'QR kod';
+
+  @override
+  String inboxSourceLabel(String source) {
+    return '$source üzerinden';
+  }
+
+  @override
   String get bookingLinkCopyForBio => 'Linki kopyala';
 
   @override

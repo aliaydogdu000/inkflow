@@ -258,6 +258,13 @@
 
   var params = new URLSearchParams(window.location.search);
   var slug = (params.get('studio') || '').trim();
+
+  // Hangi kanaldan gelindiği. Stüdyo linki Instagram biyografisine, WhatsApp'a
+  // veya QR koda ayrı ayrı ?src= ile koyuyor; hangisinin gerçekten talep
+  // getirdiğini ölçmek için. Sunucu tarafı ayrıca temizliyor ve kısaltıyor,
+  // burası yalnızca ilk süzgeç.
+  var source = (params.get('src') || '').trim().toLowerCase()
+    .replace(/[^a-z0-9_-]/g, '').slice(0, 40);
   var form = document.getElementById('bookingForm');
   var messageEl = document.getElementById('message');
   var submitBtn = document.getElementById('submitBtn');
@@ -341,7 +348,8 @@
       tattoo_description: document.getElementById('description').value.trim(),
       preferred_date: document.getElementById('preferredDate').value,
       website: document.getElementById('website').value,
-      photo_base64: photoBase64
+      photo_base64: photoBase64,
+      source: source || null
     };
 
     fetch(FUNCTIONS_BASE + '/create-booking-request', {

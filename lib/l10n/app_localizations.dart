@@ -1058,6 +1058,42 @@ abstract class AppLocalizations {
   /// **'Share this link so customers can request an appointment themselves. It works well in your Instagram bio; the QR code is handy in the studio or on a card.'**
   String get bookingLinkExplain;
 
+  /// No description provided for @bookingChannelPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Where will you share it?'**
+  String get bookingChannelPrompt;
+
+  /// No description provided for @bookingChannelGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get bookingChannelGeneral;
+
+  /// No description provided for @bookingChannelInstagram.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram'**
+  String get bookingChannelInstagram;
+
+  /// No description provided for @bookingChannelWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get bookingChannelWhatsapp;
+
+  /// No description provided for @bookingChannelQr.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get bookingChannelQr;
+
+  /// No description provided for @inboxSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'via {source}'**
+  String inboxSourceLabel(String source);
+
   /// No description provided for @bookingLinkCopyForBio.
   ///
   /// In en, this message translates to:
