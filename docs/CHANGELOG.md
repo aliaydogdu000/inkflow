@@ -5,6 +5,22 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-23 — Rakip analizi ve yol haritası
+
+`tattooappy.com` tarandı ve `docs/ROADMAP.md` yazıldı.
+
+**Bulgu: rakibin ürünü yok.** Tek eylem bekleme listesi; giriş, uygulama, mağaza bağlantısı yok, üç fiyat paketi de ₺0 "yakında". Sitede değiştirilmemiş şablon artıkları var (`hello@startus.com`, `hello@prismo.com`, bekleme sayfasında şablonun ürün adı "Wait"), sosyal linkler profil değil site ana sayfaları, footer'daki SSS ve Referanslar bölümleri sayfada yok, kullanıcı sayısı kendi içinde çelişiyor (30+ beta / 300k users). Özellik listeleri teslim edilmiş yetenek değil, vaat.
+
+**Buradan çıkan gerçek eksiklerimiz:** gider takibi (yalnızca gelir var), sanatçı komisyon oranı (hiç yok), müşteri borç/alacak görünümü, hizmet/fiyat kataloğu, Instagram/WhatsApp kanalı, çift yönlü mesajlaşma, çoklu şube.
+
+**Doğrulanan artılarımız:** native mobil uygulama (onlarınki "mobil uyum" = responsive web), muvafakatname + imza, envanter/mürekkep takibi, public booking sayfası, KVKK uyumu — bu dördü rakibin listesinde hiç geçmiyor; gizlilik politikalarında KVKK kelimesi dahi yok.
+
+**Ürün dışı eksik:** pazarlamada onlar önde. Cilalı bir açılış sayfaları var ve e-posta topluyorlar; bizim tanıtım yüzeyimiz yok. Yol haritasına ayrı bir pazarlama izi eklendi — en yüksek getiri/emek oranlı madde, zaten sahip olduğumuz booking sayfasını büyüme kanalına çevirmek (1 saat).
+
+Yönlendirici ilke olarak "en büyük özellik" değil "zamanlama avantajını en hızlı nakde çeviren" sırası benimsendi: rakip bekleme listesi toplarken bizim çalışan uygulamamız var ve bu avantaj bekleyerek korunmuyor.
+
+---
+
 ## 2026-09-10 — İlk TestFlight sürümü yüklendi (build 1)
 
 `fastlane beta` çalıştı; sürüm 1.0.0, build 1 TestFlight'ta. Doğrulama: `fastlane verify` artık son build'i 1 olarak okuyor ve bir sonraki yüklemenin 2 olacağını söylüyor.
