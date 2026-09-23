@@ -17,6 +17,10 @@ class AppointmentModel extends Equatable {
   /// Bu randevu için anlaşılan toplam tutar.
   /// Null = henüz konuşulmadı; 0 ise "ücretsiz" demek, ikisi aynı şey değil.
   final double? price;
+
+  /// Katalogdaki hizmete bağ. Hizmet silinirse null olur; tutar zaten
+  /// [price]'a kopyalandığı için geçmiş randevu bozulmaz.
+  final String? serviceId;
   /// Storage path of the single tattoo reference photo (tattoo-photos bucket).
   final String? photoPath;
   final DateTime? createdAt;
@@ -34,6 +38,7 @@ class AppointmentModel extends Equatable {
     this.status = 'pending',
     this.notes,
     this.price,
+    this.serviceId,
     this.photoPath,
     this.createdAt,
     this.customer,
@@ -62,6 +67,7 @@ class AppointmentModel extends Equatable {
       status: json['status'] as String? ?? 'pending',
       notes: json['notes'] as String?,
       price: (json['price'] as num?)?.toDouble(),
+      serviceId: json['service_id'] as String?,
       photoPath: json['photo_path'] as String?,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
@@ -111,6 +117,7 @@ class AppointmentModel extends Equatable {
     if (artistId != null) data['artist_id'] = artistId;
     if (notes != null) data['notes'] = notes;
     if (price != null) data['price'] = price;
+    if (serviceId != null) data['service_id'] = serviceId;
     if (photoPath != null) data['photo_path'] = photoPath;
     if (createdAt != null) data['created_at'] = createdAt!.toUtc().toIso8601String();
     return data;
@@ -125,6 +132,7 @@ class AppointmentModel extends Equatable {
     String? status,
     String? notes,
     double? price,
+    String? serviceId,
     String? photoPath,
     DateTime? createdAt,
     CustomerModel? customer,
@@ -141,6 +149,7 @@ class AppointmentModel extends Equatable {
       status: status ?? this.status,
       notes: notes ?? this.notes,
       price: price ?? this.price,
+      serviceId: serviceId ?? this.serviceId,
       photoPath: photoPath ?? this.photoPath,
       createdAt: createdAt ?? this.createdAt,
       customer: customer ?? this.customer,
@@ -160,6 +169,7 @@ class AppointmentModel extends Equatable {
         status,
         notes,
         price,
+        serviceId,
         photoPath,
         createdAt,
         customer,

@@ -1472,6 +1472,108 @@ abstract class AppLocalizations {
   /// **'No outstanding balance'**
   String get balanceSettled;
 
+  /// No description provided for @settingsServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services & Prices'**
+  String get settingsServices;
+
+  /// No description provided for @settingsServicesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price list used on new appointments'**
+  String get settingsServicesSubtitle;
+
+  /// No description provided for @servicesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No services yet. Add the work you offer so prices fill in automatically on new appointments.'**
+  String get servicesEmpty;
+
+  /// No description provided for @serviceAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Service'**
+  String get serviceAdd;
+
+  /// No description provided for @serviceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Service'**
+  String get serviceEdit;
+
+  /// No description provided for @serviceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Service name'**
+  String get serviceName;
+
+  /// No description provided for @serviceNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Service name is required'**
+  String get serviceNameRequired;
+
+  /// No description provided for @servicePriceOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Default price (optional)'**
+  String get servicePriceOptional;
+
+  /// No description provided for @servicePriceVaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Price varies'**
+  String get servicePriceVaries;
+
+  /// No description provided for @serviceDurationOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration in minutes (optional)'**
+  String get serviceDurationOptional;
+
+  /// No description provided for @serviceDurationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String serviceDurationMinutes(int minutes);
+
+  /// No description provided for @serviceActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get serviceActivate;
+
+  /// No description provided for @serviceDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get serviceDeactivate;
+
+  /// No description provided for @serviceDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Service'**
+  String get serviceDeleteTitle;
+
+  /// No description provided for @serviceDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The service will be removed from the picker. Past appointments keep their recorded price.'**
+  String get serviceDeleteConfirm;
+
+  /// No description provided for @appointmentService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service (optional)'**
+  String get appointmentService;
+
+  /// No description provided for @appointmentServiceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No service'**
+  String get appointmentServiceNone;
+
   /// No description provided for @financeNoPayments.
   ///
   /// In en, this message translates to:

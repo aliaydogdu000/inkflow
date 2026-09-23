@@ -727,6 +727,62 @@ class AppLocalizationsTr extends AppLocalizations {
   String get balanceSettled => 'Bekleyen borç yok';
 
   @override
+  String get settingsServices => 'Hizmetler ve Fiyatlar';
+
+  @override
+  String get settingsServicesSubtitle =>
+      'Yeni randevularda kullanılan fiyat listesi';
+
+  @override
+  String get servicesEmpty =>
+      'Henüz hizmet yok. Yaptığınız işleri ekleyin, yeni randevularda fiyat kendiliğinden dolsun.';
+
+  @override
+  String get serviceAdd => 'Hizmet Ekle';
+
+  @override
+  String get serviceEdit => 'Hizmeti Düzenle';
+
+  @override
+  String get serviceName => 'Hizmet adı';
+
+  @override
+  String get serviceNameRequired => 'Hizmet adı gerekli';
+
+  @override
+  String get servicePriceOptional => 'Varsayılan fiyat (isteğe bağlı)';
+
+  @override
+  String get servicePriceVaries => 'Fiyat değişken';
+
+  @override
+  String get serviceDurationOptional => 'Süre, dakika (isteğe bağlı)';
+
+  @override
+  String serviceDurationMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String get serviceActivate => 'Aktifleştir';
+
+  @override
+  String get serviceDeactivate => 'Pasifleştir';
+
+  @override
+  String get serviceDeleteTitle => 'Hizmeti Sil';
+
+  @override
+  String get serviceDeleteConfirm =>
+      'Hizmet seçiciden kaldırılacak. Geçmiş randevular kayıtlı fiyatlarını korur.';
+
+  @override
+  String get appointmentService => 'Hizmet (isteğe bağlı)';
+
+  @override
+  String get appointmentServiceNone => 'Hizmet yok';
+
+  @override
   String get financeNoPayments => 'Henüz ödeme yok';
 
   @override

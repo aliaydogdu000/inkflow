@@ -7,6 +7,8 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/services/analytics_service.dart';
+import '../../../data/models/service_model.dart';
+import '../../settings/bloc/service_bloc.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/appointment_model.dart';
 import '../../../data/models/customer_model.dart';
@@ -994,6 +996,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   final _priceController = TextEditingController();
   String? _selectedCustomerId;
   String? _selectedArtistId;
+  String? _selectedServiceId;
   TimeOfDay? _selectedTime;
   Uint8List? _photoBytes;
 
@@ -1002,6 +1005,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
     super.initState();
     // Ensure customers are loaded
     context.read<CustomerBloc>().add(const LoadCustomers());
+    context.read<ServiceBloc>().add(const LoadServices());
   }
 
   @override
@@ -1056,6 +1060,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
         artistId: _selectedArtistId,
         appointmentDate: appointmentDateTime,
         notes: _notesController.text.trim(),
+        serviceId: _selectedServiceId,
         // Virgüllü giriş Türkçe klavyenin varsayılanı; boş bırakılırsa null
         // kalır ("henüz konuşulmadı"), 0 yazmakla aynı şey değil.
         price: double.tryParse(
@@ -1249,6 +1254,63 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
               ),
             ),
             const SizedBox(height: 16),
+            // Hizmet seçimi fiyatı dolduruyor; kullanıcı yine de elle
+            // değiştirebiliyor (indirim, ek iş).
+            BlocBuilder<ServiceBloc, ServiceState>(
+              builder: (context, serviceState) {
+                final services = serviceState is ServiceLoaded
+                    ? serviceState.active
+                    : const <ServiceModel>[];
+                if (services.isEmpty) return const SizedBox.shrink();
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: DropdownButtonFormField<String?>(
+                    initialValue: _selectedServiceId,
+                    isExpanded: true,
+                    style: TextStyle(color: colors.onSurface),
+                    decoration: InputDecoration(
+                      labelText: l10n.appointmentService,
+                      labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+                      prefixIcon: Icon(Icons.design_services_outlined,
+                          color: colors.onSurfaceAt(0.54)),
+                      filled: true,
+                      fillColor: colors.onSurfaceAt(0.05),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    items: [
+                      DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text(l10n.appointmentServiceNone),
+                      ),
+                      ...services.map(
+                        (service) => DropdownMenuItem<String?>(
+                          value: service.id,
+                          child: Text(service.name,
+                              overflow: TextOverflow.ellipsis),
+                        ),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      setState(() => _selectedServiceId = value);
+                      final picked = services
+                          .where((service) => service.id == value)
+                          .firstOrNull;
+                      // Yalnızca alan boşken dolduruluyor: kullanıcının elle
+                      // girdiği tutarı hizmet değişiminde ezmek istemiyoruz.
+                      if (picked?.price != null &&
+                          _priceController.text.trim().isEmpty) {
+                        _priceController.text =
+                            picked!.price!.toStringAsFixed(0);
+                      }
+                    },
+                  ),
+                );
+              },
+            ),
             // Anlaşılan tutar: borç/alacak görünümünün kaynağı.
             TextFormField(
               controller: _priceController,

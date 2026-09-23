@@ -16,6 +16,7 @@ import 'data/repositories/artist_repository.dart';
 import 'data/repositories/consent_form_repository.dart';
 import 'data/repositories/device_token_repository.dart';
 import 'data/repositories/expense_repository.dart';
+import 'data/repositories/service_repository.dart';
 import 'data/repositories/inbox_repository.dart';
 import 'features/auth/bloc/auth_bloc.dart';
 import 'features/customers/bloc/customer_bloc.dart';
@@ -30,6 +31,7 @@ import 'data/repositories/studio_repository.dart';
 import 'data/repositories/subscription_repository.dart';
 import 'features/inventory/bloc/inventory_bloc.dart';
 import 'features/finance/bloc/expense_bloc.dart';
+import 'features/settings/bloc/service_bloc.dart';
 import 'features/finance/bloc/payment_bloc.dart';
 import 'features/finance/bloc/reports_bloc.dart';
 import 'core/theme/app_theme.dart';
@@ -132,6 +134,9 @@ class InkFlowApp extends StatelessWidget {
           create: (_) => SubscriptionRepository(),
         ),
         RepositoryProvider<AnalyticsService>.value(value: analytics),
+        RepositoryProvider<ServiceRepository>(
+          create: (_) => ServiceRepository(),
+        ),
         RepositoryProvider<ExpenseRepository>(
           create: (_) => ExpenseRepository(),
         ),
@@ -186,6 +191,13 @@ class InkFlowApp extends StatelessWidget {
           BlocProvider(
             create: (context) => PaymentBloc(
               paymentRepository: context.read<PaymentRepository>(),
+            ),
+          ),
+          // Lazy: yalnızca Ayarlar > Hizmetler açıldığında ve randevu formu
+          // seçiciyi doldururken yükleniyor.
+          BlocProvider(
+            create: (context) => ServiceBloc(
+              repository: context.read<ServiceRepository>(),
             ),
           ),
           // Lazy like the reports bloc: expenses are only fetched when the

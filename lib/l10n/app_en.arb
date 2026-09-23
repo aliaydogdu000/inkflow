@@ -257,6 +257,30 @@
   "balanceTotalAgreed": "Total agreed",
   "balanceTotalPaid": "Total paid",
   "balanceSettled": "No outstanding balance",
+  "settingsServices": "Services & Prices",
+  "settingsServicesSubtitle": "Price list used on new appointments",
+  "servicesEmpty": "No services yet. Add the work you offer so prices fill in automatically on new appointments.",
+  "serviceAdd": "Add Service",
+  "serviceEdit": "Edit Service",
+  "serviceName": "Service name",
+  "serviceNameRequired": "Service name is required",
+  "servicePriceOptional": "Default price (optional)",
+  "servicePriceVaries": "Price varies",
+  "serviceDurationOptional": "Duration in minutes (optional)",
+  "serviceDurationMinutes": "{minutes} min",
+  "@serviceDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "serviceActivate": "Activate",
+  "serviceDeactivate": "Deactivate",
+  "serviceDeleteTitle": "Delete Service",
+  "serviceDeleteConfirm": "The service will be removed from the picker. Past appointments keep their recorded price.",
+  "appointmentService": "Service (optional)",
+  "appointmentServiceNone": "No service",
   "financeNoPayments": "No payments yet",
   "reportsPeriodThisMonth": "This Month",
   "reportsPeriodLastMonth": "Last Month",

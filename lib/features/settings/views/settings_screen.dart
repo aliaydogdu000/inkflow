@@ -10,6 +10,7 @@ import '../../subscription/bloc/subscription_bloc.dart';
 import '../bloc/locale_cubit.dart';
 import '../bloc/studio_bloc.dart';
 import '../bloc/theme_cubit.dart';
+import 'services_screen.dart';
 
 // Live GitHub Pages deployment (repo: aliaydogdu000/inkflow-booking, custom
 // domain via Squarespace DNS CNAME). Source of truth is public/booking.html —
@@ -320,6 +321,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           trailing: Icon(Icons.copy_rounded,
                               size: 18, color: colors.primary),
                           onTap: () => _copyBookingLink(loaded.studio.slug),
+                        ),
+                        Divider(
+                            height: 1, color: colors.onSurfaceAt(0.06)),
+                        _SettingsTile(
+                          icon: Icons.design_services_outlined,
+                          title: l10n.settingsServices,
+                          subtitle: l10n.settingsServicesSubtitle,
+                          trailing: Icon(Icons.chevron_right_rounded,
+                              size: 20, color: colors.onSurfaceAt(0.38)),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const ServicesScreen(),
+                            ),
+                          ),
                         ),
                       ],
                     );

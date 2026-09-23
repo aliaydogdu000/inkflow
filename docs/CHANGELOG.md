@@ -5,6 +5,26 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-23 — Hizmet/fiyat kataloğu (yol haritası #5)
+
+Randevunun ne işi olduğu şimdiye kadar yalnızca serbest metin notlarda duruyordu. Katalog iki şeyi birden açıyor: randevu formunda fiyatın kendiliğinden dolması ve ileride "hangi hizmet daha çok satıyor" analizi.
+
+- Yeni `services` tablosu: ad, varsayılan fiyat (nullable), süre (nullable), `is_active`. RLS + dört politika. Aynı stüdyoda aynı isimden iki hizmet olmasın diye **büyük/küçük harf duyarsız** tekil indeks — davet e-postası kontrolündeki desenle aynı.
+- `appointments.service_id`, **`on delete set null`** ile. Silinen bir hizmet geçmiş randevuları götürmemeli; tutar zaten `appointments.price`'a kopyalandığı için kayıt bozulmuyor.
+- `ServiceModel` / `ServiceRepository` / `ServiceBloc`.
+- Ayarlar → Stüdyo bölümüne "Hizmetler ve Fiyatlar" satırı; liste, ekleme/düzenleme, aktif-pasif ve silme.
+- Randevu formuna hizmet seçici. **Fiyat yalnızca alan boşken dolduruluyor** — kullanıcının elle girdiği tutarı hizmet değişiminde ezmek yanlış olurdu (indirim, ek iş).
+- Pasif hizmetler seçiciye düşmüyor ama listede soluk görünüyor; silinmiş değiller.
+- l10n: 18 yeni anahtar, TR + EN.
+
+### Üç yerde aynı ayrım
+Fiyat alanları (`services.price`, `appointments.price`) nullable ve bu üç yerde de bilinçli: **null = konuşulmadı/değişken, 0 = ücretsiz.** Bunları birbirine indirgemek borç hesabını ve "fiyat değişken" hizmetleri bozardı.
+
+### Doğrulanmadı
+`flutter analyze` temiz, iki platform da derleniyor. Ekranlar canlı görülmedi. Migration prod'a uygulandı; dev hâlâ `INACTIVE` ve artık **üç migration geride** (`20260923120000`, `20260923140000`, `20260923160000`).
+
+---
+
 ## 2026-09-23 — Ürün analitiği (Firebase Analytics)
 
 Testçi aşamasının asıl sorusu için: hangi özellikler gerçekten açılıyor ve tamamlanıyor?

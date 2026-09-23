@@ -728,6 +728,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get balanceSettled => 'No outstanding balance';
 
   @override
+  String get settingsServices => 'Services & Prices';
+
+  @override
+  String get settingsServicesSubtitle => 'Price list used on new appointments';
+
+  @override
+  String get servicesEmpty =>
+      'No services yet. Add the work you offer so prices fill in automatically on new appointments.';
+
+  @override
+  String get serviceAdd => 'Add Service';
+
+  @override
+  String get serviceEdit => 'Edit Service';
+
+  @override
+  String get serviceName => 'Service name';
+
+  @override
+  String get serviceNameRequired => 'Service name is required';
+
+  @override
+  String get servicePriceOptional => 'Default price (optional)';
+
+  @override
+  String get servicePriceVaries => 'Price varies';
+
+  @override
+  String get serviceDurationOptional => 'Duration in minutes (optional)';
+
+  @override
+  String serviceDurationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get serviceActivate => 'Activate';
+
+  @override
+  String get serviceDeactivate => 'Deactivate';
+
+  @override
+  String get serviceDeleteTitle => 'Delete Service';
+
+  @override
+  String get serviceDeleteConfirm =>
+      'The service will be removed from the picker. Past appointments keep their recorded price.';
+
+  @override
+  String get appointmentService => 'Service (optional)';
+
+  @override
+  String get appointmentServiceNone => 'No service';
+
+  @override
   String get financeNoPayments => 'No payments yet';
 
   @override
