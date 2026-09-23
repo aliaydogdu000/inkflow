@@ -5,6 +5,40 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-24 — Kalan Edge Function kaynakları + `verify_jwt` repoya alındı
+
+Bir önceki girdinin açıkta bıraktığı maddeyi kapatıyor. `get-studio-info`,
+`invite-artist`, `send-appointment-reminders` ve `send-aftercare` yalnızca
+bulutta yaşıyordu — Supabase panelinden silinse geri getirecek hiçbir kopya
+yoktu. Dördü de `supabase functions download` ile birebir indirildi, artık
+beşi de versiyonlu.
+
+### `verify_jwt` ayarı sessiz bir tuzaktı
+Fonksiyonların dördü canlıda `verify_jwt = false` ile çalışıyor, ama bu bilgi
+yalnızca Supabase panelinde duruyordu. Repoda karşılığı olmadığı için
+`supabase functions deploy` demek, CLI varsayılanı olan `verify_jwt = true`'yu
+uygulayıp **dördünü birden kıracaktı**: booking sayfası oturumsuz çağırıyor,
+hatırlatma ve bakım fonksiyonlarını ise pg_cron/pg_net çağırıyor ve ikisi de
+Supabase JWT üretemiyor. `config.toml`'a `[functions.*]` blokları eklendi,
+gerekçesiyle birlikte.
+
+`invite-artist` bilerek dışarıda: çağıranın kendi JWT'sini `invite_artist`
+RPC'sine geçiriyor, sahiplik kontrolü orada yapılıyor — yani JWT kapısının
+açık kalması gerekiyor.
+
+### Android araç zinciri yükseltildi
+Flutter bir süredir AGP ≥ 8.11.1 ve Kotlin ≥ 2.2.20 istiyordu; ikisi de
+altındaydı ve her derlemede uyarı düşüyordu. AGP 8.9.1 → 8.11.1, Kotlin
+2.1.0 → 2.2.20, Gradle 8.12 → 8.14.3 (AGP 8.11 Gradle 8.13+ şartı koşuyor,
+o yüzden üçü birlikte). Java kaynak/hedef 11'de bırakıldı — yükseltmenin
+gerektirdiği bir şey değil, dokunulmadı.
+
+**Doğrulandı**: temiz `flutter clean` sonrası `flutter build apk --debug`
+geçti ve Flutter'ın sürüm uyarısı çıktıdan tamamen kayboldu.
+
+---
+
+
 ## 2026-09-23 — Kaynak etiketleme (#6b) + Edge Function kaynakları repoya alındı
 
 #6a ve P2'nin işe yarayıp yaramadığını **ölçen** madde. Booking linki Instagram biyografisine, WhatsApp'a ve QR koda konuyor ama hangisinin gerçekten talep getirdiği bilinmiyordu — bu olmadan "Instagram entegrasyonu" gibi pahalı bir işe girmek körlemesine yatırım olurdu.
