@@ -10,16 +10,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inkflow/core/enums/app_currency.dart';
+import 'package:inkflow/data/models/appointment_model.dart';
+import 'package:inkflow/data/models/appointment_request_model.dart';
 import 'package:inkflow/data/models/artist_model.dart';
 import 'package:inkflow/data/models/inventory_model.dart';
 import 'package:inkflow/data/models/payment_model.dart';
 import 'package:inkflow/data/models/studio_model.dart';
+import 'package:inkflow/data/repositories/appointment_repository.dart';
 import 'package:inkflow/data/repositories/artist_repository.dart';
+import 'package:inkflow/data/repositories/customer_repository.dart';
+import 'package:inkflow/data/repositories/inbox_repository.dart';
 import 'package:inkflow/data/repositories/inventory_repository.dart';
 import 'package:inkflow/data/repositories/payment_repository.dart';
 import 'package:inkflow/data/repositories/studio_repository.dart';
 import 'package:inkflow/features/finance/bloc/payment_bloc.dart';
+import 'package:inkflow/features/finance/bloc/reports_bloc.dart';
 import 'package:inkflow/features/finance/views/payments_view.dart';
+import 'package:inkflow/features/finance/views/reports_overview_view.dart';
+import 'package:inkflow/features/home/views/home_dashboard_screen.dart';
+import 'package:inkflow/features/inbox/bloc/inbox_bloc.dart';
+import 'package:inkflow/features/inbox/bloc/inbox_event.dart';
 import 'package:inkflow/features/inventory/bloc/inventory_bloc.dart';
 import 'package:inkflow/features/inventory/views/inventory_screen.dart';
 import 'package:inkflow/features/settings/bloc/studio_bloc.dart';
@@ -59,6 +69,41 @@ class _FakeArtistRepository extends ArtistRepository {
 
   @override
   Future<List<ArtistModel>> fetchArtists() async => List.of(artists);
+}
+
+class _FakeAppointmentRepository extends AppointmentRepository {
+  _FakeAppointmentRepository(this.appointments)
+      : super(client: stubSupabaseClient());
+
+  final List<AppointmentModel> appointments;
+
+  @override
+  Future<List<AppointmentModel>> fetchAppointments(
+    DateTime start,
+    DateTime end,
+  ) async =>
+      List.of(appointments);
+
+  @override
+  Future<List<AppointmentModel>> fetchAppointmentsLean(
+    DateTime start,
+    DateTime end,
+  ) async =>
+      List.of(appointments);
+}
+
+class _FakeInboxRepository extends InboxRepository {
+  _FakeInboxRepository(this.requests) : super(client: stubSupabaseClient());
+
+  final List<AppointmentRequestModel> requests;
+
+  @override
+  Future<List<AppointmentRequestModel>> fetchIncomingRequests() async =>
+      List.of(requests);
+}
+
+class _FakeCustomerRepository extends CustomerRepository {
+  _FakeCustomerRepository() : super(client: stubSupabaseClient());
 }
 
 class _FakeInventoryRepository extends InventoryRepository {
@@ -146,6 +191,33 @@ void _useNarrowPhone(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
+final _appointments = <AppointmentModel>[
+  AppointmentModel(
+    id: 'ap1',
+    customerId: 'c1',
+    artistId: 'a1',
+    appointmentDate: DateTime(2026, 9, 12),
+    status: 'completed',
+    price: 1250000,
+  ),
+  AppointmentModel(
+    id: 'ap2',
+    customerId: 'c1',
+    appointmentDate: DateTime(2026, 9, 20),
+    status: 'confirmed',
+  ),
+];
+
+final _requests = <AppointmentRequestModel>[
+  AppointmentRequestModel(
+    id: 'r1',
+    customerName: 'Ayşe Nur Karaahmetoğlu',
+    tattooDescription: 'Sol bilek, ince çizgi',
+    preferredDate: DateTime(2026, 9, 26),
+    source: 'instagram',
+  ),
+];
+
 void main() {
   group('PaymentsView', () {
     Widget build() => MultiBlocProvider(
@@ -221,6 +293,74 @@ void main() {
     });
 
     testWidgets('renders a long item name on a narrow phone', (tester) async {
+      _useNarrowPhone(tester);
+      await tester.pumpWidget(build());
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+    });
+  });
+
+  group('ReportsOverviewView', () {
+    Widget build() => MultiBlocProvider(
+          providers: [
+            _studioProvider(),
+            BlocProvider(
+              create: (_) => ReportsBloc(
+                paymentRepository: _FakePaymentRepository(_payments),
+                appointmentRepository:
+                    _FakeAppointmentRepository(_appointments),
+                artistRepository: _FakeArtistRepository(_artists),
+              )..add(const LoadReports()),
+            ),
+          ],
+          child: wrapWithApp(const ReportsOverviewView()),
+        );
+
+    testWidgets('renders the report aggregates', (tester) async {
+      await tester.pumpWidget(build());
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+    });
+
+    testWidgets('renders six-figure totals on a narrow phone', (tester) async {
+      _useNarrowPhone(tester);
+      await tester.pumpWidget(build());
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+    });
+  });
+
+  group('HomeDashboardScreen', () {
+    Widget build() {
+      final appointmentRepository = _FakeAppointmentRepository(_appointments);
+      return MultiBlocProvider(
+        providers: [
+          _studioProvider(),
+          RepositoryProvider<AppointmentRepository>.value(
+              value: appointmentRepository),
+          BlocProvider(
+            create: (_) => PaymentBloc(
+                paymentRepository: _FakePaymentRepository(_payments)),
+          ),
+          BlocProvider(
+            create: (_) => InboxBloc(
+              inboxRepository: _FakeInboxRepository(_requests),
+              customerRepository: _FakeCustomerRepository(),
+              appointmentRepository: appointmentRepository,
+            )..add(const LoadRequests()),
+          ),
+        ],
+        child: wrapWithApp(const HomeDashboardScreen()),
+      );
+    }
+
+    testWidgets('renders the dashboard', (tester) async {
+      await tester.pumpWidget(build());
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+    });
+
+    testWidgets('renders on a narrow phone', (tester) async {
       _useNarrowPhone(tester);
       await tester.pumpWidget(build());
       await tester.pumpAndSettle();

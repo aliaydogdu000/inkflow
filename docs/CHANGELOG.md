@@ -27,7 +27,8 @@ proje ona doğrudan bağımlı değil, o yüzden sağlayıcılar yerinde kuruluy
 Ekranlar zaten patladığı için fark edildi; patlamasalardı "hiçbir şeyi test
 etmediği için geçen" testler olurlardı.
 
-Toplam 23 test.
+Rapor ekranı ve ana panel de altı haneli tutarlarla dar telefonda sınandı;
+ikisi de temiz çıktı. Toplam 27 test.
 
 ### Not
 `inventory_screen.dart`'ta 'Expired'/'Expiring' metinleri l10n'dan değil,
