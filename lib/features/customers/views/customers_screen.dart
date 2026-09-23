@@ -408,15 +408,23 @@ class _CustomerCard extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                // Telefon ve e-posta Expanded + ellipsis: ikisi de sabit
+                // genişlikteyken uzun bir e-posta dar bir telefonda satırı
+                // taşırıyordu. Kartta kısaltılıyorlar, detay sayfasında tam
+                // hâlleri duruyor.
                 if (customer.phone != null && customer.phone!.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Row(
                     children: [
                       Icon(Icons.phone, size: 14, color: colors.onSurfaceAt(0.5)),
                       const SizedBox(width: 6),
-                      Text(
-                        customer.phone!,
-                        style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 14),
+                      Expanded(
+                        child: Text(
+                          customer.phone!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 14),
+                        ),
                       ),
                     ],
                   ),
@@ -427,9 +435,13 @@ class _CustomerCard extends StatelessWidget {
                     children: [
                       Icon(Icons.email_outlined, size: 14, color: colors.onSurfaceAt(0.5)),
                       const SizedBox(width: 6),
-                      Text(
-                        customer.email!,
-                        style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 14),
+                      Expanded(
+                        child: Text(
+                          customer.email!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 14),
+                        ),
                       ),
                     ],
                   ),
@@ -569,12 +581,16 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + keyboardSpace),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+      // Kaydırılabilir: klavye açıldığında kullanılabilir yükseklik neredeyse
+      // yarıya iniyor ve kaydırmasız bir Column'da alt kısım — Kaydet düğmesi
+      // dahil — erişilemez hale geliyordu. Randevu formuyla aynı düzeltme.
+      child: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Text(
               l10n.addCustomer,
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.onSurface),
@@ -629,7 +645,8 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
                 ),
               ],
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -721,16 +738,18 @@ class _BalanceCard extends StatelessWidget {
               _row(l10n.balanceTotalPaid, formatter.format(paid), colors),
               const Divider(height: 18),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    owes ? l10n.balanceDue : l10n.balanceSettled,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: owes ? colors.error : colors.secondary,
+                  Expanded(
+                    child: Text(
+                      owes ? l10n.balanceDue : l10n.balanceSettled,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: owes ? colors.error : colors.secondary,
+                      ),
                     ),
                   ),
-                  if (owes)
+                  if (owes) ...[
+                    const SizedBox(width: 12),
                     Text(
                       formatter.format(remaining),
                       style: TextStyle(
@@ -739,6 +758,7 @@ class _BalanceCard extends StatelessWidget {
                         color: colors.error,
                       ),
                     ),
+                  ],
                 ],
               ),
             ],
@@ -750,10 +770,15 @@ class _BalanceCard extends StatelessWidget {
 
   Widget _row(String label, String value, ColorScheme colors) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label,
-            style: TextStyle(fontSize: 13, color: colors.onSurfaceAt(0.6))),
+        // Etiket esnek, tutar değil: Türkçe etiketler uzun ("Toplam anlaşılan
+        // tutar") ve ikisi de sabit genişlikteyken dar bir telefonda satır
+        // taşıyordu. Kısaltılacak taraf her zaman etiket olmalı, tutar değil.
+        Expanded(
+          child: Text(label,
+              style: TextStyle(fontSize: 13, color: colors.onSurfaceAt(0.6))),
+        ),
+        const SizedBox(width: 12),
         Text(value,
             style: TextStyle(fontSize: 13, color: colors.onSurface)),
       ],

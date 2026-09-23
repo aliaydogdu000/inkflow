@@ -1095,12 +1095,18 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + keyboardSpace),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+      // Kaydırılabilir: form çıplak bir Column'du, dolayısıyla içeriği
+      // sığmadığında altı kesiliyor ve Kaydet düğmesine ulaşılamıyordu.
+      // Klavye açıkken kullanılabilir yükseklik neredeyse yarıya iniyor, yani
+      // bu tam da fiyat yazılırken oluyordu — ve #4 ile #5 forma iki alan
+      // daha ekledi.
+      child: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Text(
               l10n.addAppointment,
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.onSurface),
@@ -1382,7 +1388,8 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                 ),
               ],
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );

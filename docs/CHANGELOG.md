@@ -5,6 +5,47 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-24 — Testler genişletildi; formlar kaydırılamıyordu
+
+Bir önceki turun yöntemi işe yaradığı için aynı mercek kullanılan ekranlara
+tutuldu. Dört bulgu daha çıktı, biri ciddi.
+
+### Formlarda kaydırma yoktu
+Randevu ekleme ve müşteri ekleme sayfalarının ikisi de çıplak bir `Column`'du
+— ne `SingleChildScrollView` ne `ListView`. İçerik sığmadığında altı
+kesiliyor ve **Kaydet düğmesine ulaşılamıyordu**; kaydırma olmadığı için
+kullanıcının yapabileceği bir şey de yoktu.
+
+En kötü anı tam da işe yarayacağı an: klavye açıkken kullanılabilir yükseklik
+neredeyse yarıya iniyor, yani tutar yazarken. Üstelik #4 ile #5 randevu
+formuna iki alan birden ekledi, yani durum yakın zamanda kötüleşti. İkisi de
+`SingleChildScrollView` içine alındı.
+
+### Bakiye kartı ve müşteri kartı taşıyordu
+Bakiye kartındaki üç satırın da iki `Text`'i sabit genişlikteydi; Türkçe
+etiketler uzun ("Toplam anlaşılan tutar") ve büyük bir tutarla yan yana dar
+telefonda taşıyorlardı. Etiketler `Expanded`'a alındı — kısaltılacak taraf
+her zaman etiket olmalı, tutar değil.
+
+Müşteri listesi kartında telefon ve e-posta satırları aynı sorundaydı. Bu
+#4'ten önce de vardı. `Expanded` + ellipsis; kartta kısalıyorlar, detay
+sayfasında tam hâlleri duruyor.
+
+### Doğrulanan davranış
+Hizmet seçici ile tutar alanı arasındaki bağ test edildi: hizmet seçmek boş
+tutarı dolduruyor, **elle yazılmış tutarı ezmiyor**, ve varsayılan fiyatı
+olmayan bir hizmet alana hiç dokunmuyor. Üçü de tasarlandığı gibi çalışıyor.
+
+Randevu formunun `ServiceBloc`'u nereden bulduğu da kontrol edildi: sayfayı
+açan `MultiBlocProvider` onu geçirmiyor, `main.dart:199`'daki genel
+sağlayıcıdan geliyor. Çalışıyor ama sayfanın kendi sağlayıcı listesine
+bakarak anlaşılmıyor.
+
+Toplam 17 test. `flutter analyze` temiz.
+
+---
+
+
 ## 2026-09-24 — Yeni ekranlar için widget testleri; üç gerçek hata
 
 #3-#6b arası eklenen ekranların hiçbiri hiçbir cihazda açılmamıştı ve bu
