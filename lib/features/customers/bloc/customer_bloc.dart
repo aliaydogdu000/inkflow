@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/models/customer_model.dart';
 import '../../../data/repositories/customer_repository.dart';
+import '../../../core/utils/turkish_case.dart';
 import 'customer_event.dart';
 import 'customer_state.dart';
 
@@ -49,10 +50,11 @@ class CustomerBloc extends Bloc<CustomerEvent, CustomerState> {
     try {
       _allCustomers = await _repository.fetchCustomers();
       
-      final query = event.query.toLowerCase();
+      // foldForSearch, not toLowerCase: typing "ışık" must find "Işık".
+      final query = foldForSearch(event.query);
       if (query.isNotEmpty) {
         final filtered = _allCustomers
-            .where((c) => c.name.toLowerCase().contains(query))
+            .where((c) => foldForSearch(c.name).contains(query))
             .toList();
         emit(CustomerLoaded(filtered));
       } else {

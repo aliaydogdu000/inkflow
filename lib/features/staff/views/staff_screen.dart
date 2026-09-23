@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/turkish_case.dart';
 import '../../../data/models/artist_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../bloc/staff_bloc.dart';
@@ -272,7 +273,10 @@ class _ArtistCard extends StatelessWidget {
               radius: 24,
               backgroundColor: colors.primary.withValues(alpha: 0.2),
               child: Text(
-                artist.name.isNotEmpty ? artist.name[0].toUpperCase() : '?',
+                artist.name.isNotEmpty
+                    ? toUpperCaseForLocale(
+                        artist.name[0], Localizations.localeOf(context))
+                    : '?',
                 style: TextStyle(
                   color: colors.primary,
                   fontWeight: FontWeight.bold,

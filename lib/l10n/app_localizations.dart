@@ -2005,6 +2005,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please complete all required fields.'**
   String get formValidationAllRequired;
+
+  /// No description provided for @inkExpiringBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRING'**
+  String get inkExpiringBadge;
 }
 
 class _AppLocalizationsDelegate

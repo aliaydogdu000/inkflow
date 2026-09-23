@@ -366,5 +366,6 @@
   "formFieldOptional": "İsteğe bağlı",
   "formAftercareStatementReceived": "Bakım talimatlarını aldım ve anladım.",
   "formAftercareStatementRisks": "Talimatlara uyulmadığında oluşabilecek iyileşme risklerini anlıyorum.",
-  "formValidationAllRequired": "Lütfen tüm zorunlu alanları doldurun."
+  "formValidationAllRequired": "Lütfen tüm zorunlu alanları doldurun.",
+  "inkExpiringBadge": "SKT YAKIN"
 }

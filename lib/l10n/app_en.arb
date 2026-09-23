@@ -391,5 +391,6 @@
   "formFieldOptional": "Optional",
   "formAftercareStatementReceived": "I have received and understood the aftercare instructions.",
   "formAftercareStatementRisks": "I understand the healing risks if aftercare instructions are not followed.",
-  "formValidationAllRequired": "Please complete all required fields."
+  "formValidationAllRequired": "Please complete all required fields.",
+  "inkExpiringBadge": "EXPIRING"
 }

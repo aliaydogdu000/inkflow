@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/turkish_case.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../../subscription/bloc/subscription_bloc.dart';
@@ -513,7 +514,8 @@ class _SectionHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
-        title.toUpperCase(),
+        // Not String.toUpperCase(): that renders "Dil" as "DIL" in Turkish.
+        toUpperCaseForLocale(title, Localizations.localeOf(context)),
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.bold,

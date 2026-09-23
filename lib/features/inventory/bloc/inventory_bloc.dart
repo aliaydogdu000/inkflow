@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../../data/models/inventory_model.dart';
+import '../../../core/utils/turkish_case.dart';
 import '../../../data/repositories/inventory_repository.dart';
 
 part 'inventory_event.dart';
@@ -32,11 +33,11 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
 
   List<InventoryModel> _filtered(String query) {
     if (query.isEmpty) return _allInventory;
-    final lower = query.toLowerCase();
+    final lower = foldForSearch(query);
     return _allInventory
         .where((i) =>
-            i.itemName.toLowerCase().contains(lower) ||
-            (i.brand?.toLowerCase().contains(lower) ?? false))
+            foldForSearch(i.itemName).contains(lower) ||
+            (i.brand != null && foldForSearch(i.brand!).contains(lower)))
         .toList();
   }
 

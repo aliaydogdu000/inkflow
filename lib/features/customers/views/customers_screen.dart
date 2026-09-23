@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/enums/app_currency.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/turkish_case.dart';
 import '../../../data/models/customer_model.dart';
 import '../../../data/repositories/customer_repository.dart';
 import '../../settings/bloc/studio_bloc.dart';
@@ -24,13 +25,15 @@ class _CustomersScreenState extends State<CustomersScreen> {
   final _searchController = TextEditingController();
   CustomerSort _sort = CustomerSort.newestFirst;
 
-  List<CustomerModel> _sorted(List<CustomerModel> customers) {
+  List<CustomerModel> _sorted(List<CustomerModel> customers, Locale locale) {
     final list = List.of(customers);
     switch (_sort) {
       case CustomerSort.az:
-        list.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+        // Turkish alphabet, not code-unit order: plain compareTo dumps Çağla,
+        // Ömer, Şule and Ülkü at the end of the list.
+        list.sort((a, b) => compareNamesForLocale(a.name, b.name, locale));
       case CustomerSort.za:
-        list.sort((a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()));
+        list.sort((a, b) => compareNamesForLocale(b.name, a.name, locale));
       case CustomerSort.newestFirst:
         list.sort((a, b) => (b.createdAt ?? DateTime(0))
             .compareTo(a.createdAt ?? DateTime(0)));
@@ -160,7 +163,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
                 child: CircularProgressIndicator(color: colors.primary),
               );
             } else if (state is CustomerLoaded) {
-              final customers = _sorted(state.customers);
+              final customers =
+                  _sorted(state.customers, Localizations.localeOf(context));
 
               if (customers.isEmpty) {
                 return Center(
@@ -387,7 +391,10 @@ class _CustomerCard extends StatelessWidget {
             radius: 24,
             backgroundColor: colors.primary.withValues(alpha: 0.2),
             child: Text(
-              customer.name.isNotEmpty ? customer.name[0].toUpperCase() : '?',
+              customer.name.isNotEmpty
+                  ? toUpperCaseForLocale(
+                      customer.name[0], Localizations.localeOf(context))
+                  : '?',
               style: TextStyle(
                 color: colors.primary,
                 fontWeight: FontWeight.bold,

@@ -1018,4 +1018,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get formValidationAllRequired =>
       'Please complete all required fields.';
+
+  @override
+  String get inkExpiringBadge => 'EXPIRING';
 }

@@ -223,7 +223,7 @@ class _InkCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              isExpired ? 'Expired' : 'Expiring',
+                              isExpired ? l10n.inkExpiredBadge : l10n.inkExpiringBadge,
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,

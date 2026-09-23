@@ -1017,4 +1017,7 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get formValidationAllRequired =>
       'Lütfen tüm zorunlu alanları doldurun.';
+
+  @override
+  String get inkExpiringBadge => 'SKT YAKIN';
 }

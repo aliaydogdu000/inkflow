@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/models/artist_model.dart';
+import '../../../core/utils/turkish_case.dart';
 import '../../../data/repositories/artist_repository.dart';
 import 'staff_event.dart';
 import 'staff_state.dart';
@@ -37,11 +38,11 @@ class StaffBloc extends Bloc<StaffEvent, StaffState> {
 
   List<ArtistModel> _filtered(String query) {
     if (query.isEmpty) return _allArtists;
-    final lower = query.toLowerCase();
+    final lower = foldForSearch(query);
     return _allArtists
         .where((a) =>
-            a.name.toLowerCase().contains(lower) ||
-            (a.email?.toLowerCase().contains(lower) ?? false))
+            foldForSearch(a.name).contains(lower) ||
+            (a.email != null && foldForSearch(a.email!).contains(lower)))
         .toList();
   }
 
