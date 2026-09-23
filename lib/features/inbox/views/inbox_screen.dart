@@ -318,19 +318,31 @@ class InboxScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    // Ad kendi satırında, hapları altında bir Wrap'te.
+                    //
+                    // Üçü tek bir Row'da dururken taşıyordu: iki hap da sabit
+                    // genişlikteydi, yalnızca ad Expanded'dı, dolayısıyla
+                    // haplar sığmayınca ad sıfıra iniyor ve satır taşıyordu.
+                    // Türkçede "Tercih Edilen Tarih: 24 Eyl 2026" ile
+                    // "instagram üzerinden" yan yana 375pt'lik bir telefonda
+                    // zaten sınırdaydı — ve `source` 40 karaktere kadar
+                    // olabildiği için uzun bir kanal etiketi taşmayı garanti
+                    // ediyordu. Wrap hiçbir metin uzunluğunda taşmaz.
+                    Text(
+                      request.customerName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
                       children: [
-                        Expanded(
-                          child: Text(
-                            request.customerName,
-                            style: TextStyle(
-                              color: colors.onSurface,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
@@ -349,8 +361,7 @@ class InboxScreen extends StatelessWidget {
                         // Kanal rozeti: yalnızca link ?src= ile etiketlenmişse
                         // görünüyor, eski talepler ve etiketsiz linkler
                         // olduğu gibi kalıyor.
-                        if (request.source != null) ...[
-                          const SizedBox(width: 8),
+                        if (request.source != null)
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 8, vertical: 4),
@@ -367,7 +378,6 @@ class InboxScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                        ],
                       ],
                     ),
                     if (request.customerPhone != null || request.customerEmail != null) ...[
@@ -400,9 +410,17 @@ class InboxScreen extends StatelessWidget {
                       style: TextStyle(color: colors.onSurface, fontSize: 14),
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
+                    // Wrap, not Row: iki düğme de sabit genişlikte ve dar bir
+                    // telefonda ya da büyük yazı tipi ayarında yan yana
+                    // sığmıyordu. Bu #6b'den önce de böyleydi. Sığmadıklarında
+                    // alt alta geçiyorlar.
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: 12,
+                        runSpacing: 8,
+                        children: [
                         TextButton.icon(
                           onPressed: () {
                             context.read<InboxBloc>().add(DeclineRequest(request.id!));
@@ -414,7 +432,6 @@ class InboxScreen extends StatelessWidget {
                             backgroundColor: colors.error.withValues(alpha: 0.1),
                           ),
                         ),
-                        const SizedBox(width: 12),
                         ElevatedButton.icon(
                           onPressed: () {
                             context.read<InboxBloc>().add(ApproveRequest(request));
@@ -427,7 +444,8 @@ class InboxScreen extends StatelessWidget {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
                         ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

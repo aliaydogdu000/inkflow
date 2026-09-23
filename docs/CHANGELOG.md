@@ -5,6 +5,60 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-24 — Yeni ekranlar için widget testleri; üç gerçek hata
+
+#3-#6b arası eklenen ekranların hiçbiri hiçbir cihazda açılmamıştı ve bu
+hâlleriyle TestFlight'a gittiler. `flutter analyze` temiz olduğu için
+"çalışıyor" varsayılmıştı; oysa analiz ne boş listede patlayan bir null
+kontrolünü, ne eksik bir l10n anahtarını, ne de Türkçede taşan bir satırı
+görebiliyor.
+
+Doğrulamanın yolu uygulamayı açmaktı ama bu parola gerektiriyor; onun yerine
+ekranları doğrudan sahte veriyle kuran widget testleri yazıldı. Yeni paket
+eklenmedi: her repository zaten `SupabaseClient? client` alıyor, o yüzden
+alt sınıf yapıp metotları override etmek yetti.
+
+### Testin çıkardığı üç hata
+
+**1. `AnalyticsService` açılışta uygulamayı öldürebiliyordu.** `main.dart`
+`Firebase.initializeApp()` başarısız olursa devam etsin diye özellikle
+try/catch içinde — yorumu da bunu söylüyor. Ama hemen sonraki satır
+`AnalyticsService()` çağırıyordu ve kurucu `FirebaseAnalytics.instance`'a
+dokunuyordu: o try/catch'in dışında, `runApp`'tan önce. Yani bozuk bir
+Firebase yapılandırması, tam da kendisine karşı yazılmış korumayı aşıp
+uygulamayı açılışta düşürüyordu. Firebase erişimi artık tembel; kurucu hiçbir
+koşulda patlamıyor, gözlemci de Firebase yoksa düz bir `NavigatorObserver`
+dönüyor.
+
+**2. Inbox talep kartı taşıyordu.** Ad, tarih hapı ve kanal rozeti tek bir
+`Row`'daydı; yalnızca ad `Expanded`'dı, iki hap da sabit genişlikteydi.
+Türkçede "Tercih Edilen Tarih: 24 Eyl 2026" ile "instagram üzerinden" yan
+yana 375pt'lik bir telefonda zaten sınırdaydı — ve `source` 40 karaktere
+kadar olabildiği için uzun bir kanal etiketi taşmayı garanti ediyordu. Ad
+kendi satırına alındı (iki satır + ellipsis), haplar altında bir `Wrap`'e
+taşındı; artık hiçbir metin uzunluğunda taşmıyor.
+
+**3. `ServicesScreen`'de dokunma dalgası görünmüyordu.** `ListTile`, arka
+plan rengi olan bir `Container`'ın içindeydi; mürekkep en yakın `Material`'a
+çiziliyor, o da rengin altında kalıyordu. Flutter bunu assertion ile
+bildiriyor. Proje zaten beş yerde `Material(type: MaterialType.transparency)`
+kullanıyor — bu ekran tek istisnaydı.
+
+### Yol boyunca
+Inbox kartının onay/ret düğmeleri satırı da dar ekranda taşıyordu. Bu #6b ile
+gelmedi, önceden de vardı; aynı kartta olduğu için `Wrap`'e çevrildi.
+
+Ölçüm notu: `flutter_test` her karakteri tam kare çizen bir yazı tipi
+kullanıyor, dolayısıyla testteki piksel rakamları gerçeğin yaklaşık iki katı.
+Testler bilerek bu sıkı sınırla bırakıldı — geçmeleri gerçek cihazda bol pay
+olduğu anlamına geliyor.
+
+**Doğrulanmayan**: bu testler ekranların çökmediğini ve taşmadığını gösteriyor,
+güzel göründüklerini değil. Görsel kontrol hâlâ yapılmadı.
+
+---
+
+
 ## 2026-09-24 — Açılış sayfası + bekleme listesi (P1)
 
 Pazarlama listesinin ilk maddesi. Rakibin bizden önde olduğu tek alan buydu

@@ -16,25 +16,47 @@ import '../config/app_config.dart';
 /// Every call is wrapped: analytics must never be the reason a user-facing
 /// action fails.
 class AnalyticsService {
-  AnalyticsService({FirebaseAnalytics? analytics})
-      : _analytics = analytics ?? FirebaseAnalytics.instance;
+  AnalyticsService({FirebaseAnalytics? analytics}) : _injected = analytics;
 
-  final FirebaseAnalytics _analytics;
+  final FirebaseAnalytics? _injected;
+
+  /// Resolved lazily, and never in the constructor.
+  ///
+  /// `main.dart` deliberately tolerates `Firebase.initializeApp()` failing and
+  /// carries on, then builds this service unconditionally. Touching
+  /// `FirebaseAnalytics.instance` from the constructor threw there — outside
+  /// that try/catch and before `runApp` — so a broken Firebase project took
+  /// the whole app down, which is exactly what the fallback exists to prevent.
+  FirebaseAnalytics? get _analytics {
+    if (_injected != null) return _injected;
+    try {
+      return FirebaseAnalytics.instance;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Attach to MaterialApp's navigatorObservers for automatic screen views.
-  NavigatorObserver get observer =>
-      FirebaseAnalyticsObserver(analytics: _analytics);
+  ///
+  /// Falls back to a plain observer rather than null: MaterialApp needs a real
+  /// NavigatorObserver in that list, and handing it one that throws on the
+  /// first route change would be worse than collecting nothing.
+  NavigatorObserver get observer {
+    final analytics = _analytics;
+    if (analytics == null) return NavigatorObserver();
+    return FirebaseAnalyticsObserver(analytics: analytics);
+  }
 
   Future<void> setEnabled() async {
     try {
-      await _analytics.setAnalyticsCollectionEnabled(AppConfig.isProd);
+      await _analytics?.setAnalyticsCollectionEnabled(AppConfig.isProd);
     } catch (_) {}
   }
 
   Future<void> _log(String name, [Map<String, Object>? params]) async {
     if (!AppConfig.isProd) return;
     try {
-      await _analytics.logEvent(name: name, parameters: params);
+      await _analytics?.logEvent(name: name, parameters: params);
     } catch (_) {}
   }
 

@@ -1,0 +1,234 @@
+// Smoke tests for the screens added in roadmap items #3-#6b.
+//
+// Why these exist: those screens shipped to TestFlight without anyone ever
+// opening them on a device. `flutter analyze` cannot see a null assertion that
+// only fires on an empty list, a missing l10n key, or a Row that overflows in
+// Turkish. These tests open each screen with realistic data and with nothing at
+// all, and fail if the build or layout throws.
+//
+// They deliberately do NOT mock Supabase: every repository here is subclassed
+// and its methods overridden, so no network call is reachable.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:inkflow/core/enums/app_currency.dart';
+import 'package:inkflow/core/enums/expense_category.dart';
+import 'package:inkflow/core/services/analytics_service.dart';
+import 'package:inkflow/data/models/expense_model.dart';
+import 'package:inkflow/data/models/service_model.dart';
+import 'package:inkflow/data/models/studio_model.dart';
+import 'package:inkflow/data/repositories/expense_repository.dart';
+import 'package:inkflow/data/repositories/service_repository.dart';
+import 'package:inkflow/data/repositories/studio_repository.dart';
+import 'package:inkflow/features/finance/bloc/expense_bloc.dart';
+import 'package:inkflow/features/finance/views/expenses_view.dart';
+import 'package:inkflow/features/settings/bloc/service_bloc.dart';
+import 'package:inkflow/features/settings/bloc/studio_bloc.dart';
+import 'package:inkflow/features/settings/views/booking_link_screen.dart';
+import 'package:inkflow/features/settings/views/services_screen.dart';
+
+import '../helpers/test_harness.dart';
+
+// ── Fakes ──────────────────────────────────────────────────────────────────
+
+class _FakeStudioRepository extends StudioRepository {
+  _FakeStudioRepository() : super(client: stubSupabaseClient());
+
+  @override
+  Future<StudioModel> fetchMyStudio() async => const StudioModel(
+        id: 'studio-1',
+        name: 'Test Stüdyo',
+        currency: AppCurrency.tryLira,
+        slug: 'test-studyo',
+      );
+}
+
+class _FakeExpenseRepository extends ExpenseRepository {
+  _FakeExpenseRepository(this.expenses) : super(client: stubSupabaseClient());
+
+  final List<ExpenseModel> expenses;
+
+  @override
+  Future<List<ExpenseModel>> fetchExpenses(DateTime start, DateTime end) async =>
+      expenses;
+}
+
+class _FakeServiceRepository extends ServiceRepository {
+  _FakeServiceRepository(this.services) : super(client: stubSupabaseClient());
+
+  final List<ServiceModel> services;
+
+  @override
+  Future<List<ServiceModel>> fetchServices({bool activeOnly = false}) async =>
+      activeOnly ? services.where((s) => s.isActive).toList() : services;
+}
+
+// ── Fixtures ───────────────────────────────────────────────────────────────
+
+final _expenses = <ExpenseModel>[
+  ExpenseModel(
+    id: 'e1',
+    category: ExpenseCategory.rent,
+    amount: 25000,
+    description: 'Eylül ayı dükkân kirası',
+    expenseDate: DateTime(2026, 9, 1),
+  ),
+  ExpenseModel(
+    id: 'e2',
+    category: ExpenseCategory.supplies,
+    amount: 1850.5,
+    // No description: the list has to cope with a null here.
+    expenseDate: DateTime(2026, 9, 12),
+  ),
+  ExpenseModel(
+    id: 'e3',
+    category: ExpenseCategory.other,
+    // A deliberately long description, in Turkish, to push the row's text.
+    amount: 499.99,
+    description:
+        'Uzun bir açıklama: sterilizasyon malzemeleri ve tek kullanımlık '
+        'eldiven siparişi, kargo dahil',
+    expenseDate: DateTime(2026, 9, 20),
+  ),
+];
+
+final _services = <ServiceModel>[
+  const ServiceModel(id: 's1', name: 'Küçük dövme', price: 2500, durationMinutes: 60),
+  // Null price is a supported case: "fiyat işe göre değişir".
+  const ServiceModel(id: 's2', name: 'Kol kaplama (sleeve)', durationMinutes: 480),
+  const ServiceModel(id: 's3', name: 'Eski dövme kapatma', price: 7500, isActive: false),
+];
+
+/// Builds the two-bloc shell the finance and settings screens expect.
+///
+/// The providers wrap the whole [MaterialApp], not just the screen, because
+/// that is where `main.dart` puts them. It matters: a modal bottom sheet is
+/// pushed onto the root navigator, so a provider placed *below* MaterialApp
+/// would be out of the sheet's scope and every sheet would throw
+/// ProviderNotFoundException in the test while working fine in the app.
+Widget _withBlocs({
+  required Widget child,
+  List<ExpenseModel>? expenses,
+  List<ServiceModel>? services,
+}) {
+  return MultiBlocProvider(
+    providers: [
+      // Sheets and dialogs read this to log completed actions. With no
+      // Firebase in a test it resolves to a no-op, which is the point: the
+      // service must be constructible without it.
+      RepositoryProvider<AnalyticsService>(create: (_) => AnalyticsService()),
+      BlocProvider(
+        create: (_) =>
+            StudioBloc(repository: _FakeStudioRepository())..add(LoadStudio()),
+      ),
+      if (expenses != null)
+        BlocProvider(
+          create: (_) => ExpenseBloc(
+            expenseRepository: _FakeExpenseRepository(expenses),
+          ),
+        ),
+      if (services != null)
+        BlocProvider(
+          create: (_) =>
+              ServiceBloc(repository: _FakeServiceRepository(services)),
+        ),
+    ],
+    child: child,
+  );
+}
+
+void main() {
+  group('ExpensesView', () {
+    testWidgets('renders a populated month without throwing', (tester) async {
+      await tester.pumpWidget(
+        _withBlocs(child: wrapWithApp(const ExpensesView()), expenses: _expenses),
+      );
+      await tester.pumpAndSettle();
+
+      expectNoOverflow(tester);
+      expect(find.byType(ExpensesView), findsOneWidget);
+      expect(find.textContaining('Eylül ayı dükkân kirası'), findsOneWidget);
+    });
+
+    testWidgets('renders an empty month without throwing', (tester) async {
+      await tester.pumpWidget(
+        _withBlocs(child: wrapWithApp(const ExpensesView()), expenses: const []),
+      );
+      await tester.pumpAndSettle();
+
+      expectNoOverflow(tester);
+      expect(find.byType(ExpensesView), findsOneWidget);
+    });
+
+    testWidgets('opens the add-expense sheet without throwing', (tester) async {
+      await tester.pumpWidget(
+        _withBlocs(child: wrapWithApp(const ExpensesView()), expenses: _expenses),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+
+      expectNoOverflow(tester);
+    });
+  });
+
+  group('ServicesScreen', () {
+    testWidgets('renders services including a null-price one', (tester) async {
+      await tester.pumpWidget(
+        _withBlocs(child: wrapWithApp(const ServicesScreen()), services: _services),
+      );
+      await tester.pumpAndSettle();
+
+      expectNoOverflow(tester);
+      expect(find.text('Küçük dövme'), findsOneWidget);
+      expect(find.text('Kol kaplama (sleeve)'), findsOneWidget);
+    });
+
+    testWidgets('renders an empty catalog without throwing', (tester) async {
+      await tester.pumpWidget(
+        _withBlocs(child: wrapWithApp(const ServicesScreen()), services: const []),
+      );
+      await tester.pumpAndSettle();
+
+      expectNoOverflow(tester);
+      expect(find.byType(ServicesScreen), findsOneWidget);
+    });
+  });
+
+  group('BookingLinkScreen', () {
+    const url = 'https://booking.inkflowpro.studio/?studio=test-studyo';
+
+    testWidgets('renders the QR and channel chips', (tester) async {
+      await tester.pumpWidget(
+        wrapWithApp(
+          const BookingLinkScreen(url: url, studioName: 'Test Stüdyo'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expectNoOverflow(tester);
+      expect(find.byType(BookingLinkScreen), findsOneWidget);
+    });
+
+    testWidgets('tagging a channel rewrites the shown link', (tester) async {
+      await tester.pumpWidget(
+        wrapWithApp(
+          const BookingLinkScreen(url: url, studioName: 'Test Stüdyo'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The plain link is on screen first; picking Instagram must append the
+      // tag to the *existing* query string rather than starting a new one.
+      expect(find.textContaining('src='), findsNothing);
+
+      await tester.tap(find.text('Instagram'));
+      await tester.pumpAndSettle();
+
+      expectNoOverflow(tester);
+      expect(find.textContaining('$url&src=instagram'), findsOneWidget);
+    });
+  });
+}

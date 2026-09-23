@@ -114,37 +114,44 @@ class _ServicesScreenState extends State<ServicesScreen> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: colors.onSurfaceAt(0.08)),
         ),
-        child: ListTile(
-          title: Text(service.name,
-              style: TextStyle(
-                  color: colors.onSurface, fontWeight: FontWeight.w600)),
-          subtitle: Text(subtitleParts.join(' · '),
-              style: TextStyle(color: colors.onSurfaceAt(0.6), fontSize: 13)),
-          onTap: () => _openEditor(context, l10n, service),
-          trailing: PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, color: colors.onSurfaceAt(0.5)),
-            onSelected: (value) {
-              final bloc = context.read<ServiceBloc>();
-              if (value == 'toggle') {
-                bloc.add(UpdateService(
-                    service.copyWith(isActive: !service.isActive)));
-              } else if (value == 'delete' && service.id != null) {
-                _confirmDelete(context, service, l10n);
-              }
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: 'toggle',
-                child: Text(service.isActive
-                    ? l10n.serviceDeactivate
-                    : l10n.serviceActivate),
-              ),
-              PopupMenuItem(
-                value: 'delete',
-                child:
-                    Text(l10n.delete, style: TextStyle(color: colors.error)),
-              ),
-            ],
+        // ListTile paints its ink splash on the nearest Material ancestor,
+        // which here is behind the Container's own background colour — so the
+        // tap ripple was invisible and Flutter asserted on it. Same fix as the
+        // other tappable cards in this project.
+        child: Material(
+          type: MaterialType.transparency,
+          child: ListTile(
+            title: Text(service.name,
+                style: TextStyle(
+                    color: colors.onSurface, fontWeight: FontWeight.w600)),
+            subtitle: Text(subtitleParts.join(' · '),
+                style: TextStyle(color: colors.onSurfaceAt(0.6), fontSize: 13)),
+            onTap: () => _openEditor(context, l10n, service),
+            trailing: PopupMenuButton<String>(
+              icon: Icon(Icons.more_vert, color: colors.onSurfaceAt(0.5)),
+              onSelected: (value) {
+                final bloc = context.read<ServiceBloc>();
+                if (value == 'toggle') {
+                  bloc.add(UpdateService(
+                      service.copyWith(isActive: !service.isActive)));
+                } else if (value == 'delete' && service.id != null) {
+                  _confirmDelete(context, service, l10n);
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'toggle',
+                  child: Text(service.isActive
+                      ? l10n.serviceDeactivate
+                      : l10n.serviceActivate),
+                ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child:
+                      Text(l10n.delete, style: TextStyle(color: colors.error)),
+                ),
+              ],
+            ),
           ),
         ),
       ),
