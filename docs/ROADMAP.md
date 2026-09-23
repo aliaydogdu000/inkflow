@@ -1,7 +1,18 @@
 # Yol haritası
 
-Son güncelleme: 2026-09-23. Tetikleyen: `tattooappy.com` rakip analizi (aynı tarih,
-bulgular en altta).
+Son güncelleme: 2026-09-24. Tetikleyen: `tattooappy.com` rakip analizi
+(2026-09-23, bulgular en altta).
+
+> ### ⛔ App Store yayını için tek açık bloker
+> `booking.inkflowpro.studio/terms.html` ve `/privacy.html` **404 dönüyor**
+> (2026-09-24'te doğrulandı). Uygulama otomatik yenilenen abonelik satıyor ve
+> paywall ekranı bu iki bağlantıyı gösteriyor; çalışmadan gönderilen sürüm
+> reddedilir. TestFlight testleri için engel değil.
+>
+> Sayfalar yazılmış hâlde `public/` içinde duruyor; eksik olan yedi hukuki
+> değer (şirket adı, adres, e-posta, fiyat, yetkili mahkeme). Doldurma ve
+> yayın tek komuta indirgendi: `public/publish-legal.sh` — ayrıntı
+> `public/README.md`.
 
 Bu dosya ne yapılacağını **ve neden o sırayla** yapılacağını tutar. Bir madde
 öne alınıyorsa gerekçesi yazılır; ertelenen bir madde de gerekçesiyle ertelenir.
@@ -143,6 +154,9 @@ sitesinde çelişen rakamlar var. Bizim ayırt edici tarafımız çalışan bir
 **Kalan iş Ali'de**: `inkflowpro.studio` kökünün nereye bakacağına karar
 vermek ve yayınlamak. Alt bilgide `terms.html`/`privacy.html` bağlantıları
 var, o yüzden üçü birlikte yayınlanmalı (ayrıntı: `public/README.md`).
+
+O iki yasal sayfa zaten App Store için bekliyor (yukarıdaki blokere bakın),
+yani aynı yayın adımı iki işi birden kapatıyor.
 
 ### P2. Booking sayfasını büyüme kanalına çevir (Şimdi, neredeyse bedava)
 Bu **zaten sahip olduğumuz** en değerli kanal ve kullanmıyoruz. Her stüdyo kendi

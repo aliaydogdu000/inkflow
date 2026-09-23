@@ -5,6 +5,66 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-24 — Türkçe harf hataları, ödeme duvarı ve iki yasal 404
+
+Dördüncü tur. Bu kez test edilmemiş dört ekran (onam formu, ayarlar, ödeme
+duvarı) ele alındı ve mercek ilk kez düzenden dile kaydı.
+
+### Dart'ın büyük/küçük harf metotları Türkçe bilmiyor
+`String.toUpperCase()` Unicode'un **varsayılan** eşlemesini uyguluyor, yani
+`i` → `I`. Türkçede `i`'nin büyüğü `İ`. Sonuç: ayarlar ekranındaki bölüm
+başlıkları **"DIL"** ve **"ABONELIK"** yazıyordu. Bunu bir Türk kullanıcı
+ilk bakışta görür.
+
+`lib/core/utils/turkish_case.dart` üç ayrı sorunu topluyor:
+
+- **`toUpperCaseForLocale`** — başlıklar ve müşteri/sanatçı baş harf
+  rozetleri. Yalnız `tr`/`az` için özel davranıyor.
+- **`foldForSearch`** — `'Işık'.toLowerCase()` `'işık'` veriyor (noktasız I
+  nokta kazanıyor), yani "ışık" yazan stüdyo sahibi müşterisini bulamıyordu.
+  Müşteri, envanter ve personel aramaları artık i/ı/İ/I'yı tek harfe
+  indirgiyor, hangisini yazdığı fark etmiyor.
+- **`compareNamesForLocale`** — kod birimi sıralaması diyakritikli her harfi
+  `z`'den sonraya atıyor, yani A-Z sıralamasında Çağla, Ömer, Şule ve Ülkü
+  listenin dibinde bir blok oluşturuyordu. Türk alfabesi sırası, q/w/x
+  sözlüklerdeki yerlerine yerleştirilmiş hâlde.
+
+Tam Unicode collator değil, bilerek: Türkçe dışı diyakritikli harfler kod
+birimine düşüyor. 11 birim testi davranışı sabitliyor.
+
+Ayrıca envanter kartındaki gömülü İngilizce `'Expired'`/`'Expiring'` l10n'e
+taşındı (bir önceki turun notu). `inkExpiredBadge` zaten vardı,
+`inkExpiringBadge` eklendi. Uygulamada başka gömülü metin kalmadı — `Text(...)`,
+`labelText`, `hintText` desenlerinin tümü tarandı.
+
+### Ödeme duvarının alt bilgisi taşıyordu
+"Kullanım Koşulları" ve "Gizlilik Politikası" yan yana sabit genişlikteydi;
+kart 440pt'ye sınırlı olduğu için telefon ne kadar geniş olursa olsun **95px
+taşıyordu**. `Wrap`. Bu ikisi App Review'ın tıkladığı bağlantılar.
+
+### ⛔ O iki bağlantı zaten 404 dönüyor
+`https://booking.inkflowpro.studio/terms.html` ve `/privacy.html` — ikisi de
+GitHub Pages "Page not found". Otomatik yenilenen abonelik satan bir
+uygulamada bunların çalışması App Store incelemesinin aradığı şeylerden
+biri; **bu hâliyle gönderilirse reddedilir.** TestFlight için engel değil.
+
+Sayfalar `public/` içinde hazır duruyor ama 23 yer tutucu içeriyorlar
+(şirket adı, adres, e-posta, fiyat, yetkili mahkeme) — hiçbiri uydurulamaz.
+`public/publish-legal.sh` yedi değeri alıp doldurulmuş kopyaları üretiyor,
+eksik kalırsa duruyor. Yani iş, "yedi değeri yaz ve bir komut çalıştır"a
+indirgendi.
+
+### Temiz çıkanlar
+Onam formu ekranı ilk kez teste alındı — dört şablon, üç uyum bölgesi
+(KVKK/GDPR/ABD para birimine göre), iki doğrulama kapısı ve imzalanmış
+formun salt-okunur olması. Hata çıkmadı. Ayarlar ekranı da düzen olarak
+temiz; tek sorunu yukarıdaki harf hatasıydı.
+
+Toplam 60 test (27 → 60).
+
+
+
+
 ## 2026-09-24 — Aynı mercek eski ekranlara: ödeme ve envanter kartları
 
 Üçüncü tur. Ödemeler, personel ve envanter ekranları da dar telefonda

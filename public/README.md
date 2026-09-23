@@ -7,8 +7,8 @@ Bu klasördeki dört sayfa da tek dosyalık, bağımsız statik sayfalardır ve
 |---|---|---|
 | `booking.html` | `booking.inkflowpro.studio` (kök) | Yayında |
 | `index.html` | `inkflowpro.studio` (kök) | **Yayınlanmadı** |
-| `terms.html` | `booking.inkflowpro.studio/terms.html` | **Yayınlanmadı** — yer tutucular dolu değil |
-| `privacy.html` | `booking.inkflowpro.studio/privacy.html` | **Yayınlanmadı** — yer tutucular dolu değil |
+| `terms.html` | `booking.inkflowpro.studio/terms.html` | **404 — sürüm blokeri**, yer tutucular dolu değil |
+| `privacy.html` | `booking.inkflowpro.studio/privacy.html` | **404 — sürüm blokeri**, yer tutucular dolu değil |
 
 ---
 
@@ -80,20 +80,42 @@ https://booking.inkflowpro.studio/terms.html
 https://booking.inkflowpro.studio/privacy.html
 ```
 
-**Yayınlamadan önce doldurulması zorunlu yer tutucular** (ikisinde de köşeli
-parantezle işaretli): `[ŞİRKET/ŞAHIS ADI]`, `[ADRES]`, `[İLETİŞİM E-POSTASI]`,
-ve `terms.html` için ayrıca `[FİYAT VE DÖNEM]` ile
-`[YETKİLİ MAHKEME/İCRA DAİRESİ]`.
+### ⛔ Bu bir sürüm blokeri
+
+2026-09-24 itibarıyla iki adres de **404 dönüyor** (doğrulandı: GitHub Pages
+"Page not found"). Uygulama otomatik yenilenen abonelik satıyor ve paywall
+ekranı bu iki bağlantıyı gösteriyor; App Store incelemesi bunların
+çalışmasını arar. **Çalışmadan App Store'a gönderilirse reddedilir.**
+TestFlight testçileri için engel değil, yayın için engel.
+
+**Doldurulması zorunlu yedi değer.** Hepsi hukuki olarak bağlayıcı, hiçbiri
+tahmin edilemez:
+
+| Yer tutucu | Ne |
+|---|---|
+| `[ŞİRKET/ŞAHIS ADI]` / `[COMPANY / SOLE TRADER NAME]` | Vergi levhasındaki ad |
+| `[ADRES]` / `[ADDRESS]` | Açık adres (KVKK + App Store) |
+| `[İLETİŞİM E-POSTASI]` / `[CONTACT EMAIL]` | Alan adına bağlı bir adres tercih edilir |
+| `[FİYAT VE DÖNEM]` / `[PRICE AND PERIOD]` | App Store'daki fiyatla birebir aynı |
+| `[YETKİLİ MAHKEME/İCRA DAİRESİ]` / `[COMPETENT COURTS]` | Yetkili mahkeme |
 
 Bu metinler **taslaktır**; yayına almadan önce okunmalı ve ideal olarak bir
-hukukçu tarafından gözden geçirilmelidir. `terms.html`'in 3. maddesi
-(otomatik yenilenen abonelik) Apple'ın App Store incelemesinde aradığı
-bilgileri içerir — fiyat girilmeden yayınlanmamalı.
+hukukçu tarafından gözden geçirilmelidir.
 
-Yayın adımı:
+### Yayın adımı
+
+`publish-legal.sh` yedi değeri alıp doldurulmuş kopyaları `public/.build/`
+içinde üretir, doldurulmamış yer tutucu kalırsa durur. Doğruluk kaynağı
+yer tutuculu `public/*.html` olarak kalır; `.build/` git'e girmez.
 
 ```bash
-# inkflow-booking reposu klonluysa
-cp public/terms.html public/privacy.html /path/to/inkflow-booking/
-cd /path/to/inkflow-booking && git add -A && git commit -m "add legal pages" && git push
+COMPANY='...' ADDRESS='...' EMAIL='...' \
+PRICE_TR='...' PRICE_EN='...' \
+COURTS_TR='...' COURTS_EN='...' ./public/publish-legal.sh
+```
+
+Ardından script'in yazdığı cp/commit/push adımı ve doğrulama:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://booking.inkflowpro.studio/terms.html
 ```

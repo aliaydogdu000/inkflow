@@ -58,3 +58,4 @@ ios/fastlane/test_output
 
 # App Store Connect API key — never commit; see docs/RELEASE.md
 *.p8
+public/.build/

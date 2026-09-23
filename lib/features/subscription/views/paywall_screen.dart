@@ -340,14 +340,18 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        // Wrap, not Row: "Kullanım Koşulları" and "Gizlilik Politikası" side
+        // by side already overflow the 440pt card, and these two links are
+        // the ones App Review taps.
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 24,
+          runSpacing: 8,
           children: [
             GestureDetector(
               onTap: () => _openUrl(_kTermsUrl),
               child: Text(l10n.paywallTerms, style: linkStyle),
             ),
-            const SizedBox(width: 24),
             GestureDetector(
               onTap: () => _openUrl(_kPrivacyUrl),
               child: Text(l10n.paywallPrivacy, style: linkStyle),
