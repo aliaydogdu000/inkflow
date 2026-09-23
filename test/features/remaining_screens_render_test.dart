@@ -18,13 +18,17 @@ import 'package:inkflow/data/models/payment_model.dart';
 import 'package:inkflow/data/models/studio_model.dart';
 import 'package:inkflow/data/repositories/appointment_repository.dart';
 import 'package:inkflow/data/repositories/artist_repository.dart';
+import 'package:inkflow/core/services/analytics_service.dart';
 import 'package:inkflow/data/repositories/customer_repository.dart';
+import 'package:inkflow/data/repositories/expense_repository.dart';
 import 'package:inkflow/data/repositories/inbox_repository.dart';
 import 'package:inkflow/data/repositories/inventory_repository.dart';
 import 'package:inkflow/data/repositories/payment_repository.dart';
 import 'package:inkflow/data/repositories/studio_repository.dart';
 import 'package:inkflow/features/finance/bloc/payment_bloc.dart';
+import 'package:inkflow/features/finance/bloc/expense_bloc.dart';
 import 'package:inkflow/features/finance/bloc/reports_bloc.dart';
+import 'package:inkflow/features/finance/views/finance_screen.dart';
 import 'package:inkflow/features/finance/views/payments_view.dart';
 import 'package:inkflow/features/finance/views/reports_overview_view.dart';
 import 'package:inkflow/features/home/views/home_dashboard_screen.dart';
@@ -104,6 +108,10 @@ class _FakeInboxRepository extends InboxRepository {
 
 class _FakeCustomerRepository extends CustomerRepository {
   _FakeCustomerRepository() : super(client: stubSupabaseClient());
+}
+
+class _FakeExpenseRepository extends ExpenseRepository {
+  _FakeExpenseRepository() : super(client: stubSupabaseClient());
 }
 
 class _FakeInventoryRepository extends InventoryRepository {
@@ -358,6 +366,59 @@ void main() {
       await tester.pumpWidget(build());
       await tester.pumpAndSettle();
       expectNoOverflow(tester);
+    });
+
+    testWidgets('renders on a narrow phone', (tester) async {
+      _useNarrowPhone(tester);
+      await tester.pumpWidget(build());
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+    });
+  });
+
+  group('FinanceScreen', () {
+    // The shell itself: a three-segment SegmentedButton over an IndexedStack.
+    // SegmentedButton does not wrap, and "Genel Bakış / Ödemeler / Giderler"
+    // each carry an icon, so a narrow phone is the interesting case.
+    Widget build() {
+      final appointmentRepository = _FakeAppointmentRepository(_appointments);
+      return MultiBlocProvider(
+        providers: [
+          RepositoryProvider<AnalyticsService>(
+              create: (_) => AnalyticsService()),
+          _studioProvider(),
+          BlocProvider(
+            create: (_) => PaymentBloc(
+                paymentRepository: _FakePaymentRepository(_payments)),
+          ),
+          BlocProvider(
+            create: (_) =>
+                ExpenseBloc(expenseRepository: _FakeExpenseRepository()),
+          ),
+          BlocProvider(
+            create: (_) => ReportsBloc(
+              paymentRepository: _FakePaymentRepository(_payments),
+              appointmentRepository: appointmentRepository,
+              artistRepository: _FakeArtistRepository(_artists),
+            )..add(const LoadReports()),
+          ),
+        ],
+        child: wrapWithApp(const FinanceScreen()),
+      );
+    }
+
+    testWidgets('renders all three tabs', (tester) async {
+      await tester.pumpWidget(build());
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+
+      // IndexedStack builds every child, so switching tabs cannot throw —
+      // but it can overflow, so check each one after it is shown.
+      for (final tab in ['Ödemeler', 'Giderler', 'Genel Bakış']) {
+        await tester.tap(find.text(tab));
+        await tester.pumpAndSettle();
+        expectNoOverflow(tester);
+      }
     });
 
     testWidgets('renders on a narrow phone', (tester) async {
