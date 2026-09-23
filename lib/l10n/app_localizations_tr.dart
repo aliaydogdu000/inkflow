@@ -630,6 +630,72 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeTabPayments => 'Ödemeler';
 
   @override
+  String get financeTabExpenses => 'Giderler';
+
+  @override
+  String get expensesTotalThisMonth => 'Bu ayki gider';
+
+  @override
+  String get expensesEmpty => 'Henüz gider kaydı yok.';
+
+  @override
+  String get addExpense => 'Gider Ekle';
+
+  @override
+  String get expenseAmount => 'Tutar';
+
+  @override
+  String get expenseDescriptionOptional => 'Açıklama (isteğe bağlı)';
+
+  @override
+  String get expenseCategory => 'Kategori';
+
+  @override
+  String get expenseDate => 'Tarih';
+
+  @override
+  String get expenseAdded => 'Gider eklendi.';
+
+  @override
+  String get expenseDeleted => 'Gider silindi.';
+
+  @override
+  String get deleteExpenseTitle => 'Gideri Sil';
+
+  @override
+  String get deleteExpenseConfirm => 'Bu gider kalıcı olarak silinecek.';
+
+  @override
+  String get delete => 'Sil';
+
+  @override
+  String get validationAmountRequired => 'Tutar gerekli';
+
+  @override
+  String get validationAmountInvalid => 'Geçerli bir tutar girin';
+
+  @override
+  String get expenseCategoryRent => 'Kira';
+
+  @override
+  String get expenseCategorySupplies => 'Malzeme';
+
+  @override
+  String get expenseCategoryEquipment => 'Ekipman';
+
+  @override
+  String get expenseCategorySalary => 'Maaş';
+
+  @override
+  String get expenseCategoryUtilities => 'Fatura';
+
+  @override
+  String get expenseCategoryMarketing => 'Pazarlama';
+
+  @override
+  String get expenseCategoryOther => 'Diğer';
+
+  @override
   String get financeNoPayments => 'Henüz ödeme yok';
 
   @override

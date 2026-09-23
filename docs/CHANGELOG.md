@@ -5,6 +5,30 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-23 — Gider takibi (yol haritası #3, birinci yarı)
+
+Finans tarafında yalnızca `payments` (gelir) vardı; kârlılık gider olmadan hesaplanamıyordu. Rakip analizinde çıkan en somut eksiklerden biriydi.
+
+- Yeni `expenses` tablosu: kategori (kira/malzeme/ekipman/maaş/fatura/pazarlama/diğer, check constraint ile), tutar (pozitif zorunlu), açıklama, tarih. RLS + dört politika + `(studio_id, expense_date desc)` indeksi.
+- `ExpenseModel` / `ExpenseRepository` / `ExpenseBloc` — `payments` katmanının birebir deseni.
+- Finans sekmesi ikiden üçe çıktı: Genel Bakış / Ödemeler / **Giderler**. Gider görünümü ödemelerinkiyle aynı yapıda (ay toplamı kartı + liste), ama kırmızı tonda; gelir ve gider aynı şekilde okunuyor.
+- l10n: 21 yeni anahtar, TR + EN.
+
+### Sanatçı komisyonu — güvenlik notu
+Migration `artists.commission_rate` kolonunu da ekliyor ama **kolon yetkisi verilmiyor**. Sebebi önemli: `artists_update_own` politikası sanatçının kendi satırını güncellemesine izin veriyor, dolayısıyla `grant update (commission_rate)` verilseydi bir sanatçı kendi komisyonunu %100 yapabilirdi. Rol değişikliğindeki desen izlenip sahip kontrollü bir RPC yazıldı: `update_artist_commission(uuid, numeric)`. Prod'da `authenticated` rolünün güncelleyebildiği kolonların hâlâ yalnızca `name, working_hours` olduğu doğrulandı.
+
+### İki düzeltme
+- Tutar alanı virgüllü girişi (Türkçe klavye varsayılanı) parse edemiyordu; normalize ediliyor.
+- Gider ekleme alt sayfası klavye açıkken küçük ekranlarda taşıyordu; kaydırılabilir yapıldı.
+
+### Doğrulanmadı
+`flutter analyze` temiz, iOS ve Android derlemeleri geçiyor, widget ağacı sınırsız yükseklik hatalarına karşı gözden geçirildi — ama **ekran canlı çalıştırılıp görülmedi**. Bu projede daha önce `analyze`'ın yakalamadığı bir layout hatası simülatörde ortaya çıkmıştı; gider ekranı ilk açılışta gözle kontrol edilmeli.
+
+### Dev veritabanı uyarısı
+Migration prod'a uygulandı ve doğrulandı. **Dev projesi `INACTIVE`** — ücretsiz Supabase projeleri hareketsizlikten sonra duraklatılıyor ve uyanması zaman alıyor, sorgular timeout veriyor. Migration'ın dev'e gidip gitmediği doğrulanamadı; dev bir sonraki kullanımda uyandırılıp `supabase db push` ile kontrol edilmeli.
+
+---
+
 ## 2026-09-23 — Çökme raporlama (Crashlytics)
 
 Yol haritasında Sentry yazıyordu; **Crashlytics'e çevrildi**. Firebase zaten push için kurulu ve yapılandırma dosyaları yerinde — Sentry yeni bir satıcı, yeni hesap ve yeni anahtar demekti. Aynı işi yeni bağımlılık eklemeden yapıyor.

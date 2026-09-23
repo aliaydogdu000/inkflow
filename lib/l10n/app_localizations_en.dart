@@ -631,6 +631,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String get financeTabPayments => 'Payments';
 
   @override
+  String get financeTabExpenses => 'Expenses';
+
+  @override
+  String get expensesTotalThisMonth => 'Expenses this month';
+
+  @override
+  String get expensesEmpty => 'No expenses recorded yet.';
+
+  @override
+  String get addExpense => 'Add Expense';
+
+  @override
+  String get expenseAmount => 'Amount';
+
+  @override
+  String get expenseDescriptionOptional => 'Description (optional)';
+
+  @override
+  String get expenseCategory => 'Category';
+
+  @override
+  String get expenseDate => 'Date';
+
+  @override
+  String get expenseAdded => 'Expense added.';
+
+  @override
+  String get expenseDeleted => 'Expense deleted.';
+
+  @override
+  String get deleteExpenseTitle => 'Delete Expense';
+
+  @override
+  String get deleteExpenseConfirm =>
+      'This expense will be permanently deleted.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get validationAmountRequired => 'Amount is required';
+
+  @override
+  String get validationAmountInvalid => 'Enter a valid amount';
+
+  @override
+  String get expenseCategoryRent => 'Rent';
+
+  @override
+  String get expenseCategorySupplies => 'Supplies';
+
+  @override
+  String get expenseCategoryEquipment => 'Equipment';
+
+  @override
+  String get expenseCategorySalary => 'Salary';
+
+  @override
+  String get expenseCategoryUtilities => 'Utilities';
+
+  @override
+  String get expenseCategoryMarketing => 'Marketing';
+
+  @override
+  String get expenseCategoryOther => 'Other';
+
+  @override
   String get financeNoPayments => 'No payments yet';
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import 'expenses_view.dart';
 import 'payments_view.dart';
 import 'reports_overview_view.dart';
 
@@ -48,6 +49,11 @@ class _FinanceScreenState extends State<FinanceScreen> {
                 label: Text(l10n.financeTabPayments),
                 icon: const Icon(Icons.receipt_long_rounded, size: 18),
               ),
+              ButtonSegment(
+                value: 2,
+                label: Text(l10n.financeTabExpenses),
+                icon: const Icon(Icons.trending_down_rounded, size: 18),
+              ),
             ],
             selected: {_selectedView},
             onSelectionChanged: (selection) =>
@@ -61,6 +67,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
               children: const [
                 ReportsOverviewView(),
                 PaymentsView(),
+                ExpensesView(),
               ],
             ),
           ),
