@@ -1,4 +1,43 @@
-# Public Booking Page
+# Public Pages
+
+Bu klasördeki dört sayfa da tek dosyalık, bağımsız statik sayfalardır ve
+**bu klasör doğruluk kaynağıdır** — hiçbiri kendiliğinden yayına çıkmaz.
+
+| Dosya | Nerede yayınlanacak | Durum |
+|---|---|---|
+| `booking.html` | `booking.inkflowpro.studio` (kök) | Yayında |
+| `index.html` | `inkflowpro.studio` (kök) | **Yayınlanmadı** |
+| `terms.html` | `booking.inkflowpro.studio/terms.html` | **Yayınlanmadı** — yer tutucular dolu değil |
+| `privacy.html` | `booking.inkflowpro.studio/privacy.html` | **Yayınlanmadı** — yer tutucular dolu değil |
+
+---
+
+## Açılış sayfası (`index.html`) — yol haritası P1
+
+Tanıtım sayfası + bekleme listesi formu. `join-waitlist` Edge Function'ına
+POST atar; sayfa hiçbir Supabase anahtarı içermez.
+
+**Yayınlanmadı ve yayınlanmadan önce karar gerektiriyor.** İki şey:
+
+1. **Nereye konacağı.** `inkflowpro.studio` kökü şu an başka bir yere
+   bakıyor olabilir; `booking` alt alan adı Squarespace DNS'te
+   `aliaydogdu000.github.io`'ya CNAME ile bağlı. Kök için ya ikinci bir
+   GitHub Pages reposu ya da aynı repoda ikinci bir dosya gerekir.
+2. **Alt bilgideki `/terms.html` ve `/privacy.html` bağlantıları.** Bu iki
+   sayfa da yayında değil. Açılış sayfası onlardan önce yayınlanırsa iki
+   ölü bağlantı olur — **üçü birlikte yayınlanmalı**.
+
+Sayfada bilinçli olarak olmayan şeyler: uydurma müşteri sayısı, uydurma
+puan, uydurma yorum. Rakip bunları yapıyor ve kendi sitesinde çelişen
+rakamlar var; bizim ayırt edici tarafımız çalışan bir ürünümüzün olması.
+"Kapalı beta" ifadesi doğru olanı söylüyor.
+
+Kanal etiketi: `?src=` parametresi `booking.html` ile aynı sözleşmeyi
+kullanıyor — örn. `https://inkflowpro.studio/?src=instagram`.
+
+---
+
+## Randevu sayfası (`booking.html`)
 
 `booking.html` tek dosyalık, bağımsız bir statik sayfadır — hiçbir build adımı gerektirmez. Doğrudan InkFlow'un Supabase Edge Function'larına (`get-studio-info`, `create-booking-request`) fetch ile bağlanır.
 

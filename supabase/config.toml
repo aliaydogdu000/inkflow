@@ -442,3 +442,10 @@ verify_jwt = false
 
 [functions.send-aftercare]
 verify_jwt = false
+
+# The landing page's waitlist form. Write-only and anonymous by nature, so it
+# uses the same protections as create-booking-request: honeypot, per-IP rate
+# limiting, strict validation, and a response that never reveals whether an
+# address is already on the list.
+[functions.join-waitlist]
+verify_jwt = false

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>InkFlow — Dövme stüdyosu yönetimi</title>
+<meta name="description" id="metaDescription" content="Randevu, müşteri, onam formu, gider ve komisyon takibi tek uygulamada. Dövme stüdyoları için tasarlandı." />
+<meta property="og:title" content="InkFlow — Dövme stüdyosu yönetimi" />
+<meta property="og:description" content="Randevu, müşteri, onam formu, gider ve komisyon takibi tek uygulamada." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://inkflowpro.studio" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖋️</text></svg>" />
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #1e1e1e;
+    --primary: #bb86fc;
+    --secondary: #03dac6;
+    --error: #cf6679;
+    --text: #ffffff;
+    --text-dim: rgba(255, 255, 255, 0.6);
+    --line: rgba(255, 255, 255, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 16px; }
+
+  /* Ambient glow behind the hero — cheap, no images, no extra requests. */
+  .hero {
+    position: relative;
+    padding: 72px 0 56px;
+    text-align: center;
+    overflow: hidden;
+  }
+  /*
+    The glow's centre sits well inside the hero on purpose. With the centre
+    above the top edge, `overflow: hidden` clips the gradient while it is
+    still near full opacity and leaves a visible horizontal seam.
+  */
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -70px; left: 50%;
+    width: 640px; height: 440px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(187, 134, 252, 0.20), transparent 70%);
+    pointer-events: none;
+  }
+  .hero > * { position: relative; }
+
+  .langbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+    padding-top: 16px;
+  }
+  .langbar button {
+    background: none;
+    border: 1px solid transparent;
+    color: inherit;
+    opacity: 0.5;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-family: inherit;
+  }
+  .langbar button.active { opacity: 1; border-color: var(--line); }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 26px;
+  }
+  .logo svg { display: block; }
+
+  h1 {
+    font-size: 38px;
+    line-height: 1.2;
+    margin: 0 0 16px;
+    letter-spacing: -0.02em;
+  }
+  .lede {
+    font-size: 17px;
+    color: var(--text-dim);
+    margin: 0 auto 32px;
+    max-width: 540px;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 28px 24px;
+  }
+
+  /* Waitlist form */
+  .signup { max-width: 480px; margin: 0 auto; text-align: left; }
+  .signup label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin: 0 0 6px;
+  }
+  .signup label + label { margin-top: 16px; }
+  .signup input {
+    width: 100%;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+  }
+  .signup input:focus { outline: none; border-color: var(--primary); }
+  .honeypot { position: absolute; left: -9999px; top: -9999px; }
+  .signup button[type="submit"] {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px;
+    background: var(--primary);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .signup button[type="submit"]:disabled { opacity: 0.6; cursor: default; }
+  .fineprint {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin: 12px 0 0;
+    text-align: center;
+  }
+  .message {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    text-align: center;
+    display: none;
+  }
+  .message.success { display: block; background: rgba(3, 218, 198, 0.15); color: var(--secondary); }
+  .message.error { display: block; background: rgba(207, 102, 121, 0.15); color: var(--error); }
+
+  section { padding: 48px 0; border-top: 1px solid var(--line); }
+  h2 {
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 600;
+    margin: 0 0 28px;
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .features li {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .features h3 {
+    font-size: 15px;
+    margin: 0 0 6px;
+  }
+  .features p {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin: 0;
+  }
+  .features .ico { font-size: 20px; display: block; margin-bottom: 10px; }
+
+  .status {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--text-dim);
+    background: rgba(3, 218, 198, 0.08);
+    border: 1px solid rgba(3, 218, 198, 0.2);
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .status strong { color: var(--text); font-weight: 600; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 28px 0 44px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  footer a { color: inherit; }
+  footer .links { margin-bottom: 10px; }
+  footer .links a { margin: 0 8px; }
+
+  @media (max-width: 520px) {
+    h1 { font-size: 30px; }
+    .hero { padding: 48px 0 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="langbar">
+    <button type="button" id="langTr">TR</button>
+    <button type="button" id="langEn">EN</button>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="logo">
+      <!-- Tattoo machine mark, same silhouette as the app icon. -->
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M9 3h6v4H9z" fill="#bb86fc"/>
+        <path d="M12 7v6" stroke="#bb86fc" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M12 13l-1.6 6.4a1.6 1.6 0 0 0 3.2 0L12 13z" fill="#03dac6"/>
+        <path d="M6 5.5h3M15 5.5h3" stroke="#bb86fc" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <span>InkFlow</span>
+    </div>
+
+    <h1 id="h1">Stüdyonun defteri artık telefonunda.</h1>
+    <p class="lede" id="lede">
+      Randevu, müşteri geçmişi, onam formu, gider ve sanatçı komisyonu —
+      dağınık not defterleri ve WhatsApp mesajları yerine tek bir uygulamada.
+    </p>
+
+    <div class="card">
+      <form class="signup" id="waitlistForm">
+        <label id="labelEmail" for="email">E-posta</label>
+        <input type="email" id="email" required maxlength="320" autocomplete="email" placeholder="ornek@studyonuz.com" />
+
+        <label id="labelStudio" for="studioName">Stüdyo adı (isteğe bağlı)</label>
+        <input type="text" id="studioName" maxlength="120" autocomplete="organization" />
+
+        <!-- Honeypot: hidden from real users, bots fill every field. -->
+        <label class="honeypot" for="website">Website</label>
+        <input class="honeypot" type="text" id="website" tabindex="-1" autocomplete="off" />
+
+        <button type="submit" id="submitBtn">Erken erişime katıl</button>
+        <p class="fineprint" id="fineprint">Sadece açılışta haber veriyoruz. Spam yok, istediğiniz an çıkabilirsiniz.</p>
+        <div class="message" id="message"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section>
+    <h2 id="featuresTitle">Neler var</h2>
+    <ul class="features" id="featureList"><!-- rendered by script --></ul>
+  </section>
+
+  <section>
+    <h2 id="statusTitle">Nerede duruyoruz</h2>
+    <div class="status">
+      <span aria-hidden="true">●</span>
+      <p style="margin:0" id="statusText">
+        InkFlow şu anda <strong>kapalı beta</strong> aşamasında ve TestFlight üzerinden
+        ilk stüdyolarla test ediliyor. Çalışan bir uygulama var; genel yayın
+        tarihi ve fiyatlandırma henüz açıklanmadı.
+      </p>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="/terms.html" id="linkTerms">Kullanım Koşulları</a>
+      <a href="/privacy.html" id="linkPrivacy">Gizlilik Politikası</a>
+    </div>
+    <div id="copyright">© 2026 InkFlow</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var FUNCTIONS_BASE = 'https://qzchujgzsurrlgjwungd.supabase.co/functions/v1';
+
+  var FEATURE_ICONS = ['📅', '👤', '✍️', '💸', '📥', '🔔'];
+
+  var translations = {
+    tr: {
+      htmlLang: 'tr',
+      metaDescription: 'Randevu, müşteri, onam formu, gider ve komisyon takibi tek uygulamada. Dövme stüdyoları için tasarlandı.',
+      h1: 'Stüdyonun defteri artık telefonunda.',
+      lede: 'Randevu, müşteri geçmişi, onam formu, gider ve sanatçı komisyonu — dağınık not defterleri ve WhatsApp mesajları yerine tek bir uygulamada.',
+      labelEmail: 'E-posta',
+      labelStudio: 'Stüdyo adı (isteğe bağlı)',
+      emailPlaceholder: 'ornek@studyonuz.com',
+      submit: 'Erken erişime katıl',
+      sending: 'Gönderiliyor…',
+      fineprint: 'Sadece açılışta haber veriyoruz. Spam yok, istediğiniz an çıkabilirsiniz.',
+      success: 'Listeye eklendiniz. Sıra size gelince yazacağız.',
+      invalidEmail: 'Geçerli bir e-posta adresi girin.',
+      tooMany: 'Çok fazla deneme yaptınız. Lütfen biraz sonra tekrar deneyin.',
+      genericError: 'Bir hata oluştu. Lütfen tekrar deneyin.',
+      featuresTitle: 'Neler var',
+      features: [
+        ['Randevu takvimi', 'Günlük ve aylık görünüm, durum takibi, otomatik hatırlatma e-postası.'],
+        ['Müşteri kartları', 'Geçmiş işler, notlar, dövme fotoğrafları ve borç/alacak bakiyesi tek ekranda.'],
+        ['Dijital onam formu', 'Müşteri telefonda imzalıyor, form kayıt altına alınıyor. Kâğıt yok.'],
+        ['Gider ve komisyon', 'Stüdyo giderleri ve sanatçı komisyon oranları; kimin ne kazandığı net.'],
+        ['Genel randevu linki', 'Instagram biyografisine koyacağınız link ve QR kod; talepler uygulamaya düşüyor.'],
+        ['Anlık bildirim', 'Yeni bir talep geldiğinde telefonunuza bildirim. Kaçırmıyorsunuz.']
+      ],
+      statusTitle: 'Nerede duruyoruz',
+      statusText: 'InkFlow şu anda <strong>kapalı beta</strong> aşamasında ve TestFlight üzerinden ilk stüdyolarla test ediliyor. Çalışan bir uygulama var; genel yayın tarihi ve fiyatlandırma henüz açıklanmadı.',
+      linkTerms: 'Kullanım Koşulları',
+      linkPrivacy: 'Gizlilik Politikası'
+    },
+    en: {
+      htmlLang: 'en',
+      metaDescription: 'Appointments, clients, consent forms, expenses and artist commission in one app. Built for tattoo studios.',
+      h1: 'Your studio’s books, in your pocket.',
+      lede: 'Appointments, client history, consent forms, expenses and artist commission — in one app instead of scattered notebooks and WhatsApp threads.',
+      labelEmail: 'Email',
+      labelStudio: 'Studio name (optional)',
+      emailPlaceholder: 'you@yourstudio.com',
+      submit: 'Join early access',
+      sending: 'Sending…',
+      fineprint: 'We only write when we launch. No spam, unsubscribe any time.',
+      success: 'You’re on the list. We’ll write when it’s your turn.',
+      invalidEmail: 'Please enter a valid email address.',
+      tooMany: 'Too many attempts. Please try again in a little while.',
+      genericError: 'Something went wrong. Please try again.',
+      featuresTitle: 'What’s inside',
+      features: [
+        ['Appointment calendar', 'Day and month views, status tracking, automatic reminder emails.'],
+        ['Client cards', 'Past work, notes, tattoo photos and outstanding balance on one screen.'],
+        ['Digital consent forms', 'Clients sign on the phone and the form is stored. No paper.'],
+        ['Expenses and commission', 'Studio expenses and per-artist commission rates, so earnings are clear.'],
+        ['Public booking link', 'A link and QR code for your Instagram bio; requests land in the app.'],
+        ['Push notifications', 'A notification the moment a new request arrives. Nothing slips through.']
+      ],
+      statusTitle: 'Where we are',
+      statusText: 'InkFlow is currently in <strong>closed beta</strong>, being tested with the first studios through TestFlight. The app works today; the public launch date and pricing have not been announced yet.',
+      linkTerms: 'Terms of Use',
+      linkPrivacy: 'Privacy Policy'
+    }
+  };
+
+  var form = document.getElementById('waitlistForm');
+  var emailInput = document.getElementById('email');
+  var studioInput = document.getElementById('studioName');
+  var honeypot = document.getElementById('website');
+  var submitBtn = document.getElementById('submitBtn');
+  var messageEl = document.getElementById('message');
+  var featureList = document.getElementById('featureList');
+  var langTr = document.getElementById('langTr');
+  var langEn = document.getElementById('langEn');
+
+  var t = translations.tr;
+
+  // Channel tag, same contract as the booking page: whatever ?src= says is
+  // passed along and the Edge Function sanitises it before storing.
+  var params = new URLSearchParams(window.location.search);
+  var source = params.get('src');
+
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+
+  function renderFeatures() {
+    featureList.innerHTML = '';
+    t.features.forEach(function (feature, i) {
+      var li = document.createElement('li');
+
+      var ico = document.createElement('span');
+      ico.className = 'ico';
+      ico.setAttribute('aria-hidden', 'true');
+      ico.textContent = FEATURE_ICONS[i] || '•';
+
+      var h3 = document.createElement('h3');
+      h3.textContent = feature[0];
+
+      var p = document.createElement('p');
+      p.textContent = feature[1];
+
+      li.appendChild(ico);
+      li.appendChild(h3);
+      li.appendChild(p);
+      featureList.appendChild(li);
+    });
+  }
+
+  function applyLanguage(lang) {
+    t = translations[lang];
+    document.documentElement.lang = t.htmlLang;
+    document.getElementById('metaDescription').setAttribute('content', t.metaDescription);
+
+    setText('h1', t.h1);
+    setText('lede', t.lede);
+    setText('labelEmail', t.labelEmail);
+    setText('labelStudio', t.labelStudio);
+    setText('submitBtn', t.submit);
+    setText('fineprint', t.fineprint);
+    setText('featuresTitle', t.featuresTitle);
+    setText('statusTitle', t.statusTitle);
+    setText('linkTerms', t.linkTerms);
+    setText('linkPrivacy', t.linkPrivacy);
+    emailInput.placeholder = t.emailPlaceholder;
+
+    // The only translated string with markup in it; it is a constant in this
+    // file, never anything the server sent back.
+    document.getElementById('statusText').innerHTML = t.statusText;
+
+    langTr.classList.toggle('active', lang === 'tr');
+    langEn.classList.toggle('active', lang === 'en');
+
+    renderFeatures();
+  }
+
+  langTr.addEventListener('click', function () { applyLanguage('tr'); });
+  langEn.addEventListener('click', function () { applyLanguage('en'); });
+
+  // Turkish by default (the first market), English for everyone else.
+  applyLanguage((navigator.language || 'tr').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en');
+
+  function showMessage(kind, text) {
+    messageEl.className = 'message ' + kind;
+    messageEl.textContent = text;
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    messageEl.className = 'message';
+    submitBtn.disabled = true;
+    submitBtn.textContent = t.sending;
+
+    fetch(FUNCTIONS_BASE + '/join-waitlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: emailInput.value.trim(),
+        studio_name: studioInput.value.trim(),
+        website: honeypot.value,
+        source: source
+      })
+    }).then(function (res) {
+      return res.json().then(function (data) { return { status: res.status, data: data }; });
+    }).then(function (result) {
+      if (result.status === 200 && result.data.success) {
+        form.reset();
+        showMessage('success', t.success);
+        // Nothing left to do on this page, so the form stays disabled.
+        submitBtn.textContent = t.submit;
+        return;
+      }
+      if (result.status === 429) {
+        showMessage('error', t.tooMany);
+      } else if (result.data && result.data.error === 'invalid_email') {
+        showMessage('error', t.invalidEmail);
+      } else {
+        showMessage('error', t.genericError);
+      }
+      submitBtn.disabled = false;
+      submitBtn.textContent = t.submit;
+    }).catch(function () {
+      showMessage('error', t.genericError);
+      submitBtn.disabled = false;
+      submitBtn.textContent = t.submit;
+    });
+  });
+})();
+</script>
+</body>
+</html>

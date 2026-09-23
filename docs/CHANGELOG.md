@@ -5,6 +5,65 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-24 — Açılış sayfası + bekleme listesi (P1)
+
+Pazarlama listesinin ilk maddesi. Rakibin bizden önde olduğu tek alan buydu
+ve ürünle ilgisi yoktu: onların cilalı bir açılış sayfası var, bizim
+`booking.inkflowpro.studio` dışında hiçbir tanıtım yüzeyimiz yoktu.
+
+### Sayfa
+`public/index.html` — tek dosya, build adımı yok, hiçbir Supabase anahtarı
+içermiyor. TR/EN (tarayıcı diline göre varsayılan), altı özellik kartı,
+bekleme listesi formu. `?src=` kanal etiketi `booking.html` ile aynı
+sözleşmede.
+
+**Uydurma sosyal kanıt yok**: rakip "50+ stüdyo" ve "4.9 puan" diyor ama
+kendi sitesinde çelişen rakamlar var. Sayfa "kapalı beta, TestFlight'ta test
+ediliyor" diyor — doğru olan bu ve arkasında gerçekten çalışan bir ürün var.
+
+### Arka uç
+`waitlist_signups` + `waitlist_signup_log` tabloları ve `join-waitlist` Edge
+Function'ı. Korumalar `create-booking-request` ile aynı: honeypot alanı, IP
+başına saatte 5 istek (IP ham saklanmıyor, yalnızca SHA-256 hash'i), sıkı
+doğrulama, `source` temizleme.
+
+Bir ayrıntı bilerek böyle: mükerrer kayıt **başarı** dönüyor, hata değil.
+Hata dönmek "bu adres listede mi" sorusunun sorulabilmesi demek olurdu.
+
+### İki hata, ikisi de testte yakalandı
+1. `onConflict: 'email'` ile `lower(email)` üzerine kurulmuş fonksiyonel
+   indeks eşleşmiyor — ON CONFLICT bir ifadeyi ancak birebir tekrar
+   edilirse çıkarsayabiliyor, PostgREST'in `onConflict=` parametresi bunu
+   ifade edemiyor. Kısıt düz kolona alındı, normalleştirme fonksiyona
+   taşındı.
+2. **Migration eksik yazılmıştı**: bu projede yeni tablolara otomatik grant
+   verilmiyor, her rolün açık ve asgari izinleri var. `service_role`
+   BYPASSRLS olsa da tablo izni olmadan hiçbir şey yazamıyor, bu yüzden her
+   insert 500 dönüyordu. Ayrı bir migration ile `select, insert` verildi.
+   `anon`/`authenticated`'a hiçbir izin verilmedi — buradaki e-posta
+   adresleri hiçbir stüdyoya ait değil ve Data API'den görünmemeli.
+
+Deploy edilmiş uç noktaya gerçek istek atılarak doğrulandı: büyük harfli
+adres küçüğe indi, aynı adres ikinci kez tek satır kaldı,
+`Instagram!! <script>` → `instagramscript`, honeypot dolu istek 200 döndü
+ama veritabanına hiç girmedi. Test kayıtları silindi.
+
+### Fastlane: locale yüzünden düşen lane
+`fastlane beta` `Encoding::InvalidByteSequenceError` ile patlıyordu. Sebep
+Fastfile değil kabuk: Ruby `Encoding.default_external`'ı açılışta locale'den
+alıyor, `LANG` tanımsız bir kabukta bu US-ASCII oluyor ve xcodebuild
+çıktısındaki ilk ASCII olmayan bayt lane'i öldürüyor — üstelik hata gym'in
+platform tespitinin içinde patladığı için hiçbir şey anlatmıyor. Fastfile
+artık encoding'i kendisi UTF-8'e sabitliyor; ileride CI'da da aynı tuzak
+vardı.
+
+**Yayınlanmadı**: `public/` doğruluk kaynağı. Sayfanın alt bilgisi henüz
+yayınlanmamış `terms.html`/`privacy.html`'e bağ veriyor, bu yüzden üçü
+birlikte yayınlanmalı. Ayrıntı `public/README.md`'de.
+
+---
+
+
 ## 2026-09-24 — Kalan Edge Function kaynakları + `verify_jwt` repoya alındı
 
 Bir önceki girdinin açıkta bıraktığı maddeyi kapatıyor. `get-studio-info`,

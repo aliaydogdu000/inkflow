@@ -112,12 +112,19 @@ payı almadan buraya yatırım yapmak erken.
 cilalı bir açılış sayfası var ve e-posta topluyorlar; bizim
 `booking.inkflowpro.studio` dışında hiçbir tanıtım yüzeyimiz yok.
 
-### P1. Açılış sayfası + bekleme listesi (Şimdi)
-Alan adı ve GitHub Pages altyapısı zaten var (`inkflow-booking` reposu aynı
-mantıkla çalışıyor). `inkflowpro.studio` köküne tek sayfalık bir tanıtım +
-e-posta toplama. Rakibin yaptığının aynısı, ama arkasında çalışan bir ürünle.
+### P1. Açılış sayfası + bekleme listesi — **yazıldı, yayınlanmadı** (2026-09-24)
+`public/index.html` hazır: tanıtım + bekleme listesi formu, TR/EN, `?src=`
+kanal etiketi. Arkasında `waitlist_signups` tablosu ve `join-waitlist` Edge
+Function'ı var; ikisi de prod'a alındı ve uçtan uca test edildi (honeypot,
+IP başına saatte 5 istek sınırı, mükerrer kayıt sızdırmayan yanıt).
 
-Tahmin: 1 gün. Form için Supabase Edge Function zaten kurulu desen.
+Sayfada bilerek uydurma sayı/puan/yorum yok — rakip bunu yapıyor ve kendi
+sitesinde çelişen rakamlar var. Bizim ayırt edici tarafımız çalışan bir
+ürünümüzün olması; sayfa "kapalı beta" diyor.
+
+**Kalan iş Ali'de**: `inkflowpro.studio` kökünün nereye bakacağına karar
+vermek ve yayınlamak. Alt bilgide `terms.html`/`privacy.html` bağlantıları
+var, o yüzden üçü birlikte yayınlanmalı (ayrıntı: `public/README.md`).
 
 ### P2. Booking sayfasını büyüme kanalına çevir (Şimdi, neredeyse bedava)
 Bu **zaten sahip olduğumuz** en değerli kanal ve kullanmıyoruz. Her stüdyo kendi

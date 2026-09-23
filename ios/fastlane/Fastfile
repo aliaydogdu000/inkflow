@@ -7,6 +7,19 @@
 # One-time setup — see docs/RELEASE.md:
 #   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH environment variables.
 
+# fastlane decodes xcodebuild's output using Encoding.default_external, which
+# Ruby fixes at start-up from the shell locale. In a shell with no LANG — any
+# non-interactive or CI shell — that is US-ASCII, and the first non-ASCII byte
+# in the build output kills the lane with
+#   Encoding::InvalidByteSequenceError ... on UTF-16
+# inside gym's platform detection, long before anything useful is reported.
+# Exporting LANG from inside Ruby would be too late (the default is already
+# set), so the encodings are overridden directly.
+if Encoding.default_external != Encoding::UTF_8
+  Encoding.default_external = Encoding::UTF_8
+  Encoding.default_internal = Encoding::UTF_8
+end
+
 opt_out_usage
 default_platform(:ios)
 
