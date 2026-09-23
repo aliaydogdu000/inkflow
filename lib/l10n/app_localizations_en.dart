@@ -509,6 +509,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsBookingLink => 'Public Booking Link';
 
   @override
+  String get bookingLinkExplain =>
+      'Share this link so customers can request an appointment themselves. It works well in your Instagram bio; the QR code is handy in the studio or on a card.';
+
+  @override
+  String get bookingLinkCopyForBio => 'Copy link';
+
+  @override
+  String get bookingLinkShare => 'Share';
+
+  @override
+  String bookingLinkShareText(String studio, String url) {
+    return 'Book an appointment at $studio: $url';
+  }
+
+  @override
   String get settingsBookingLinkCopied => 'Booking link copied to clipboard';
 
   @override

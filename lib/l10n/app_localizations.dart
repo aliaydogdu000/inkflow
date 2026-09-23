@@ -1052,6 +1052,30 @@ abstract class AppLocalizations {
   /// **'Public Booking Link'**
   String get settingsBookingLink;
 
+  /// No description provided for @bookingLinkExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this link so customers can request an appointment themselves. It works well in your Instagram bio; the QR code is handy in the studio or on a card.'**
+  String get bookingLinkExplain;
+
+  /// No description provided for @bookingLinkCopyForBio.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get bookingLinkCopyForBio;
+
+  /// No description provided for @bookingLinkShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get bookingLinkShare;
+
+  /// No description provided for @bookingLinkShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Book an appointment at {studio}: {url}'**
+  String bookingLinkShareText(String studio, String url);
+
   /// No description provided for @settingsBookingLinkCopied.
   ///
   /// In en, this message translates to:

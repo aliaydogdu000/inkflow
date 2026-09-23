@@ -5,6 +5,36 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-23 — Booking linkini paylaşma (#6a) + booking sayfası büyüme döngüsü (P2)
+
+### Uygulama tarafı (#6a)
+Link zaten vardı ama stüdyonun onu Instagram biyografisine koyması için uygulamadan kopyalayıp başka yere yapıştırması gerekiyordu. Yeni `BookingLinkScreen`: QR kod, seçilebilir link, kopyala ve paylaş.
+
+- QR her temada **beyaz zemin üzerinde**; okuyucular koyu zeminde zorlanıyor.
+- Ayarlardaki satır artık kopyalamak yerine bu ekranı açıyor; kopyalama içeride duruyor.
+- Yüz yüze paylaşım (dükkânda, kartvizitte) QR ile tek adıma indi.
+
+### Pazarlama (P2)
+`public/booking.html` sonuna ölçülü bir "InkFlow ile hazırlandı" bağı eklendi (TR/EN, dil geçişine bağlı). Gerekçe yol haritasında: bu sayfayı her stüdyo kendi biyografisine koyuyor, dolayısıyla sayfayı gören her müşteri potansiyel bir kanal — ve bu kanal zaten elimizdeydi, kullanmıyorduk. Stüdyonun kendi markasının önüne geçmemesi için %45 opaklıkta ve en altta.
+
+**Yayınlanmadı**: `public/` doğruluk kaynağı, canlıya çıkması için `inkflow-booking` reposuna kopyalanması gerekiyor (`public/README.md`).
+
+### Yol boyunca: yanlış teşhis edilen bir derleme hatası
+`qr_flutter`/`share_plus` eklenince Android derlemesi `GeneratedPluginRegistrant.java: cannot find symbol` ile kırıldı — `device_info_plus` ve `package_info_plus` sınıfları bulunamıyordu.
+
+İki yanlış teşhis yapıldı ve ikisi de test edilerek elendi:
+1. **"pub add bunları majör sürüm atlattı, yeni sürümler Kotlin 2.2+/AGP 8.11+ istiyor."** Sürümler gerçekten 12→13 ve 9→10 yükselmişti, ama eski sürümlere sabitlemek hatayı **çözmedi**.
+2. **"Registrant v1 embedding konumunda kalmış eski bir artefakt."** Dosya silindi, Flutter aynı yere yeniden üretti — konum doğruymuş.
+
+Gerçek sebep **bozuk Gradle önbelleğiydi**; `flutter clean` sonrası her şey derlendi. Sabitlemeler ve bu arada çıkarılan `share_plus` geri alındı, çünkü yanlış gerekçeye dayanan bir kısıtı repoda bırakmak ileride yanıltırdı. Sabitlemesiz ve `share_plus` dahil temiz derleme ayrıca doğrulandı.
+
+Ders: bağımlılık değişiminden sonra Android'de açıklanamayan "cannot find symbol" görülürse **önce `flutter clean`**, sürüm avına sonra çıkılmalı.
+
+### Doğrulanmadı
+`flutter analyze` temiz, iki platform da derleniyor. QR ekranı ve booking sayfası değişikliği canlı görülmedi.
+
+---
+
 ## 2026-09-23 — Hizmet/fiyat kataloğu (yol haritası #5)
 
 Randevunun ne işi olduğu şimdiye kadar yalnızca serbest metin notlarda duruyordu. Katalog iki şeyi birden açıyor: randevu formunda fiyatın kendiliğinden dolması ve ileride "hangi hizmet daha çok satıyor" analizi.

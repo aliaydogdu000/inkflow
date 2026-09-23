@@ -173,6 +173,16 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "settingsBookingLink": "Public Booking Link",
+  "bookingLinkExplain": "Share this link so customers can request an appointment themselves. It works well in your Instagram bio; the QR code is handy in the studio or on a card.",
+  "bookingLinkCopyForBio": "Copy link",
+  "bookingLinkShare": "Share",
+  "bookingLinkShareText": "Book an appointment at {studio}: {url}",
+  "@bookingLinkShareText": {
+    "placeholders": {
+      "studio": { "type": "String" },
+      "url": { "type": "String" }
+    }
+  },
   "settingsBookingLinkCopied": "Booking link copied to clipboard",
   "customersAnonymizeDialogTitle": "Erase Personal Data",
   "customersAnonymizeDialogBody": "This will permanently remove {name}'s name, email, and phone number (GDPR / KVKK right to erasure). Their appointment and payment history is kept for business records, but will no longer show personal details. This cannot be undone.",

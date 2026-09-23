@@ -87,6 +87,18 @@
     text-align: center;
     display: none;
   }
+  .powered {
+    text-align: center;
+    margin: 28px auto 40px;
+    font-size: 12px;
+    opacity: 0.45;
+  }
+  .powered a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .powered a:hover { opacity: 0.8; }
+
   .message.success { display: block; background: rgba(3, 218, 198, 0.15); color: var(--secondary); }
   .message.error { display: block; background: rgba(207, 102, 121, 0.15); color: var(--error); }
   .required { color: var(--error); }
@@ -133,12 +145,24 @@
     </form>
   </div>
 
+  <!--
+    Büyüme döngüsü: bu sayfayı her stüdyo kendi Instagram biyografisine
+    koyuyor, dolayısıyla sayfayı gören her müşteri potansiyel bir kanal.
+    Bilinçli olarak ölçülü: stüdyonun kendi markasının önüne geçmemeli.
+  -->
+  <div class="powered">
+    <a href="https://inkflowpro.studio" target="_blank" rel="noopener">
+      <span id="poweredText">InkFlow ile hazırlandı</span>
+    </a>
+  </div>
+
 <script>
 (function () {
   var FUNCTIONS_BASE = 'https://qzchujgzsurrlgjwungd.supabase.co/functions/v1';
 
   var translations = {
     tr: {
+      poweredBy: 'InkFlow ile hazırlandı',
       titleLoading: 'Randevu Talebi',
       subtitleLoading: 'Stüdyo bilgisi yükleniyor…',
       titleFound: function (name) { return name; },
@@ -160,6 +184,7 @@
       missingStudio: 'Geçersiz bağlantı — stüdyo belirtilmemiş.'
     },
     en: {
+      poweredBy: 'Powered by InkFlow',
       titleLoading: 'Book an Appointment',
       subtitleLoading: 'Loading studio…',
       titleFound: function (name) { return name; },
@@ -214,6 +239,7 @@
     document.getElementById('labelDate').textContent = t.labelDate;
     document.getElementById('labelPhoto').textContent = t.labelPhoto;
     document.getElementById('photoRemove').textContent = t.photoRemove;
+    document.getElementById('poweredText').textContent = t.poweredBy;
     document.getElementById('submitBtn').textContent = t.submit;
     document.getElementById('title').textContent =
       lastStudioName ? t.titleFound(lastStudioName) : t.titleLoading;

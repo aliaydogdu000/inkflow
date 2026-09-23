@@ -508,6 +508,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsBookingLink => 'Genel Randevu Linki';
 
   @override
+  String get bookingLinkExplain =>
+      'Bu linki paylaşın, müşteriler randevu talebini kendileri oluştursun. Instagram biyografisinde iyi çalışıyor; QR kod ise dükkânda veya kartvizitte işe yarıyor.';
+
+  @override
+  String get bookingLinkCopyForBio => 'Linki kopyala';
+
+  @override
+  String get bookingLinkShare => 'Paylaş';
+
+  @override
+  String bookingLinkShareText(String studio, String url) {
+    return '$studio için randevu alın: $url';
+  }
+
+  @override
   String get settingsBookingLinkCopied => 'Randevu linki panoya kopyalandı';
 
   @override

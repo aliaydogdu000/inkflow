@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/enums/app_currency.dart';
@@ -10,6 +9,7 @@ import '../../subscription/bloc/subscription_bloc.dart';
 import '../bloc/locale_cubit.dart';
 import '../bloc/studio_bloc.dart';
 import '../bloc/theme_cubit.dart';
+import 'booking_link_screen.dart';
 import 'services_screen.dart';
 
 // Live GitHub Pages deployment (repo: aliaydogdu000/inkflow-booking, custom
@@ -183,15 +183,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _copyBookingLink(String slug) async {
-    await Clipboard.setData(ClipboardData(text: bookingUrlForSlug(slug)));
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.settingsBookingLinkCopied)),
-    );
-  }
-
   String _currencyLabel(AppLocalizations l10n, AppCurrency currency) {
     return switch (currency) {
       AppCurrency.tryLira => l10n.currencyTRY,
@@ -318,9 +309,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           icon: Icons.link_rounded,
                           title: l10n.settingsBookingLink,
                           subtitle: bookingUrlForSlug(loaded.studio.slug),
-                          trailing: Icon(Icons.copy_rounded,
-                              size: 18, color: colors.primary),
-                          onTap: () => _copyBookingLink(loaded.studio.slug),
+                          trailing: Icon(Icons.chevron_right_rounded,
+                              size: 20, color: colors.onSurfaceAt(0.38)),
+                          // Eskiden dokunmak yalnızca kopyalıyordu; artık QR
+                          // ve paylaşımı da olan ekranı açıyor, kopyalama
+                          // orada duruyor.
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => BookingLinkScreen(
+                                url: bookingUrlForSlug(loaded.studio.slug),
+                                studioName: loaded.studio.name,
+                              ),
+                            ),
+                          ),
                         ),
                         Divider(
                             height: 1, color: colors.onSurfaceAt(0.06)),
