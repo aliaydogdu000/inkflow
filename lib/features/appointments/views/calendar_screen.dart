@@ -1,6 +1,6 @@
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -990,6 +990,7 @@ class _AddAppointmentForm extends StatefulWidget {
 class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   final _formKey = GlobalKey<FormState>();
   final _notesController = TextEditingController();
+  final _priceController = TextEditingController();
   String? _selectedCustomerId;
   String? _selectedArtistId;
   TimeOfDay? _selectedTime;
@@ -1005,6 +1006,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   @override
   void dispose() {
     _notesController.dispose();
+    _priceController.dispose();
     super.dispose();
   }
 
@@ -1053,6 +1055,11 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
         artistId: _selectedArtistId,
         appointmentDate: appointmentDateTime,
         notes: _notesController.text.trim(),
+        // Virgüllü giriş Türkçe klavyenin varsayılanı; boş bırakılırsa null
+        // kalır ("henüz konuşulmadı"), 0 yazmakla aynı şey değil.
+        price: double.tryParse(
+          _priceController.text.trim().replaceAll(',', '.'),
+        ),
         status: 'pending',
       );
 
@@ -1236,6 +1243,37 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                   ],
                 ),
               ),
+            ),
+            const SizedBox(height: 16),
+            // Anlaşılan tutar: borç/alacak görünümünün kaynağı.
+            TextFormField(
+              controller: _priceController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
+              style: TextStyle(color: colors.onSurface),
+              decoration: InputDecoration(
+                labelText: l10n.appointmentPriceOptional,
+                labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+                prefixIcon: Icon(Icons.payments_outlined,
+                    color: colors.onSurfaceAt(0.54)),
+                filled: true,
+                fillColor: colors.onSurfaceAt(0.05),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              validator: (value) {
+                final raw = value?.trim().replaceAll(',', '.') ?? '';
+                if (raw.isEmpty) return null;
+                final parsed = double.tryParse(raw);
+                if (parsed == null || parsed < 0) {
+                  return l10n.validationAmountInvalid;
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 16),
             // Notes Text Field

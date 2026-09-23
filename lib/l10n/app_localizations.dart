@@ -1442,6 +1442,36 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get expenseCategoryOther;
 
+  /// No description provided for @appointmentPriceOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed price (optional)'**
+  String get appointmentPriceOptional;
+
+  /// No description provided for @balanceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due'**
+  String get balanceDue;
+
+  /// No description provided for @balanceTotalAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Total agreed'**
+  String get balanceTotalAgreed;
+
+  /// No description provided for @balanceTotalPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Total paid'**
+  String get balanceTotalPaid;
+
+  /// No description provided for @balanceSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'No outstanding balance'**
+  String get balanceSettled;
+
   /// No description provided for @financeNoPayments.
   ///
   /// In en, this message translates to:

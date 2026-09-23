@@ -71,6 +71,40 @@ class CustomerRepository {
   /// silently destroy their appointment and consent-form history; this
   /// preserves that business/legal record while removing personal data, and
   /// logs the action to `deletion_log` atomically via the RPC.
+  /// Bu müşteri için anlaşılan toplam ve ödenen toplam.
+  ///
+  /// Borç ikisinin farkı ama fark burada hesaplanmıyor: çağıran taraf ham
+  /// iki rakamı da gösteriyor, çünkü "anlaşıldı ama ödenmedi" ile "hiç
+  /// randevu yok" kullanıcı için farklı şeyler.
+  ///
+  /// Fiyatı girilmemiş randevular (price null) toplama katılmaz — 0 saymak
+  /// müşteriyi borçsuz gösterirdi.
+  Future<({double agreed, double paid})> fetchBalance(String customerId) async {
+    final appointments = await _client
+        .from('appointments')
+        .select('price')
+        .eq('customer_id', customerId);
+
+    final payments = await _client
+        .from('payments')
+        .select('amount')
+        .eq('customer_id', customerId);
+
+    double agreed = 0;
+    for (final row in appointments as List<dynamic>) {
+      final price = (row as Map<String, dynamic>)['price'] as num?;
+      if (price != null) agreed += price.toDouble();
+    }
+
+    double paid = 0;
+    for (final row in payments as List<dynamic>) {
+      final amount = (row as Map<String, dynamic>)['amount'] as num?;
+      if (amount != null) paid += amount.toDouble();
+    }
+
+    return (agreed: agreed, paid: paid);
+  }
+
   Future<void> anonymizeCustomer(String id, {String? reason}) async {
     await _client.rpc('anonymize_customer', params: {
       'target_customer_id': id,

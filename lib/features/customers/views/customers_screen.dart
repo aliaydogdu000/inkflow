@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:inkflow/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
+import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/customer_model.dart';
 import '../../../data/repositories/customer_repository.dart';
+import '../../settings/bloc/studio_bloc.dart';
 import '../bloc/customer_bloc.dart';
 
 enum CustomerSort { az, za, newestFirst, oldestFirst }
@@ -255,6 +258,7 @@ class _CustomerCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  _BalanceCard(customer: customer),
                   Text(
                     customer.name,
                     style: TextStyle(
@@ -653,6 +657,104 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
           borderSide: BorderSide.none,
         ),
       ),
+    );
+  }
+}
+
+/// Bu müşterinin anlaşılan / ödenen / kalan durumu.
+///
+/// Randevu fiyatları ve ödemeler ayrı tablolarda olduğu için tek sorguda
+/// gelmiyor; detay açıldığında bir kez çekiliyor. Hiç fiyat girilmemişse kart
+/// hiç gösterilmiyor — sıfırlarla dolu bir kart kullanıcıya yanlış bir
+/// "borçsuz" izlenimi verirdi.
+class _BalanceCard extends StatelessWidget {
+  final CustomerModel customer;
+
+  const _BalanceCard({required this.customer});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    final customerId = customer.id;
+    if (customerId == null) return const SizedBox.shrink();
+
+    final studioState = context.watch<StudioBloc>().state;
+    final currency = studioState is StudioLoaded
+        ? studioState.studio.currency
+        : AppCurrency.tryLira;
+    final formatter = NumberFormat.currency(
+      locale: currency.formatLocale,
+      symbol: currency.symbol,
+    );
+
+    return FutureBuilder<({double agreed, double paid})>(
+      future: context.read<CustomerRepository>().fetchBalance(customerId),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const SizedBox.shrink();
+        final agreed = snapshot.data!.agreed;
+        final paid = snapshot.data!.paid;
+        if (agreed == 0 && paid == 0) return const SizedBox.shrink();
+
+        final remaining = agreed - paid;
+        final owes = remaining > 0;
+
+        return Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: (owes ? colors.error : colors.secondary)
+                .withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: (owes ? colors.error : colors.secondary)
+                  .withValues(alpha: 0.22),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _row(l10n.balanceTotalAgreed, formatter.format(agreed), colors),
+              const SizedBox(height: 4),
+              _row(l10n.balanceTotalPaid, formatter.format(paid), colors),
+              const Divider(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    owes ? l10n.balanceDue : l10n.balanceSettled,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: owes ? colors.error : colors.secondary,
+                    ),
+                  ),
+                  if (owes)
+                    Text(
+                      formatter.format(remaining),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: colors.error,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _row(String label, String value, ColorScheme colors) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label,
+            style: TextStyle(fontSize: 13, color: colors.onSurfaceAt(0.6))),
+        Text(value,
+            style: TextStyle(fontSize: 13, color: colors.onSurface)),
+      ],
     );
   }
 }

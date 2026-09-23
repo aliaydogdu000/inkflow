@@ -13,6 +13,10 @@ class AppointmentModel extends Equatable {
   final DateTime appointmentDate;
   final String status; // 'pending', 'confirmed', 'cancelled', 'completed', 'no_show'
   final String? notes;
+
+  /// Bu randevu için anlaşılan toplam tutar.
+  /// Null = henüz konuşulmadı; 0 ise "ücretsiz" demek, ikisi aynı şey değil.
+  final double? price;
   /// Storage path of the single tattoo reference photo (tattoo-photos bucket).
   final String? photoPath;
   final DateTime? createdAt;
@@ -29,6 +33,7 @@ class AppointmentModel extends Equatable {
     required this.appointmentDate,
     this.status = 'pending',
     this.notes,
+    this.price,
     this.photoPath,
     this.createdAt,
     this.customer,
@@ -56,6 +61,7 @@ class AppointmentModel extends Equatable {
       appointmentDate: DateTime.parse(json['appointment_date'] as String).toLocal(),
       status: json['status'] as String? ?? 'pending',
       notes: json['notes'] as String?,
+      price: (json['price'] as num?)?.toDouble(),
       photoPath: json['photo_path'] as String?,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
@@ -80,6 +86,20 @@ class AppointmentModel extends Equatable {
     );
   }
 
+  /// Bu randevuya karşılık toplanan tutar. `payments` join'i yüklenmemişse
+  /// null döner — 0 döndürmek "hiç ödenmedi" ile "bilmiyoruz"u karıştırırdı.
+  double? get paidTotal =>
+      payments?.fold<double>(0, (sum, p) => sum + p.amount);
+
+  /// Kalan borç. Fiyat konuşulmamışsa veya ödemeler yüklenmemişse null.
+  double? get balanceDue {
+    final total = price;
+    final paid = paidTotal;
+    if (total == null || paid == null) return null;
+    final remaining = total - paid;
+    return remaining > 0 ? remaining : 0;
+  }
+
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{
       'customer_id': customerId,
@@ -90,6 +110,7 @@ class AppointmentModel extends Equatable {
     if (studioId != null) data['studio_id'] = studioId;
     if (artistId != null) data['artist_id'] = artistId;
     if (notes != null) data['notes'] = notes;
+    if (price != null) data['price'] = price;
     if (photoPath != null) data['photo_path'] = photoPath;
     if (createdAt != null) data['created_at'] = createdAt!.toUtc().toIso8601String();
     return data;
@@ -103,6 +124,7 @@ class AppointmentModel extends Equatable {
     DateTime? appointmentDate,
     String? status,
     String? notes,
+    double? price,
     String? photoPath,
     DateTime? createdAt,
     CustomerModel? customer,
@@ -118,6 +140,7 @@ class AppointmentModel extends Equatable {
       appointmentDate: appointmentDate ?? this.appointmentDate,
       status: status ?? this.status,
       notes: notes ?? this.notes,
+      price: price ?? this.price,
       photoPath: photoPath ?? this.photoPath,
       createdAt: createdAt ?? this.createdAt,
       customer: customer ?? this.customer,
@@ -136,6 +159,7 @@ class AppointmentModel extends Equatable {
         appointmentDate,
         status,
         notes,
+        price,
         photoPath,
         createdAt,
         customer,

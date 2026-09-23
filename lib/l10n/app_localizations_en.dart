@@ -713,6 +713,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseCategoryOther => 'Other';
 
   @override
+  String get appointmentPriceOptional => 'Agreed price (optional)';
+
+  @override
+  String get balanceDue => 'Balance due';
+
+  @override
+  String get balanceTotalAgreed => 'Total agreed';
+
+  @override
+  String get balanceTotalPaid => 'Total paid';
+
+  @override
+  String get balanceSettled => 'No outstanding balance';
+
+  @override
   String get financeNoPayments => 'No payments yet';
 
   @override

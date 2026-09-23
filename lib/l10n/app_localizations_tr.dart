@@ -712,6 +712,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get expenseCategoryOther => 'Diğer';
 
   @override
+  String get appointmentPriceOptional => 'Anlaşılan tutar (isteğe bağlı)';
+
+  @override
+  String get balanceDue => 'Kalan borç';
+
+  @override
+  String get balanceTotalAgreed => 'Anlaşılan toplam';
+
+  @override
+  String get balanceTotalPaid => 'Ödenen toplam';
+
+  @override
+  String get balanceSettled => 'Bekleyen borç yok';
+
+  @override
   String get financeNoPayments => 'Henüz ödeme yok';
 
   @override

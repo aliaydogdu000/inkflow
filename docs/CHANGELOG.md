@@ -5,6 +5,24 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-23 — Müşteri borç/alacak görünümü (yol haritası #4)
+
+### Yol haritası tahmini yanlıştı
+"Yeni tablo gerekmiyor, hesaplanan bir görünüm" yazmıştım. `appointments` tablosunda **fiyat alanı olmadığı** ortaya çıktı: `payments` ödenen tarafı tutuyordu ama karşılığında ne kadar anlaşıldığı hiçbir yerde yazmıyordu, dolayısıyla borç hesaplanamıyordu. Şema değişikliği zorunluydu.
+
+- Yeni migration: `appointments.price numeric(10,2)`, nullable ve negatif olamaz. **Nullable bırakılması kasıtlı** — fiyatı henüz konuşulmamış randevular var ve 0 yazmak "ücretsiz" ile "belirsiz"i aynı şeye indirger. Toplamlarda null'lar atlanıyor; 0 sayılsaydı müşteri borçsuz görünürdü.
+- `AppointmentModel`: `price` alanı, ayrıca `paidTotal` ve `balanceDue` yardımcıları. `paidTotal`, `payments` join'i yüklenmemişse **null** dönüyor — 0 dönmek "hiç ödenmedi" ile "bilmiyoruz"u karıştırırdı.
+- Randevu formuna "Anlaşılan tutar (isteğe bağlı)" alanı; boş bırakılırsa null kalıyor.
+- `CustomerRepository.fetchBalance()`: anlaşılan ve ödenen toplamları ayrı ayrı döndürüyor, farkı hesaplamıyor — çağıran taraf ikisini de gösteriyor çünkü "anlaşıldı ama ödenmedi" ile "hiç randevu yok" kullanıcı için farklı şeyler.
+- Müşteri detayına bakiye kartı: anlaşılan / ödenen / kalan. Borç varsa kırmızı, yoksa "bekleyen borç yok". **Hiç veri yoksa kart hiç gösterilmiyor** — sıfırlarla dolu bir kart yanlış bir "borçsuz" izlenimi verirdi.
+- Virgüllü tutar girişi burada da normalize ediliyor.
+- l10n: 5 yeni anahtar, TR + EN.
+
+### Doğrulanmadı
+`flutter analyze` temiz, iki platform da derleniyor. Ekranlar canlı çalıştırılıp **görülmedi**. Migration prod'a uygulandı; **dev'e uygulanmadı** — dev projesi `INACTIVE` (ücretsiz Supabase projeleri duraklatılıyor). Dev bir sonraki kullanımda uyandırılıp `supabase db push` ile iki migration birden yetiştirilmeli (`20260923120000` ve `20260923140000`).
+
+---
+
 ## 2026-09-23 — Sanatçı komisyon oranı (yol haritası #3, ikinci yarı)
 
 Gider takibinin tamamlayıcısı. Dövme stüdyolarında sanatçılar genelde komisyonla çalışır; bu oran olmadan ne kârlılık ne sanatçı bazlı hakediş hesaplanabiliyordu.
