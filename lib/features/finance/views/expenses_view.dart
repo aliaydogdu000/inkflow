@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/enums/app_currency.dart';
 import '../../../core/enums/expense_category.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/expense_model.dart';
 import '../../../l10n/app_localizations.dart';
@@ -234,6 +235,7 @@ class _ExpensesViewState extends State<ExpensesView> {
     AppLocalizations l10n,
   ) async {
     final bloc = context.read<ExpenseBloc>();
+    final analytics = context.read<AnalyticsService>();
     final messenger = ScaffoldMessenger.of(context);
     final added = await showModalBottomSheet<ExpenseModel>(
       context: context,
@@ -246,6 +248,7 @@ class _ExpensesViewState extends State<ExpensesView> {
     bloc.add(
       AddExpense(expense: added, currentStart: _start, currentEnd: _end),
     );
+    analytics.expenseRecorded(category: added.category.dbValue);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l10n.expenseAdded)));

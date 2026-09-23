@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 import 'core/config/app_config.dart';
+import 'core/services/analytics_service.dart';
 import 'core/services/push_notification_service.dart';
 import 'data/repositories/customer_repository.dart';
 import 'data/repositories/appointment_repository.dart';
@@ -58,11 +59,13 @@ Future<void> main() async {
     firebaseReady = true;
   } catch (_) {}
 
+  final analytics = AnalyticsService();
   if (firebaseReady) {
     await _setUpCrashReporting();
+    await analytics.setEnabled();
   }
 
-  runApp(const InkFlowApp());
+  runApp(InkFlowApp(analytics: analytics));
 }
 
 /// Routes uncaught errors to Crashlytics.
@@ -93,7 +96,9 @@ Future<void> _setUpCrashReporting() async {
 }
 
 class InkFlowApp extends StatelessWidget {
-  const InkFlowApp({super.key});
+  const InkFlowApp({super.key, required this.analytics});
+
+  final AnalyticsService analytics;
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +131,7 @@ class InkFlowApp extends StatelessWidget {
         RepositoryProvider<SubscriptionRepository>(
           create: (_) => SubscriptionRepository(),
         ),
+        RepositoryProvider<AnalyticsService>.value(value: analytics),
         RepositoryProvider<ExpenseRepository>(
           create: (_) => ExpenseRepository(),
         ),
@@ -219,6 +225,8 @@ class InkFlowApp extends StatelessWidget {
               return MaterialApp(
                 title: 'InkFlow',
                 debugShowCheckedModeBanner: false,
+                // Otomatik ekran görüntüleme olayları.
+                navigatorObservers: [analytics.observer],
 
                 // ── Localization ──
                 localizationsDelegates: const [

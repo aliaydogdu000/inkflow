@@ -4,6 +4,7 @@ import 'package:inkflow/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/enums/app_currency.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/customer_model.dart';
 import '../../../data/repositories/customer_repository.dart';
@@ -544,6 +545,7 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
 
       final l10n = AppLocalizations.of(context)!;
       final colors = Theme.of(context).colorScheme;
+      context.read<AnalyticsService>().customerCreated();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.customerAdded),

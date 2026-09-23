@@ -8,6 +8,7 @@ import '../../../data/models/payment_model.dart';
 import '../../finance/bloc/payment_bloc.dart';
 import '../../settings/bloc/studio_bloc.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/services/analytics_service.dart';
 
 class TakePaymentDialog extends StatefulWidget {
   final AppointmentModel appointment;
@@ -53,6 +54,9 @@ class _TakePaymentDialogState extends State<TakePaymentDialog> {
         currentStart: start,
         currentEnd: end,
       ));
+      context
+          .read<AnalyticsService>()
+          .paymentRecorded(type: payment.paymentType ?? 'full');
 
       Navigator.of(context).pop();
     }

@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/appointment_model.dart';
 import '../../../data/models/customer_model.dart';
@@ -1066,6 +1067,9 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
       context
           .read<AppointmentBloc>()
           .add(AddAppointment(newAppointment, photoBytes: _photoBytes));
+      context
+          .read<AnalyticsService>()
+          .appointmentCreated(hasPrice: newAppointment.price != null);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.appointmentAdded), backgroundColor: colors.primary),

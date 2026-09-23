@@ -5,6 +5,23 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-23 — Ürün analitiği (Firebase Analytics)
+
+Testçi aşamasının asıl sorusu için: hangi özellikler gerçekten açılıyor ve tamamlanıyor?
+
+Amplitude/Pendo yerine Firebase Analytics seçildi — Firebase zaten kurulu, tek paket, yeni hesap ve yeni anahtar gerektirmiyor, Crashlytics'in yanına doğal oturuyor.
+
+- `AnalyticsService`: ince bir sarmalayıcı. **Dev derlemelerinde kapalı**, Crashlytics'le aynı gerekçe — geliştirici trafiği birkaç gerçek stüdyonun sinyalini boğardı.
+- Ekran görüntülemeleri `FirebaseAnalyticsObserver` ile otomatik (`navigatorObservers`). "Hangi ekran açılıyor" sorusunu bedavaya cevaplıyor.
+- Tamamlanan eylemler ayrıca işaretlendi: randevu oluşturma (fiyat girilmiş mi bilgisiyle), ödeme alma (tip), gider ekleme (kategori), müşteri ekleme. Ekran görüntülemesi "açtı"yı, bunlar "bitirdi"yi söylüyor; ikisi farklı sorular.
+- Olaylar **arayüzün başarı yolundan** gönderiliyor, bloc'lardan değil — bloc'lar analitikten habersiz kalıyor.
+- Her çağrı `try/catch` içinde ve prod değilse hiç gönderilmiyor: analitik hiçbir koşulda kullanıcı eyleminin başarısız olmasının sebebi olmamalı.
+
+### Doğrulanmadı
+`flutter analyze` temiz, iki platform da derleniyor. Gerçek olay akışı **görülmedi** — Firebase konsolunda olaylar birkaç saat gecikmeyle görünür, ilk testçi kullanımı doğrulayacak.
+
+---
+
 ## 2026-09-23 — Müşteri borç/alacak görünümü (yol haritası #4)
 
 ### Yol haritası tahmini yanlıştı
