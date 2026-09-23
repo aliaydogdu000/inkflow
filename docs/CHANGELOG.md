@@ -5,6 +5,22 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-23 — Sanatçı komisyon oranı (yol haritası #3, ikinci yarı)
+
+Gider takibinin tamamlayıcısı. Dövme stüdyolarında sanatçılar genelde komisyonla çalışır; bu oran olmadan ne kârlılık ne sanatçı bazlı hakediş hesaplanabiliyordu.
+
+- `ArtistModel.commissionRate` (yüzde, 0-100). **`toJson`'a bilerek konmadı** — o metot yalnızca sanatçının kendi düzenleyebildiği kolonları taşıyor.
+- `ArtistRepository.updateCommission()` düz bir `update` değil, `update_artist_commission` RPC'sini çağırıyor. Gerekçe migration'da da yazılı: `commission_rate` kolon yetkisi listesinde yok, çünkü `artists_update_own` politikası sanatçının kendi satırını güncellemesine izin veriyor ve yetki verilseydi sanatçı kendi oranını %100 yapabilirdi. RPC sahip kontrolü + stüdyo eşleşmesi yapıyor.
+- `StaffBloc`: `UpdateArtistCommission` olayı, rol değişikliğiyle aynı hata toparlama deseniyle (hata durumunda önceki `StaffLoaded` geri yükleniyor).
+- Personel eylem sayfasına "Komisyon Belirle" satırı — **yalnızca sahibe görünür** ve alt satırda mevcut oran yazıyor, böylece sahip ayarladığı değeri teyit edebiliyor. Arayüzdeki bu gizleme yalnızca kolaylık; asıl zorlama sunucuda.
+- Virgüllü giriş burada da normalize ediliyor (Türkçe klavye varsayılanı).
+- l10n: 5 yeni anahtar, TR + EN.
+
+### Doğrulanmadı
+`flutter analyze` temiz, iOS ve Android derlemeleri geçiyor. Gider ekranında olduğu gibi **canlı çalıştırılıp görülmedi**; ayrıca komisyonun yetkisiz bir sanatçı tarafından değiştirilemediği RPC üzerinden pratikte denenmedi — kolon yetkilerinin doğru olduğu prod'da SQL ile doğrulandı ama gerçek bir sanatçı oturumuyla test edilmedi.
+
+---
+
 ## 2026-09-23 — Gider takibi (yol haritası #3, birinci yarı)
 
 Finans tarafında yalnızca `payments` (gelir) vardı; kârlılık gider olmadan hesaplanamıyordu. Rakip analizinde çıkan en somut eksiklerden biriydi.

@@ -73,6 +73,17 @@ class ArtistRepository {
     });
   }
 
+  /// Owner-only commission change, enforced server-side by
+  /// update_artist_commission. Deliberately an RPC and not a plain update:
+  /// commission_rate is left out of the artists column grants so an artist
+  /// cannot raise their own rate through artists_update_own.
+  Future<void> updateCommission(String id, double rate) async {
+    await _client.rpc('update_artist_commission', params: {
+      'target_artist_id': id,
+      'new_rate': rate,
+    });
+  }
+
   /// Owner-only staff removal, enforced server-side by remove_artist.
   Future<void> removeArtist(String id) async {
     await _client.rpc('remove_artist', params: {'target_artist_id': id});

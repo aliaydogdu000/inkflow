@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -386,6 +387,24 @@ class _ArtistActionsSheet extends StatelessWidget {
     }
   }
 
+  Future<void> _editCommission(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final bloc = context.read<StaffBloc>();
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.of(context).pop();
+
+    final rate = await showDialog<double>(
+      context: context,
+      builder: (_) => _CommissionDialog(artist: artist),
+    );
+
+    if (rate == null || artist.id == null) return;
+    bloc.add(UpdateArtistCommission(id: artist.id!, rate: rate));
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.staffCommissionUpdated)));
+  }
+
   Future<void> _changeRole(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
@@ -499,6 +518,19 @@ class _ArtistActionsSheet extends StatelessWidget {
                 leading: Icon(Icons.swap_horiz_rounded, color: colors.primary),
                 title: Text(l10n.staffChangeRole, style: TextStyle(color: colors.onSurface)),
                 onTap: () => _changeRole(context),
+              ),
+            // Yalnızca sahibe gösteriliyor; sunucu tarafında da RPC aynı
+            // kontrolü yapıyor, bu yalnızca arayüz tarafı.
+            if (isOwner)
+              ListTile(
+                leading: Icon(Icons.percent_rounded, color: colors.primary),
+                title: Text(l10n.staffSetCommission,
+                    style: TextStyle(color: colors.onSurface)),
+                subtitle: Text(
+                  '${l10n.staffCommission}: %${artist.commissionRate.toStringAsFixed(0)}',
+                  style: TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 12),
+                ),
+                onTap: () => _editCommission(context),
               ),
             if (isOwner && !isSelf)
               ListTile(
@@ -761,6 +793,81 @@ class _WorkingHoursDialogState extends State<_WorkingHoursDialog> {
         TextButton(
           onPressed: _save,
           child: Text(l10n.save, style: TextStyle(color: colors.primary)),
+        ),
+      ],
+    );
+  }
+}
+
+class _CommissionDialog extends StatefulWidget {
+  final ArtistModel artist;
+
+  const _CommissionDialog({required this.artist});
+
+  @override
+  State<_CommissionDialog> createState() => _CommissionDialogState();
+}
+
+class _CommissionDialogState extends State<_CommissionDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: widget.artist.commissionRate.toStringAsFixed(0),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  double? _parse() {
+    // Virgüllü giriş Türkçe klavyenin varsayılanı.
+    final raw = _controller.text.trim().replaceAll(',', '.');
+    final value = double.tryParse(raw);
+    if (value == null || value < 0 || value > 100) return null;
+    return value;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return AlertDialog(
+      title: Text(l10n.staffSetCommission),
+      content: Form(
+        key: _formKey,
+        child: TextFormField(
+          controller: _controller,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+          ],
+          decoration: InputDecoration(
+            labelText: l10n.staffCommissionRate,
+            suffixText: '%',
+          ),
+          validator: (_) =>
+              _parse() == null ? l10n.validationCommissionInvalid : null,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () {
+            if (!(_formKey.currentState?.validate() ?? false)) return;
+            Navigator.of(context).pop(_parse());
+          },
+          child: Text(l10n.save),
         ),
       ],
     );

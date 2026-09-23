@@ -1166,6 +1166,36 @@ abstract class AppLocalizations {
   /// **'Change Role'**
   String get staffChangeRole;
 
+  /// No description provided for @staffCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get staffCommission;
+
+  /// No description provided for @staffSetCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Commission'**
+  String get staffSetCommission;
+
+  /// No description provided for @staffCommissionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission rate (%)'**
+  String get staffCommissionRate;
+
+  /// No description provided for @staffCommissionUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission rate updated.'**
+  String get staffCommissionUpdated;
+
+  /// No description provided for @validationCommissionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value between 0 and 100'**
+  String get validationCommissionInvalid;
+
   /// No description provided for @staffRemoveArtist.
   ///
   /// In en, this message translates to:

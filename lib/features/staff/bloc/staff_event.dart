@@ -46,6 +46,16 @@ class UpdateArtistRole extends StaffEvent {
   List<Object?> get props => [id, role];
 }
 
+class UpdateArtistCommission extends StaffEvent {
+  final String id;
+  final double rate;
+
+  const UpdateArtistCommission({required this.id, required this.rate});
+
+  @override
+  List<Object?> get props => [id, rate];
+}
+
 class RemoveArtist extends StaffEvent {
   final String id;
 

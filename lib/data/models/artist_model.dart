@@ -9,6 +9,12 @@ class ArtistModel extends Equatable {
   final String role; // 'owner' | 'artist'
   final String status; // 'invited' | 'active'
   final Map<String, dynamic> workingHours;
+
+  /// Yüzde, 0-100. Yalnızca sahip değiştirebilir ve bu sunucu tarafında
+  /// zorlanıyor: kolon `grant update` listesinde yok, güncelleme yalnızca
+  /// update_artist_commission RPC'si üzerinden yapılabiliyor.
+  final double commissionRate;
+
   final DateTime? createdAt;
 
   const ArtistModel({
@@ -20,6 +26,7 @@ class ArtistModel extends Equatable {
     this.role = 'artist',
     this.status = 'active',
     this.workingHours = const {},
+    this.commissionRate = 0,
     this.createdAt,
   });
 
@@ -36,6 +43,7 @@ class ArtistModel extends Equatable {
       role: json['role'] as String? ?? 'artist',
       status: json['status'] as String? ?? 'active',
       workingHours: (json['working_hours'] as Map<String, dynamic>?) ?? const {},
+      commissionRate: (json['commission_rate'] as num?)?.toDouble() ?? 0,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : null,

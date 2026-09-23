@@ -572,6 +572,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffChangeRole => 'Change Role';
 
   @override
+  String get staffCommission => 'Commission';
+
+  @override
+  String get staffSetCommission => 'Set Commission';
+
+  @override
+  String get staffCommissionRate => 'Commission rate (%)';
+
+  @override
+  String get staffCommissionUpdated => 'Commission rate updated.';
+
+  @override
+  String get validationCommissionInvalid => 'Enter a value between 0 and 100';
+
+  @override
   String get staffRemoveArtist => 'Remove';
 
   @override

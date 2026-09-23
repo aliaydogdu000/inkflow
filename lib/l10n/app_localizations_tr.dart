@@ -571,6 +571,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get staffChangeRole => 'Rol Değiştir';
 
   @override
+  String get staffCommission => 'Komisyon';
+
+  @override
+  String get staffSetCommission => 'Komisyon Belirle';
+
+  @override
+  String get staffCommissionRate => 'Komisyon oranı (%)';
+
+  @override
+  String get staffCommissionUpdated => 'Komisyon oranı güncellendi.';
+
+  @override
+  String get validationCommissionInvalid =>
+      '0 ile 100 arasında bir değer girin';
+
+  @override
   String get staffRemoveArtist => 'Kaldır';
 
   @override
