@@ -137,6 +137,27 @@ Hiçbir şey derlemez ve yüklemez; yalnızca API anahtarıyla App Store Connect
 bağlanıp son TestFlight build numarasını okur. Anahtar, uygulama kaydı veya
 ortam değişkenleri eksikse hata burada çıkar.
 
+### "Yüklendi" testçinin gördüğü anlamına gelmiyor
+
+`fastlane beta` "Successfully uploaded the new binary" dediğinde ve App Store
+Connect'te build `VALID` göründüğünde iş bitmiş sayılmaz. Apple'ın ihracat/
+şifreleme beyanı cevaplanmadan build **testçilere hiç açılmaz** ve bu hiçbir
+yerde hata olarak görünmez: lane başarıyla biter, TestFlight'ta build yoktur.
+
+2026-09-24'te build 2'den 8'e kadar yedi build bu yüzden görünmedi.
+
+`ios/Runner/Info.plist` artık `ITSAppUsesNonExemptEncryption = false`
+içeriyor, yani yeni build'ler takılmaz. Yine de bir yüklemeden sonra
+şüphe duyarsan durumu şöyle doğrula:
+
+```bash
+cd ios && fastlane verify
+```
+
+ya da `buildBetaDetail.internalBuildState` alanına bak — `IN_BETA_TESTING`
+görmeden build testçide yok demektir. `VALID` yalnızca Apple'ın işlemeyi
+bitirdiğini söyler.
+
 ### Sürüm çıkma
 
 ```bash

@@ -67,6 +67,13 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- inkflow yalnızca standart HTTPS/TLS kullanıyor (Supabase, Firebase,
+	     Resend); uygulamada özel kriptografi yok, yani ihracat kontrolü
+	     açısından muaf. Bu anahtar olmadan her yükleme App Store Connect'te
+	     MISSING_EXPORT_COMPLIANCE'da takılıyor ve build testçilere hiç
+	     açılmıyor — build 2'den 8'e kadar hepsi bu yüzden görünmedi. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

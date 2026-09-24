@@ -5,6 +5,38 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-24 — Build 2'den 8'e kadar hiçbiri TestFlight'a düşmemiş
+
+Ali build 8'i TestFlight'ta göremediğini söyledi. `fastlane beta` yedi kez
+"Successfully uploaded the new binary" demişti ve App Store Connect'te
+yediside `processingState: VALID` görünüyordu — yani yükleme gerçekten
+başarılıydı. Ama `buildBetaDetail` başka bir şey söylüyordu:
+
+    build 2..8  internalBuildState: MISSING_EXPORT_COMPLIANCE
+    build 1     internalBuildState: IN_BETA_TESTING
+
+Apple'ın ihracat/şifreleme beyanı cevaplanmadan build testçilere hiç
+açılmıyor. Build 1 (9 Eylül) geçmiş çünkü o soru o gün elle cevaplanmış;
+sonraki hiçbir yüklemede cevap yoktu ve **fastlane bunu hata olarak
+bildirmiyor** — lane başarıyla bitiyor, build görünmüyor.
+
+Kalıcı çözüm `ios/Runner/Info.plist`'e `ITSAppUsesNonExemptEncryption`
+= `false`. inkflow yalnızca standart HTTPS/TLS kullanıyor (Supabase,
+Firebase, Resend), uygulamada özel kriptografi yok, yani beyan doğru.
+Bu anahtarla birlikte bundan sonraki hiçbir build soruya takılmayacak.
+
+Mevcut 2-8 build'leri için beyan App Store Connect API'siyle geriye
+dönük gönderildi (Ali onayladı); sekizi de `IN_BETA_TESTING`'e geçti.
+
+### Buradan çıkan ders
+"Yükleme başarılı" ile "testçi görebiliyor" aynı şey değil ve aradaki
+fark hiçbir yerde hata olarak görünmüyor. `fastlane beta` sonrası
+doğrulama artık build numarasına değil `buildBetaDetail` durumuna
+bakmalı — `docs/RELEASE.md`'ye yazıldı.
+
+
+
+
 ## 2026-09-24 — Stüdyoyu kalıcı olarak sahipsiz bırakabilen rol değişimi
 
 Supabase güvenlik danışmanı yedi `SECURITY DEFINER` fonksiyonunu
