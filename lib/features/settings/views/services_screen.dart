@@ -256,46 +256,51 @@ class _ServiceEditorDialogState extends State<_ServiceEditorDialog> {
       title: Text(widget.existing == null ? l10n.serviceAdd : l10n.serviceEdit),
       content: Form(
         key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextFormField(
-              controller: _nameController,
-              autofocus: true,
-              decoration: InputDecoration(labelText: l10n.serviceName),
-              validator: (value) => (value == null || value.trim().isEmpty)
-                  ? l10n.serviceNameRequired
-                  : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _priceController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-              ],
-              decoration:
-                  InputDecoration(labelText: l10n.servicePriceOptional),
-              validator: (value) {
-                final raw = value?.trim().replaceAll(',', '.') ?? '';
-                if (raw.isEmpty) return null;
-                final parsed = double.tryParse(raw);
-                if (parsed == null || parsed < 0) {
-                  return l10n.validationAmountInvalid;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _durationController,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration:
-                  InputDecoration(labelText: l10n.serviceDurationOptional),
-            ),
-          ],
+        // AlertDialog does not scroll its content, and the first field is
+        // autofocus — so the keyboard is up the moment this opens and a
+        // 667pt phone overflows by ~73pt, hiding the duration field.
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: _nameController,
+                autofocus: true,
+                decoration: InputDecoration(labelText: l10n.serviceName),
+                validator: (value) => (value == null || value.trim().isEmpty)
+                    ? l10n.serviceNameRequired
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _priceController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                ],
+                decoration:
+                    InputDecoration(labelText: l10n.servicePriceOptional),
+                validator: (value) {
+                  final raw = value?.trim().replaceAll(',', '.') ?? '';
+                  if (raw.isEmpty) return null;
+                  final parsed = double.tryParse(raw);
+                  if (parsed == null || parsed < 0) {
+                    return l10n.validationAmountInvalid;
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _durationController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration:
+                    InputDecoration(labelText: l10n.serviceDurationOptional),
+              ),
+            ],
+          ),
         ),
       ),
       actions: [

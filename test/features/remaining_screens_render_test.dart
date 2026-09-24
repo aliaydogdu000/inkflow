@@ -67,12 +67,22 @@ class _FakePaymentRepository extends PaymentRepository {
 }
 
 class _FakeArtistRepository extends ArtistRepository {
-  _FakeArtistRepository(this.artists) : super(client: stubSupabaseClient());
+  _FakeArtistRepository(this.artists, {this.currentArtist})
+      : super(client: stubSupabaseClient());
 
   final List<ArtistModel> artists;
 
+  /// Who "I" am, for the owner-only parts of the staff screen.
+  ///
+  /// The real lookup matches `artists` against the signed-in Supabase user,
+  /// and there is no session in a test, so it is injected instead.
+  final ArtistModel? currentArtist;
+
   @override
   Future<List<ArtistModel>> fetchArtists() async => List.of(artists);
+
+  @override
+  ArtistModel? findCurrentArtist(List<ArtistModel> artists) => currentArtist;
 }
 
 class _FakeAppointmentRepository extends AppointmentRepository {
@@ -278,6 +288,46 @@ void main() {
       await tester.pumpWidget(build());
       await tester.pumpAndSettle();
       expectNoOverflow(tester);
+    });
+
+    // The invite button is owner-only, so this variant signs in as the owner.
+    Widget buildAsOwner() => MultiBlocProvider(
+          providers: [
+            _studioProvider(),
+            BlocProvider(
+              create: (_) => StaffBloc(
+                repository: _FakeArtistRepository(
+                  _artists,
+                  currentArtist: _artists.first,
+                ),
+              )..add(const LoadArtists()),
+            ),
+          ],
+          child: wrapWithApp(const StaffScreen()),
+        );
+
+    testWidgets('the invite dialog stays usable with the keyboard up',
+        (tester) async {
+      // An AlertDialog does not scroll its content, and the name field is
+      // autofocus, so the keyboard is up as soon as it opens. This is a
+      // vertical overflow, so unlike the width checks elsewhere in these
+      // tests it does not depend on flutter_test's font metrics at all.
+      tester.view.physicalSize = const Size(375 * 3, 667 * 3);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.viewInsets = FakeViewPadding(bottom: 300 * 3);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetViewInsets);
+
+      await tester.pumpWidget(buildAsOwner());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+
+      expectNoOverflow(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(TextFormField), findsNWidgets(2));
     });
   });
 

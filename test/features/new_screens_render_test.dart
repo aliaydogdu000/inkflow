@@ -195,6 +195,32 @@ void main() {
       expectNoOverflow(tester);
       expect(find.byType(ServicesScreen), findsOneWidget);
     });
+
+    testWidgets('the service editor stays usable with the keyboard up',
+        (tester) async {
+      // The editor is an AlertDialog with three text fields, and its first
+      // field is autofocus:true — so the keyboard is up the moment it opens,
+      // every time, and a 568pt phone has almost no height left for it.
+      tester.view.physicalSize = const Size(375 * 3, 667 * 3);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.viewInsets = FakeViewPadding(bottom: 300 * 3);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetViewInsets);
+
+      await tester.pumpWidget(
+        _withBlocs(
+            child: wrapWithApp(const ServicesScreen()), services: _services),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+
+      expectNoOverflow(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(TextFormField), findsNWidgets(3));
+    });
   });
 
   group('BookingLinkScreen', () {

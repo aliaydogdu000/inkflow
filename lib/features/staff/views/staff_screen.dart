@@ -597,47 +597,52 @@ class _InviteArtistDialogState extends State<_InviteArtistDialog> {
       title: Text(l10n.staffInviteArtist, style: TextStyle(color: colors.onSurface)),
       content: Form(
         key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextFormField(
-              controller: _nameController,
-              autofocus: true,
-              style: TextStyle(color: colors.onSurface),
-              decoration: InputDecoration(
-                labelText: l10n.staffArtistName,
-                labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                filled: true,
-                fillColor: colors.onSurfaceAt(0.06),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
+        // AlertDialog does not scroll its content, and the name field is
+        // autofocus — so the keyboard is up the moment this opens. Same
+        // shape as the service editor, which lost its last field this way.
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: _nameController,
+                autofocus: true,
+                style: TextStyle(color: colors.onSurface),
+                decoration: InputDecoration(
+                  labelText: l10n.staffArtistName,
+                  labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+                  filled: true,
+                  fillColor: colors.onSurfaceAt(0.06),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
+                validator: (val) => (val == null || val.trim().isEmpty)
+                    ? l10n.validationArtistNameRequired
+                    : null,
               ),
-              validator: (val) => (val == null || val.trim().isEmpty)
-                  ? l10n.validationArtistNameRequired
-                  : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              style: TextStyle(color: colors.onSurface),
-              decoration: InputDecoration(
-                labelText: l10n.staffArtistEmail,
-                labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                filled: true,
-                fillColor: colors.onSurfaceAt(0.06),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                style: TextStyle(color: colors.onSurface),
+                decoration: InputDecoration(
+                  labelText: l10n.staffArtistEmail,
+                  labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
+                  filled: true,
+                  fillColor: colors.onSurfaceAt(0.06),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
+                validator: (val) => (val == null || val.trim().isEmpty)
+                    ? l10n.validationArtistEmailRequired
+                    : null,
               ),
-              validator: (val) => (val == null || val.trim().isEmpty)
-                  ? l10n.validationArtistEmailRequired
-                  : null,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       actions: [

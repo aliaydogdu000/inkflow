@@ -5,6 +5,32 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-24 — Kaydırmasız diyaloglar için sistematik tarama
+
+Aynı hata dördüncü kez çıkınca tek tek aramayı bırakıp uygulamadaki tüm
+`AlertDialog`'lar tarandı. Sekiz tane var; beşinin içeriği tek bir `Text`
+ya da tek bir alan (sorun yok), biri zaten `SingleChildScrollView`
+kullanıyor, ikisi kullanmıyordu.
+
+`AlertDialog` içeriğini kendiliğinden kaydırmaz. İkisinde de ilk alan
+`autofocus: true`, yani klavye diyalog açılır açılmaz yukarıda — bu
+sorunun tesadüfen tetiklenmesi diye bir şey yok, her seferinde oluyor.
+
+- **Hizmet düzenleyici** (3 alan): 375x667'de **73px** dikey taşma, süre
+  alanı tamamen görünmez.
+- **Sanatçı davet** (2 alan): aynı boyutta 5px, yani sınırda — ama
+  aritmetik doğrusal, 568pt'lik bir telefonda ~100px.
+
+Bu taşmalar **dikey**, yani `flutter_test`'in font metrikleriyle hiç
+ilgisi yok: alan yükseklikleri sabit. Diğer testlerdeki genişlik
+ölçümlerinin aksine bu rakamlar olduğu gibi gerçek.
+
+Finans kabuğu da kapsama alındı (üç sekmeli `SegmentedButton` +
+`IndexedStack`); temiz çıktı. 82 test.
+
+
+
+
 ## 2026-09-24 — Sıfır lira kaydeden tahsilat ve giriş ekranlarındaki taşma
 
 Beşinci tur: kimlik doğrulama ekranları ve tahsilat diyaloğu. Bu turun iki
