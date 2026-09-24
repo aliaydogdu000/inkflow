@@ -105,6 +105,28 @@ Key ID ve Issuer ID kimlik bilgisi değil, tanımlayıcıdır; gizli olan yalnı
 kez indirilebiliyor — kaybolursa yeni bir anahtar üretip bu üç satırı
 güncelleyin.
 
+> **`~/.zshrc` yalnızca etkileşimli kabuklarda okunur.** Yani `fastlane beta`
+> sizin terminalinizde çalışır ama bir betikten, `sh -c`'den ya da ileride bir
+> CI runner'ından çalışmaz; hata da yanıltıcıdır:
+> `key not found: "ASC_KEY_ID" (KeyError)`, üstelik `Failed to generate JWT
+> token` satırının ardında. 2026-09-24'te bir build bu yüzden boşa gitti.
+>
+> Etkileşimli olmayan bir kabuktan çalıştırırken üçünü açıkça verin:
+>
+> ```bash
+> cd ios && ASC_KEY_ID="24M34TQ32Y" \
+>   ASC_ISSUER_ID="9be9d5a7-4a1b-4a47-8e7d-fd67ca364675" \
+>   ASC_KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_24M34TQ32Y.p8" \
+>   LANG=en_US.UTF-8 fastlane beta
+> ```
+>
+> Kalıcı çözüm, üç satırı `~/.zshrc` yerine `~/.zshenv`'e taşımak: zsh onu her
+> çağrılışta okur. CI'a geçildiğinde zaten runner'ın secret'ları kullanılacak.
+
+Ayrıca: bu projede **Gemfile yok**, fastlane sistem geneline kurulu.
+`bundle exec fastlane` "Could not locate Gemfile" der; doğrudan `fastlane`
+çağırın.
+
 ### Kimlik doğrulamayı sınama
 
 ```bash
