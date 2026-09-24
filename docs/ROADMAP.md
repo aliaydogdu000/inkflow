@@ -102,27 +102,21 @@ haftalar sürer ve Meta uygulama incelemesi gerektirir. Önce ucuz adımlar:
   hangi kanalın çalıştığını ölç.
 - **6c.** Ancak 6a/6b veriyle işe yaradığı görüldükten sonra gerçek entegrasyon.
 
-### 7. Çift yönlü mesajlaşma — **karar gerekiyor, başlanmadı**
-Bu maddenin yazılmamış bir önkoşulu var: **müşterinin uygulaması yok.** Çift
-yönlü yazışma için müşteri tarafında bir yüzey gerekiyor ve seçenekler
-birbirinden çok farklı işler:
+### 7. Çift yönlü mesajlaşma — **kapsam dışı** (2026-09-24 kararı)
+Bu maddenin yazılmamış bir önkoşulu vardı: müşterinin uygulaması yok. Ali
+kararı verdi: **hiç olmayacak da.** inkflow stüdyolar ve sanatçılar için bir
+araç; müşteri tarafında hiçbir yüzey hedeflenmiyor.
 
-- **(a) Token'lı web sayfası** — `booking.html` ile aynı mantık; müşteriye
-  e-postayla tahmin edilemez bir link gidiyor, oradan yazıyor. Mevcut
-  mimariye en yakın olanı: statik sayfa + Edge Function + service_role.
-- **(b) E-posta üzerinden yanıtlama** — Resend inbound gerekiyor, ayrı bir
-  altyapı ve ayrı bir maliyet.
-- **(c) Yalnızca stüdyo içi** — personel arası; müşteriye hiç dokunmuyor,
-  ama maddenin amacı bu değil.
+Bu, maddenin kendisini kapatıyor. Daha önce tartışılan üç seçenekten ikisi
+(token'lı web sayfası, Resend inbound) müşteri tarafında bir yüzey
+gerektirdiği için elendi. Üçüncüsü — stüdyo içi personel yazışması — ayrı
+ve çok daha küçük bir madde; istenirse yeniden açılır, ama "çift yönlü
+müşteri mesajlaşması" olarak değil.
 
-Tahmin (a için): 1 migration, 2 Edge Function, 1 statik sayfa, model +
-repository + bloc + ekran, iki dilde l10n, push ve e-posta bildirimi. Küçük
-bir iş değil ve yarısı kalmış hali hiç olmamasından kötü — o yüzden karar
-verilmeden başlanmadı.
-
-
-Inbox şu an yalnızca gelen booking taleplerini gösteriyor. Müşteriyle yazışma
-ayrı bir ürün yüzeyi ve bildirim, okundu bilgisi, geçmiş gerektirir.
+Müşteriyle iletişim mevcut kanallarda kalıyor: booking sayfası talebi
+getiriyor, Inbox'ta görünüyor, stüdyo telefon/WhatsApp/e-posta ile
+dönüyor. Otomatik hatırlatma ve bakım talimatı e-postaları zaten tek yönlü
+olarak çalışıyor ve bu akış için yeterli.
 
 ### 8. Çoklu şube — **bilerek en sona**
 Rakip Pro/Enterprise paketlerini 2+ ve 5+ stüdyoya göre kurmuş. Bizim veri
