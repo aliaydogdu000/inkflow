@@ -135,6 +135,29 @@ payı almadan buraya yatırım yapmak erken.
 
 ---
 
+## Açık kalan karar: müşteri silmeyi kim yapabilmeli?
+
+2026-09-24'te RPC'ler denetlenirken çıktı. `anonymize_customer` yalnızca
+"bu müşteri senin stüdyona mı ait" diye bakıyor, **sahiplik aramıyor** —
+yani herhangi bir sanatçı herhangi bir müşterinin adını, telefonunu ve
+e-postasını kalıcı olarak silebiliyor. Arayüzde de her müşteri kartında
+çöp kutusu ikonu herkese görünüyor (onay diyaloğu var).
+
+Bu bir hata değil, bir politika kararı — o yüzden değiştirmedim:
+
+- **Böyle kalsın**: KVKK silme talebini karşılamak meşru bir personel
+  işi, sanatçı kendi müşterisinin talebini karşılayabilmeli. `deletion_log`
+  kimin sildiğini zaten kaydediyor, yani denetlenebilir.
+- **Sahibe özel olsun**: geri alınamaz ve paylaşılan veriyi etkiliyor.
+  Personel yönetiminde (rol, komisyon, çıkarma) zaten bu desen var:
+  arayüz gizliyor + RPC reddediyor. Silme en az onlar kadar yıkıcı.
+
+İkincisi tercih edilirse iş küçük: `anonymize_customer`'a
+`current_user_role() = 'owner'` kontrolü, `customers_screen`'deki ikona
+`if (isOwner)`.
+
+---
+
 ## Pazarlama
 
 **Rakibin bizden önde olduğu tek alan bu** ve ürünle hiç ilgisi yok. Onların
