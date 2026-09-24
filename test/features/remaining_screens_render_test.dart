@@ -306,6 +306,57 @@ void main() {
           child: wrapWithApp(const StaffScreen()),
         );
 
+    testWidgets('the only owner is not offered a role change', (tester) async {
+      // Demoting the last owner leaves the studio with nobody who can invite,
+      // promote or remove anyone, and promoting needs an owner — so there is
+      // no way back without direct database access. The RPC refuses it as
+      // well; this keeps the option out of sight in the first place.
+      await tester.pumpWidget(buildAsOwner());
+      await tester.pumpAndSettle();
+
+      // _artists has exactly one owner, and that owner is "me".
+      await tester.tap(find.text('Ayşe Nur Karaahmetoğlu'));
+      await tester.pumpAndSettle();
+
+      expectNoOverflow(tester);
+      expect(find.text('Çalışma Saatlerini Düzenle'), findsOneWidget,
+          reason: 'the sheet did open');
+      expect(find.text('Rol Değiştir'), findsNothing);
+      // Removing yourself was already hidden; this checks the two rules did
+      // not collapse into one.
+      expect(find.text('Kaldır'), findsNothing);
+    });
+
+    testWidgets('a second owner brings the role change back', (tester) async {
+      final twoOwners = [
+        _artists.first,
+        _artists[1].copyWith(role: 'owner', status: 'active'),
+      ];
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            _studioProvider(),
+            BlocProvider(
+              create: (_) => StaffBloc(
+                repository: _FakeArtistRepository(
+                  twoOwners,
+                  currentArtist: twoOwners.first,
+                ),
+              )..add(const LoadArtists()),
+            ),
+          ],
+          child: wrapWithApp(const StaffScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Ayşe Nur Karaahmetoğlu'));
+      await tester.pumpAndSettle();
+
+      expectNoOverflow(tester);
+      expect(find.text('Rol Değiştir'), findsOneWidget);
+    });
+
     testWidgets('the invite dialog stays usable with the keyboard up',
         (tester) async {
       // An AlertDialog does not scroll its content, and the name field is

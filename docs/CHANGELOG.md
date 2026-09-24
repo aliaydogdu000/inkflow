@@ -5,6 +5,50 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-09-24 — Stüdyoyu kalıcı olarak sahipsiz bırakabilen rol değişimi
+
+Supabase güvenlik danışmanı yedi `SECURITY DEFINER` fonksiyonunu
+`authenticated` rolüne açık olduğu için işaretledi. Yedisi de tek tek
+okundu; beşi gerçekten yetki kontrolü yapıyor (sahiplik + aynı stüdyo +
+`search_path` sabit), ikisi zaten salt okunur yardımcı. Yani uyarı bu
+tasarım için yanlış pozitif.
+
+Ama okurken başka bir şey çıktı.
+
+### `update_artist_role` son sahibi indirmeye izin veriyordu
+Fonksiyon **çağıranın** sahip olduğunu kontrol ediyor — ki o anda hâlâ
+sahip. Kendi satırında "Rol Değiştir → artist" seçildiğinde güncelleme
+geçiyor, sonra `current_user_role()` 'artist' dönüyor ve sahip-gerektiren
+her RPC (davet, çıkarma, komisyon ve `update_artist_role`'ün kendisi)
+reddediyor. Geri dönüş yok: rolü geri vermek için bir sahip gerekiyor ve
+kalmadı. **Stüdyo kalıcı olarak sahipsiz**, kurtarmak için doğrudan
+veritabanı erişimi gerekir.
+
+Doğru değişmez "kendi rolünü değiştiremezsin" değil (iki sahip birbirini
+indirirse geri alınabilir), "bir stüdyonun her zaman en az bir sahibi
+olur". Fonksiyon hedef sahipse ve başka sahip kalmıyorsa reddediyor.
+
+Dev'de uçtan uca sınandı — PostgREST'in yaptığı gibi `role` +
+`request.jwt.claims` kurup çağırarak: tek sahibin kendini indirmesi
+reddedildi, ikinci sahip varken aynı çağrı geçti, test verisi silindi.
+Prod'a da uygulandı.
+
+**Prod'daki iki stüdyonun da tek sahibi vardı**, yani ikisi de tek
+dokunuşla kilitlenebilir durumdaydı. Kimse kilitlenmemişti.
+
+Arayüz tarafında da "Rol Değiştir" tek sahip için gizlendi — "Kaldır"da
+zaten `!isSelf` koşulu vardı, rol değişiminde yoktu.
+
+### pg_net ve Leaked Password Protection
+Danışmanın kalan iki uyarısına dokunulmadı: `pg_net` Supabase'in kendi
+varsayılan kurulum yerinde (taşımak pg_cron işlerini kırabilir) ve
+"Leaked Password Protection" bir Auth hesap ayarı — Ali'nin açması gerek.
+
+84 test.
+
+
+
+
 ## 2026-09-24 — Kaydırmasız diyaloglar için sistematik tarama
 
 Aynı hata dördüncü kez çıkınca tek tek aramayı bırakıp uygulamadaki tüm

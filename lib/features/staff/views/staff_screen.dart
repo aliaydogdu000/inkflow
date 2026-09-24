@@ -142,10 +142,17 @@ class _StaffScreenState extends State<StaffScreen> {
                   itemCount: state.artists.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
+                    final artist = state.artists[index];
                     return _ArtistCard(
-                      artist: state.artists[index],
+                      artist: artist,
                       isOwner: state.isOwner,
-                      isSelf: state.artists[index].id == state.currentArtist?.id,
+                      isSelf: artist.id == state.currentArtist?.id,
+                      // Demoting the last owner leaves the studio with nobody
+                      // who can invite, promote or remove anyone — and no way
+                      // back, since promoting needs an owner. The RPC refuses
+                      // it too; this just keeps the option out of sight.
+                      isLastOwner: artist.isOwner &&
+                          state.artists.where((a) => a.isOwner).length == 1,
                     );
                   },
                 ),
@@ -181,10 +188,14 @@ class _ArtistCard extends StatelessWidget {
   final bool isOwner;
   final bool isSelf;
 
+  /// True when this row is the only owner the studio has.
+  final bool isLastOwner;
+
   const _ArtistCard({
     required this.artist,
     required this.isOwner,
     required this.isSelf,
+    required this.isLastOwner,
   });
 
   String _workingHoursSummary(AppLocalizations l10n) {
@@ -243,6 +254,7 @@ class _ArtistCard extends StatelessWidget {
           artist: artist,
           isOwner: isOwner,
           isSelf: isSelf,
+          isLastOwner: isLastOwner,
         ),
       ),
     );
@@ -373,10 +385,14 @@ class _ArtistActionsSheet extends StatelessWidget {
   final bool isOwner;
   final bool isSelf;
 
+  /// True when this row is the only owner the studio has.
+  final bool isLastOwner;
+
   const _ArtistActionsSheet({
     required this.artist,
     required this.isOwner,
     required this.isSelf,
+    required this.isLastOwner,
   });
 
   Future<void> _editWorkingHours(BuildContext context) async {
@@ -517,7 +533,9 @@ class _ArtistActionsSheet extends StatelessWidget {
                   style: TextStyle(color: colors.onSurface)),
               onTap: () => _editWorkingHours(context),
             ),
-            if (isOwner)
+            // Not shown for the studio's only owner: the only change on offer
+            // would be a demotion, which locks the studio out for good.
+            if (isOwner && !isLastOwner)
               ListTile(
                 leading: Icon(Icons.swap_horiz_rounded, color: colors.primary),
                 title: Text(l10n.staffChangeRole, style: TextStyle(color: colors.onSurface)),
