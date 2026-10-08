@@ -296,6 +296,27 @@ TestFlight 1.0.0 (12). Açık: prod geçmişinde yerelde karşılığı olmayan
 `20260924020233` kaydı `supabase db push`'u tıkıyor (repair/pull
 çalıştırılmamalı, bkz. RELEASE.md).
 
+### Kalan rakip farkları — iş sırası (2026-10-09, Ali)
+
+İlk beş madde bittikten sonra rakiplerde olup bizde olmayanlardan çıkan
+ikinci liste. Sıra Ali'nin kararı.
+
+1. [ ] **Randevu düzenleme / erteleme** — tarih, saat, sanatçı, müşteri,
+   hizmet, süre, tutar, not. Bugün yalnız durum/süre/fotoğraf değişiyor.
+2. [ ] **Stok adedi + minimum stok uyarısı** (Mia).
+3. [ ] **CSV dışa aktarma** — ödemeler, giderler, hakediş (Mia).
+4. [ ] **Hakediş tipleri: sabit / prim / komisyon** (tattooappy).
+5. [ ] **Değişiklik talebi akışı** — sanatçı ister, sahip onaylar (tattooappy).
+6. [ ] **Değişmez denetim izi** — ödemelerde kim neyi sildi/değiştirdi (Mia).
+7. [ ] **Ürün satışı** — randevusuz satış ve cirosu (tattooappy).
+8. [ ] **Saat bloklu gün görünümü** — süreler artık var (Mia).
+9. [ ] **Piercing ve dövme silme modülleri** — 2026-10-08'de "peşine
+   düşülmez" denmişti; Ali 2026-10-09'da listeye aldı.
+10. [ ] **Çoklu şube** — yine en sonda (bkz. madde 8, "bilerek en sona").
+
+Karar bekleyen, listede olmayan: **SMS hatırlatma** (mesaj başı maliyet,
+onaylı gönderici adı + İYS; maliyetin planlara nasıl yansıyacağı).
+
 ## Rakip anlık görüntüsü — tattooappy.com (2026-09-23)
 
 **Ürün yok.** Tek eylem bekleme listesi; giriş, uygulama, App Store/Play
