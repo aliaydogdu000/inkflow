@@ -426,5 +426,9 @@
   "@durationHoursMinutesShort": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
   "appointmentConflictTitle": "Time conflict",
   "appointmentConflictBody": "This artist already has an appointment at this time:",
-  "appointmentConflictSaveAnyway": "Save anyway"
+  "appointmentConflictSaveAnyway": "Save anyway",
+  "appointmentChangeDuration": "Change duration",
+  "reportsNet": "Net (revenue − expenses − payouts)",
+  "reportsNetBreakdown": "Expenses {expenses} · Payouts {payouts}",
+  "@reportsNetBreakdown": {"placeholders": {"expenses": {"type": "String"}, "payouts": {"type": "String"}}}
 }

@@ -10,9 +10,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inkflow/core/enums/app_currency.dart';
+import 'package:inkflow/core/enums/expense_category.dart';
 import 'package:inkflow/data/models/appointment_model.dart';
 import 'package:inkflow/data/models/appointment_request_model.dart';
 import 'package:inkflow/data/models/artist_model.dart';
+import 'package:inkflow/data/models/expense_model.dart';
 import 'package:inkflow/data/models/inventory_model.dart';
 import 'package:inkflow/data/models/payment_model.dart';
 import 'package:inkflow/data/models/payout_model.dart';
@@ -68,6 +70,10 @@ class _FakePayoutRepository extends PayoutRepository {
         ArtistEarnings(
             artistId: 'a1', collected: 1250000, earned: 750000, balance: 750000),
       ];
+
+  @override
+  Future<List<PayoutModel>> fetchPayoutsBetween(DateTime start, DateTime end) async =>
+      [PayoutModel(artistId: 'a1', amount: 1999999.99, paidAt: DateTime.now())];
 }
 
 class _FakePaymentRepository extends PaymentRepository {
@@ -136,6 +142,16 @@ class _FakeCustomerRepository extends CustomerRepository {
 
 class _FakeExpenseRepository extends ExpenseRepository {
   _FakeExpenseRepository() : super(client: stubSupabaseClient());
+
+  @override
+  Future<List<ExpenseModel>> fetchExpenses(DateTime start, DateTime end) async =>
+      [
+        ExpenseModel(
+          category: ExpenseCategory.rent,
+          amount: 4250000,
+          expenseDate: DateTime.now(),
+        ),
+      ];
 }
 
 class _FakeInventoryRepository extends InventoryRepository {
@@ -433,6 +449,8 @@ void main() {
                 appointmentRepository:
                     _FakeAppointmentRepository(_appointments),
                 artistRepository: _FakeArtistRepository(_artists),
+                expenseRepository: _FakeExpenseRepository(),
+                payoutRepository: _FakePayoutRepository(),
               )..add(const LoadReports()),
             ),
           ],
@@ -523,6 +541,8 @@ void main() {
               paymentRepository: _FakePaymentRepository(_payments),
               appointmentRepository: appointmentRepository,
               artistRepository: _FakeArtistRepository(_artists),
+              expenseRepository: _FakeExpenseRepository(),
+              payoutRepository: _FakePayoutRepository(),
             )..add(const LoadReports()),
           ),
         ],

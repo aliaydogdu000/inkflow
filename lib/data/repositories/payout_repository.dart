@@ -36,6 +36,19 @@ class PayoutRepository {
         .toList();
   }
 
+  /// Every payout in [start, end), all artists — the Overview's cost side.
+  Future<List<PayoutModel>> fetchPayoutsBetween(DateTime start, DateTime end) async {
+    final response = await _client
+        .from('artist_payouts')
+        .select('*')
+        .gte('paid_at', start.toUtc().toIso8601String())
+        .lt('paid_at', end.toUtc().toIso8601String());
+
+    return (response as List<dynamic>)
+        .map((json) => PayoutModel.fromJson(json as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<void> addPayout(PayoutModel payout) async {
     await _client.from('artist_payouts').insert(payout.toJson());
   }

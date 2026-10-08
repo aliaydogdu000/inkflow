@@ -76,6 +76,135 @@ Future<Uint8List?> pickTattooPhoto(BuildContext context) async {
   return picked.readAsBytes();
 }
 
+/// Seçicide sunulan süreler. Randevunun mevcut süresi bunlardan biri
+/// değilse (hizmetten gelen 45 dk gibi) listeye o da eklenir.
+const kAppointmentDurationChoices = [30, 60, 90, 120, 180, 240, 300, 360, 480];
+
+/// Aynı sanatçının o gün yüklü randevularından [candidate] ile zaman olarak
+/// çakışanlar. Takvim ayı yüklediği için seçili günün randevuları elde var;
+/// ayrı bir sorgu gerekmiyor.
+List<AppointmentModel> appointmentConflicts(
+  BuildContext context,
+  AppointmentModel candidate,
+) {
+  final state = context.read<AppointmentBloc>().state;
+  if (state is! AppointmentLoaded) return const [];
+  return state.appointments
+      .where((a) =>
+          isSameDay(a.appointmentDate, candidate.appointmentDate) &&
+          candidate.overlaps(a))
+      .toList()
+    ..sort((a, b) => a.appointmentDate.compareTo(b.appointmentDate));
+}
+
+/// "Saat çakışıyor" uyarısı; kullanıcı "Yine de kaydet" derse true. Engel
+/// değil: aynı sanatçıya bilerek üst üste kısa iş yazmak olağan.
+Future<bool> confirmAppointmentConflicts(
+  BuildContext context,
+  List<AppointmentModel> conflicts,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  final hm = DateFormat.Hm(Localizations.localeOf(context).toString());
+  String range(AppointmentModel a) {
+    final end = a.endDate;
+    return end == null
+        ? hm.format(a.appointmentDate)
+        : '${hm.format(a.appointmentDate)}–${hm.format(end)}';
+  }
+
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.appointmentConflictTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.appointmentConflictBody),
+          const SizedBox(height: 12),
+          for (final a in conflicts)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                '${range(a)}  ${a.customer?.name ?? ''}'.trim(),
+                style: Theme.of(dialogContext).textTheme.titleSmall,
+              ),
+            ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(l10n.appointmentConflictSaveAnyway),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
+}
+
+/// Kayıtlı bir randevunun süresini değiştirir; yeni süre çakışma yaratıyorsa
+/// aynı uyarıyı gösterir.
+Future<void> changeAppointmentDuration(
+  BuildContext context,
+  AppointmentModel appointment,
+) async {
+  if (appointment.id == null) return;
+  final l10n = AppLocalizations.of(context)!;
+  final bloc = context.read<AppointmentBloc>();
+  final current = appointment.durationMinutes;
+  final options = <int?>[
+    null,
+    ...{...kAppointmentDurationChoices, if (current != null) current}.toList()
+      ..sort(),
+  ];
+
+  // SimpleDialog rather than a dropdown: one tap picks and closes. A
+  // sentinel distinguishes "picked Not set" from "dismissed".
+  const notSet = -1;
+  final picked = await showDialog<int>(
+    context: context,
+    builder: (dialogContext) => SimpleDialog(
+      title: Text(l10n.appointmentDuration),
+      children: [
+        for (final m in options)
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(dialogContext).pop(m ?? notSet),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(m == null
+                      ? l10n.appointmentDurationNone
+                      : formatDurationShort(m, l10n)),
+                ),
+                if (m == current) const Icon(Icons.check, size: 18),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
+  if (picked == null || !context.mounted) return;
+  final minutes = picked == notSet ? null : picked;
+  if (minutes == current) return;
+
+  if (minutes != null) {
+    final conflicts = appointmentConflicts(
+      context,
+      appointment.copyWith(durationMinutes: minutes),
+    );
+    if (conflicts.isNotEmpty &&
+        !await confirmAppointmentConflicts(context, conflicts)) {
+      return;
+    }
+  }
+  bloc.add(UpdateAppointmentDuration(id: appointment.id!, minutes: minutes));
+}
+
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
 
@@ -897,6 +1026,8 @@ class _AppointmentCard extends StatelessWidget {
                 }
               } else if (value == 'take_payment') {
                 _showTakePayment(context);
+              } else if (value == 'change_duration') {
+                changeAppointmentDuration(context, appointment);
               } else if (value == 'change_photo') {
                 () async {
                   final bloc = context.read<AppointmentBloc>();
@@ -955,6 +1086,10 @@ class _AppointmentCard extends StatelessWidget {
               PopupMenuItem(
                 value: 'select_inks',
                 child: Text(l10n.selectUsedInks),
+              ),
+              PopupMenuItem(
+                value: 'change_duration',
+                child: Text(l10n.appointmentChangeDuration),
               ),
               PopupMenuItem(
                 value: 'change_photo',
@@ -1025,10 +1160,6 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   int? _durationMinutes;
   bool _durationTouched = false;
 
-  /// Seçicide sunulan süreler. Hizmetin süresi bunlardan biri değilse
-  /// listeye o da eklenir.
-  static const _durationChoices = [30, 60, 90, 120, 180, 240, 300, 360, 480];
-
   TimeOfDay? _selectedTime;
   Uint8List? _photoBytes;
 
@@ -1060,64 +1191,6 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
         _selectedTime = picked;
       });
     }
-  }
-
-  /// Aynı sanatçının o gün yüklü randevularından [candidate] ile zaman
-  /// olarak çakışanlar. Takvim ayı yüklediği için seçili günün randevuları
-  /// elde var; ayrı bir sorgu gerekmiyor.
-  List<AppointmentModel> _conflictsFor(AppointmentModel candidate) {
-    final state = context.read<AppointmentBloc>().state;
-    if (state is! AppointmentLoaded) return const [];
-    return state.appointments
-        .where((a) =>
-            isSameDay(a.appointmentDate, candidate.appointmentDate) &&
-            candidate.overlaps(a))
-        .toList()
-      ..sort((a, b) => a.appointmentDate.compareTo(b.appointmentDate));
-  }
-
-  Future<bool> _confirmConflicts(List<AppointmentModel> conflicts) async {
-    final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toString();
-    String range(AppointmentModel a) {
-      final start = DateFormat.Hm(locale).format(a.appointmentDate);
-      final end = a.endDate;
-      return end == null ? start : '$start–${DateFormat.Hm(locale).format(end)}';
-    }
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.appointmentConflictTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.appointmentConflictBody),
-            const SizedBox(height: 12),
-            for (final a in conflicts)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  '${range(a)}  ${a.customer?.name ?? ''}'.trim(),
-                  style: Theme.of(dialogContext).textTheme.titleSmall,
-                ),
-              ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.appointmentConflictSaveAnyway),
-          ),
-        ],
-      ),
-    );
-    return confirmed ?? false;
   }
 
   Future<void> _submit() async {
@@ -1162,8 +1235,11 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
 
       // Uyarı, engel değil: aynı sanatçıya bilerek üst üste kısa iş
       // yazmak olağan.
-      final conflicts = _conflictsFor(newAppointment);
-      if (conflicts.isNotEmpty && !await _confirmConflicts(conflicts)) return;
+      final conflicts = appointmentConflicts(context, newAppointment);
+      if (conflicts.isNotEmpty &&
+          !await confirmAppointmentConflicts(context, conflicts)) {
+        return;
+      }
       if (!mounted) return;
 
       context
@@ -1285,7 +1361,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                   child: Text(l10n.appointmentDurationNone),
                 ),
                 for (final m in {
-                  ..._durationChoices,
+                  ...kAppointmentDurationChoices,
                   if (_durationMinutes != null) _durationMinutes!,
                 }.toList()
                   ..sort())

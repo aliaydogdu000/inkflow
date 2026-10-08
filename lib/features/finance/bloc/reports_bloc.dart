@@ -2,10 +2,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/models/appointment_model.dart';
 import '../../../data/models/artist_model.dart';
+import '../../../data/models/expense_model.dart';
 import '../../../data/models/payment_model.dart';
+import '../../../data/models/payout_model.dart';
 import '../../../data/repositories/appointment_repository.dart';
 import '../../../data/repositories/artist_repository.dart';
+import '../../../data/repositories/expense_repository.dart';
 import '../../../data/repositories/payment_repository.dart';
+import '../../../data/repositories/payout_repository.dart';
 import 'reports_event.dart';
 import 'reports_state.dart';
 
@@ -22,19 +26,27 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
   final PaymentRepository _paymentRepository;
   final AppointmentRepository _appointmentRepository;
   final ArtistRepository _artistRepository;
+  final ExpenseRepository _expenseRepository;
+  final PayoutRepository _payoutRepository;
 
   // Raw 6-month cache — period changes recompute from these without refetching.
   List<PaymentModel> _payments = [];
   List<AppointmentModel> _appointments = [];
   List<ArtistModel> _artists = [];
+  List<ExpenseModel> _expenses = [];
+  List<PayoutModel> _payouts = [];
 
   ReportsBloc({
     required PaymentRepository paymentRepository,
     required AppointmentRepository appointmentRepository,
     required ArtistRepository artistRepository,
+    required ExpenseRepository expenseRepository,
+    required PayoutRepository payoutRepository,
   })  : _paymentRepository = paymentRepository,
         _appointmentRepository = appointmentRepository,
         _artistRepository = artistRepository,
+        _expenseRepository = expenseRepository,
+        _payoutRepository = payoutRepository,
         super(const ReportsInitial()) {
     on<LoadReports>(_onLoadReports);
     on<ChangeReportPeriod>(_onChangeReportPeriod);
@@ -55,10 +67,16 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
         _paymentRepository.fetchPayments(windowStart, windowEnd),
         _appointmentRepository.fetchAppointmentsLean(windowStart, windowEnd),
         _artistRepository.fetchArtists(),
+        _expenseRepository.fetchExpenses(windowStart, windowEnd),
+        // Payouts take an exclusive end; the other fetches an inclusive one.
+        _payoutRepository.fetchPayoutsBetween(
+            windowStart, DateTime(now.year, now.month + 1, 1)),
       ]);
       _payments = results[0] as List<PaymentModel>;
       _appointments = results[1] as List<AppointmentModel>;
       _artists = results[2] as List<ArtistModel>;
+      _expenses = results[3] as List<ExpenseModel>;
+      _payouts = results[4] as List<PayoutModel>;
 
       final period =
           state is ReportsLoaded ? (state as ReportsLoaded).period : ReportPeriod.thisMonth;
@@ -112,6 +130,15 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
 
     final periodRevenue = _payments
         .where((p) => inPeriod(p.paymentDate))
+        .fold<double>(0, (sum, p) => sum + p.amount);
+
+    // Cash basis on both sides: what came in against what went out,
+    // including what was actually paid to artists (not what they earned).
+    final periodExpenses = _expenses
+        .where((e) => inPeriod(e.expenseDate))
+        .fold<double>(0, (sum, e) => sum + e.amount);
+    final periodPayouts = _payouts
+        .where((p) => inPeriod(p.paidAt))
         .fold<double>(0, (sum, p) => sum + p.amount);
 
     final periodAppointments =
@@ -171,6 +198,8 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
       period: period,
       monthlyRevenue: monthlyRevenue,
       periodRevenue: periodRevenue,
+      periodExpenses: periodExpenses,
+      periodPayouts: periodPayouts,
       busyDays: busyDayKeys.length,
       openDays: openDays,
       noShowRate: noShowRate,

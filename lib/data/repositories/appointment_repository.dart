@@ -76,6 +76,21 @@ class AppointmentRepository {
     return AppointmentModel.fromJson(response);
   }
 
+  /// Sets or clears the planned duration. Null means "not set".
+  Future<AppointmentModel> updateAppointmentDuration(
+    String id,
+    int? minutes,
+  ) async {
+    final response = await _client
+        .from('appointments')
+        .update({'duration_minutes': minutes})
+        .eq('id', id)
+        .select('*, customers(*), consent_forms(*), appointment_inks(inventory(*)), payments(*)')
+        .single();
+
+    return AppointmentModel.fromJson(response);
+  }
+
   /// Delete/cancel an appointment.
   Future<void> deleteAppointment(String id) async {
     await _client.from('appointments').delete().eq('id', id);

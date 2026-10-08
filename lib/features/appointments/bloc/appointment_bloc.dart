@@ -18,6 +18,7 @@ class AppointmentBloc extends Bloc<AppointmentEvent, AppointmentState> {
     on<AddAppointment>(_onAddAppointment);
     on<UpdateAppointmentPhoto>(_onUpdateAppointmentPhoto);
     on<UpdateAppointmentStatus>(_onUpdateAppointmentStatus);
+    on<UpdateAppointmentDuration>(_onUpdateAppointmentDuration);
     on<DeleteAppointment>(_onDeleteAppointment);
     on<LinkInksToAppointment>(_onLinkInksToAppointment);
   }
@@ -79,6 +80,27 @@ class AppointmentBloc extends Bloc<AppointmentEvent, AppointmentState> {
       try {
         final path = await _repository.uploadTattooPhoto(event.photoBytes);
         final updated = await _repository.updateAppointmentPhoto(event.id, path);
+        final updatedList = currentState.appointments.map((a) {
+          return a.id == event.id ? updated : a;
+        }).toList();
+        emit(AppointmentLoaded(updatedList, currentState.focusedDay));
+      } catch (e) {
+        emit(AppointmentError(e.toString()));
+        emit(currentState);
+      }
+    }
+  }
+
+  Future<void> _onUpdateAppointmentDuration(
+    UpdateAppointmentDuration event,
+    Emitter<AppointmentState> emit,
+  ) async {
+    final currentState = state;
+    if (currentState is AppointmentLoaded) {
+      emit(const AppointmentLoading());
+      try {
+        final updated =
+            await _repository.updateAppointmentDuration(event.id, event.minutes);
         final updatedList = currentState.appointments.map((a) {
           return a.id == event.id ? updated : a;
         }).toList();

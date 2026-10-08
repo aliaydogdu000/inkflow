@@ -398,5 +398,8 @@
   "durationHoursMinutesShort": "{hours} sa {minutes} dk",
   "appointmentConflictTitle": "Saat çakışıyor",
   "appointmentConflictBody": "Bu sanatçının aynı saatte başka randevusu var:",
-  "appointmentConflictSaveAnyway": "Yine de kaydet"
+  "appointmentConflictSaveAnyway": "Yine de kaydet",
+  "appointmentChangeDuration": "Süreyi değiştir",
+  "reportsNet": "Net (ciro − gider − hakediş)",
+  "reportsNetBreakdown": "Gider {expenses} · Hakediş ödemesi {payouts}"
 }

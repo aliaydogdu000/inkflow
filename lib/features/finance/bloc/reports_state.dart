@@ -48,6 +48,8 @@ class ReportsLoaded extends ReportsState {
 
   // Period-scoped aggregates (recomputed on period change from cached raw data)
   final double periodRevenue;
+  final double periodExpenses;
+  final double periodPayouts;
   final int busyDays;
   final int openDays;
   final double? noShowRate; // null when there were no decided appointments
@@ -58,12 +60,17 @@ class ReportsLoaded extends ReportsState {
     required this.period,
     required this.monthlyRevenue,
     required this.periodRevenue,
+    this.periodExpenses = 0,
+    this.periodPayouts = 0,
     required this.busyDays,
     required this.openDays,
     required this.noShowRate,
     required this.dailyCounts,
     required this.topInks,
   });
+
+  /// Revenue minus expenses minus payouts made to artists in the period.
+  double get periodNet => periodRevenue - periodExpenses - periodPayouts;
 
   double get occupancyRate => openDays == 0 ? 0 : busyDays / openDays;
 
@@ -72,6 +79,8 @@ class ReportsLoaded extends ReportsState {
         period,
         monthlyRevenue,
         periodRevenue,
+        periodExpenses,
+        periodPayouts,
         busyDays,
         openDays,
         noShowRate,

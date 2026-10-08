@@ -113,6 +113,22 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
               value: formatter.format(loaded.periodRevenue),
             ),
             const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: StatCard(
+                accent: loaded.periodNet < 0
+                    ? AppColors.of(context).danger
+                    : AppColors.of(context).success,
+                title: l10n.reportsNet,
+                value: formatter.format(loaded.periodNet),
+                subtitle: l10n.reportsNetBreakdown(
+                  formatter.format(loaded.periodExpenses),
+                  formatter.format(loaded.periodPayouts),
+                ),
+                compact: true,
+              ),
+            ),
+            const SizedBox(height: 12),
             // Eşit boy: yalnız Doluluk'un alt satırı olduğu için iki kart
             // farklı yükseklikte duruyordu.
             IntrinsicHeight(

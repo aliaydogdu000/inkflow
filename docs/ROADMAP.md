@@ -269,8 +269,8 @@ her madde bir öncekinin verisini kullanıyor.
    (Ali, 2026-10-08): `commission_rate` sanatçının payı; matrah tahsil
    edilen ödeme. Sanatçı ve oran ödeme anında `payments` satırına
    yazılıyor (tetikleyici), oran değişikliği geçmişi kaydırmıyor.
-   Migration: `20261008120000_artist_payouts.sql`. Açık: hakediş ödemeleri
-   Özet'teki net kâra gider olarak girmiyor.
+   Migration: `20261008120000_artist_payouts.sql`. Özet'te Net kartı:
+   ciro − gider − hakediş ödemesi (nakit esası).
 3. [x] **1 saat önce ikinci hatırlatma** (kod; **prod migration + fonksiyon
    deploy'u bekliyor**, sıra: önce migration). `send-appointment-reminders`
    iki pencereye bakıyor (23–25 saat ve 30–90 dk), her birinin kendi
@@ -280,8 +280,8 @@ her madde bir öncekinin verisini kullanıyor.
    bekliyor**). Formda süre seçici (hizmetin süresi otomatik dolar, elle
    seçileni ezmez); kartta ve detayda bitiş saati; aynı sanatçının çakışan
    randevusunda "Yine de kaydet" uyarısı. Süresi bilinmeyen randevu
-   çakışmada 1 saat sayılıyor. Açık: mevcut randevuyu düzenleme ekranı
-   olmadığı için süre sonradan değiştirilemiyor.
+   çakışmada 1 saat sayılıyor. Kayıtlı randevuda menüden "Süreyi değiştir"
+   (aynı çakışma uyarısıyla).
 5. [ ] **Gün sonu kapanışı.** Sayılan nakit / POS raporu / banka ile sistem
    toplamlarının karşılaştırılması ve kapanış kaydı; 1. maddenin üstüne
    kuruluyor.

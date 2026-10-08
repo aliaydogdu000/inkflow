@@ -227,6 +227,8 @@ class InkFlowApp extends StatelessWidget {
               paymentRepository: context.read<PaymentRepository>(),
               appointmentRepository: context.read<AppointmentRepository>(),
               artistRepository: context.read<ArtistRepository>(),
+              expenseRepository: context.read<ExpenseRepository>(),
+              payoutRepository: context.read<PayoutRepository>(),
             ),
           ),
           BlocProvider(

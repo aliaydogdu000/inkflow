@@ -5,6 +5,26 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-08 — Özet'te Net kartı; kayıtlı randevunun süresini değiştirme
+
+İki açık uç kapandı.
+
+**Net kartı (Kasa → Özet).** Ciro kartının altında seçili dönem için
+ciro − giderler − sanatçılara yapılan hakediş ödemeleri, altında gider ve
+hakediş tutarları. Nakit esası: hakedilen değil, ödenen sayılıyor —
+ciro da tahsil edilen paradan hesaplandığı için iki taraf aynı ölçüde.
+`ReportsBloc` artık `ExpenseRepository` ve `PayoutRepository` alıyor;
+`PayoutRepository.fetchPayoutsBetween`. Önceki notta "hakediş net kâra
+girmiyor" denmişti; aslında Özet'te net kâr hiç yoktu.
+
+**Süreyi değiştir.** Randevu menüsünde yeni seçenek; tek dokunuşla süre
+seçilir, yeni süre aynı sanatçının sonraki randevusuna taşıyorsa formdaki
+çakışma uyarısı çıkar. Çakışma yardımcıları `calendar_screen.dart`'ta
+form ile menünün ortak kullandığı üst düzey fonksiyonlara taşındı.
+
+DB değişikliği yok (önceki iki migration'a dayanıyor; prod notu geçerli).
+Testler: `reports_net_test.dart` (2), form testine süre değiştirme (2).
+
 ## 2026-10-08 — Randevu süresi ve çakışma uyarısı
 
 Rakip iş sırasının dördüncü maddesi. Randevu formuna **Süre** seçici

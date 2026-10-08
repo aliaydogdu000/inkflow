@@ -1122,4 +1122,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get appointmentConflictSaveAnyway => 'Yine de kaydet';
+
+  @override
+  String get appointmentChangeDuration => 'Süreyi değiştir';
+
+  @override
+  String get reportsNet => 'Net (ciro − gider − hakediş)';
+
+  @override
+  String reportsNetBreakdown(String expenses, String payouts) {
+    return 'Gider $expenses · Hakediş ödemesi $payouts';
+  }
 }

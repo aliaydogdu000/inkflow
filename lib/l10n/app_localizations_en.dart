@@ -1123,4 +1123,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appointmentConflictSaveAnyway => 'Save anyway';
+
+  @override
+  String get appointmentChangeDuration => 'Change duration';
+
+  @override
+  String get reportsNet => 'Net (revenue − expenses − payouts)';
+
+  @override
+  String reportsNetBreakdown(String expenses, String payouts) {
+    return 'Expenses $expenses · Payouts $payouts';
+  }
 }

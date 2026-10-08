@@ -54,6 +54,18 @@ class UpdateAppointmentStatus extends AppointmentEvent {
   List<Object?> get props => [id, status];
 }
 
+class UpdateAppointmentDuration extends AppointmentEvent {
+  final String id;
+
+  /// Null clears the duration.
+  final int? minutes;
+
+  const UpdateAppointmentDuration({required this.id, required this.minutes});
+
+  @override
+  List<Object?> get props => [id, minutes];
+}
+
 class DeleteAppointment extends AppointmentEvent {
   final String id;
 

@@ -2197,6 +2197,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save anyway'**
   String get appointmentConflictSaveAnyway;
+
+  /// No description provided for @appointmentChangeDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Change duration'**
+  String get appointmentChangeDuration;
+
+  /// No description provided for @reportsNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net (revenue − expenses − payouts)'**
+  String get reportsNet;
+
+  /// No description provided for @reportsNetBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses {expenses} · Payouts {payouts}'**
+  String reportsNetBreakdown(String expenses, String payouts);
 }
 
 class _AppLocalizationsDelegate

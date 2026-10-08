@@ -39,14 +39,29 @@ class _FakeStudioRepository extends StudioRepository {
 }
 
 class _FakeAppointmentRepository extends AppointmentRepository {
-  _FakeAppointmentRepository() : super(client: stubSupabaseClient());
+  _FakeAppointmentRepository([this.appointments = const []])
+      : super(client: stubSupabaseClient());
+
+  final List<AppointmentModel> appointments;
+  final List<(String, int?)> durationUpdates = [];
 
   @override
   Future<List<AppointmentModel>> fetchAppointments(
     DateTime start,
     DateTime end,
   ) async =>
-      [];
+      List.of(appointments);
+
+  @override
+  Future<AppointmentModel> updateAppointmentDuration(
+    String id,
+    int? minutes,
+  ) async {
+    durationUpdates.add((id, minutes));
+    return appointments
+        .firstWhere((a) => a.id == id)
+        .copyWith(durationMinutes: minutes);
+  }
 }
 
 class _FakeCustomerRepository extends CustomerRepository {
@@ -76,8 +91,8 @@ class _FakeServiceRepository extends ServiceRepository {
       ];
 }
 
-Widget _wrap() {
-  final appointmentRepository = _FakeAppointmentRepository();
+Widget _wrap([_FakeAppointmentRepository? appointments]) {
+  final appointmentRepository = appointments ?? _FakeAppointmentRepository();
   final customerRepository = _FakeCustomerRepository();
   return MultiBlocProvider(
     providers: [
@@ -228,6 +243,59 @@ void main() {
 
       expect(find.text('3 sa'), findsOneWidget);
       expect(find.text('1 sa 30 dk'), findsNothing);
+    });
+  });
+
+  group('changing the duration of a saved appointment', () {
+    final now = DateTime.now();
+    AppointmentModel appt(String id, int hour, {int? duration}) =>
+        AppointmentModel(
+          id: id,
+          customerId: 'c1',
+          artistId: 'a1',
+          appointmentDate: DateTime(now.year, now.month, now.day, hour),
+          durationMinutes: duration,
+          status: 'confirmed',
+          customer: CustomerModel(id: 'c1', name: 'Müşteri $id'),
+        );
+
+    Future<void> openChangeDuration(WidgetTester tester, String customer) async {
+      final card = find.ancestor(
+          of: find.text(customer), matching: find.byType(Card)).first;
+      await tester.tap(
+          find.descendant(of: card, matching: find.byIcon(Icons.more_vert)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Süreyi değiştir'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('saves the picked duration', (tester) async {
+      final repo = _FakeAppointmentRepository([appt('x', 10)]);
+      await tester.pumpWidget(_wrap(repo));
+      await tester.pumpAndSettle();
+
+      await openChangeDuration(tester, 'Müşteri x');
+      await tester.tap(find.text('2 sa'));
+      await tester.pumpAndSettle();
+
+      expect(repo.durationUpdates, [('x', 120)]);
+      expectNoOverflow(tester);
+    });
+
+    testWidgets('warns when the new duration runs into the next appointment',
+        (tester) async {
+      final repo = _FakeAppointmentRepository([appt('x', 10), appt('y', 12)]);
+      await tester.pumpWidget(_wrap(repo));
+      await tester.pumpAndSettle();
+
+      await openChangeDuration(tester, 'Müşteri x');
+      await tester.tap(find.text('3 sa'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Saat çakışıyor'), findsOneWidget);
+      await tester.tap(find.text('İptal'));
+      await tester.pumpAndSettle();
+      expect(repo.durationUpdates, isEmpty);
     });
   });
 }
