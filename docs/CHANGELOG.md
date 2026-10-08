@@ -5,6 +5,24 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-08 — Prod'a çıkış: ödeme, hakediş, hatırlatma, süre, gün sonu
+
+Bugünkü dört migration prod'a (`qzchujgzsurrlgjwungd`) SQL Editor'den tek
+transaction olarak uygulandı ve `supabase_migrations.schema_migrations`'a
+kaydedildi (CLI geçmişi tutarlı kalsın diye). `send-appointment-reminders`
+yeni sürümüyle deploy edildi — not: migration'lardan birkaç dakika önce
+deploy edildi; arada 1 saat sorgusu sütun bulamayıp hata vermiş olabilir,
+24 saat hatırlatmaları etkilenmedi. iOS: TestFlight 1.0.0 (12),
+IN_BETA_TESTING.
+
+`supabase db push` kullanılamadı: prod geçmişinde yerelde dosyası olmayan
+`20260924020233` sürümü var. CLI'nin önerdiği `migration repair --status
+reverted` ve `db pull` bu projede yasak (RELEASE.md); çözüm ayrıca
+yapılacak.
+
+Düzeltme: öğleden sonraki ikinci `fastlane beta` "aynı numara reddedilir"
+denmişti; yükleme build 11 olarak kabul edildi (kodu build 10 ile aynı).
+
 ## 2026-10-08 — Gün sonu kapanışı
 
 Rakip iş sırasının son maddesi. Kasa → Ödemeler'de havale/bölünmüş ödeme

@@ -289,8 +289,12 @@ her madde bir öncekinin verisini kullanıyor.
    toplamları kapanış anında saklanıyor. Migration:
    `20261008150000_day_closings.sql`.
 
-**Prod'a çıkış sırası (beşi için):** dört migration (`20261008120000` →
-`…150000`) → `send-appointment-reminders` deploy → yeni TestFlight build'i.
+**Prod'a çıktı (2026-10-08 gece):** dört migration (`20261008120000` →
+`…150000`) prod SQL Editor'den tek transaction'la uygulandı ve
+`schema_migrations`'a yazıldı; `send-appointment-reminders` deploy edildi;
+TestFlight 1.0.0 (12). Açık: prod geçmişinde yerelde karşılığı olmayan
+`20260924020233` kaydı `supabase db push`'u tıkıyor (repair/pull
+çalıştırılmamalı, bkz. RELEASE.md).
 
 ## Rakip anlık görüntüsü — tattooappy.com (2026-09-23)
 
