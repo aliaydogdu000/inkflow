@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/enums/app_currency.dart';
+import '../../../core/enums/payment_method.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/section_label.dart';
 import '../../../core/widgets/status_pill.dart';
@@ -73,6 +74,14 @@ class _PaymentsViewState extends State<PaymentsView> {
                   ),
                 ),
               ),
+              if (state.payments.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: _MethodBreakdown(
+                    payments: state.payments,
+                    formatter: formatter,
+                  ),
+                ),
               const SizedBox(height: 20),
               // Payment History Title
               Padding(
@@ -112,6 +121,78 @@ class _PaymentsViewState extends State<PaymentsView> {
   }
 }
 
+/// This month's takings split by how they were paid — what the owner counts
+/// against the till, the card terminal's report and the bank statement.
+class _MethodBreakdown extends StatelessWidget {
+  final List<PaymentModel> payments;
+  final NumberFormat formatter;
+
+  const _MethodBreakdown({required this.payments, required this.formatter});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final appColors = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
+    final totals = {for (final m in PaymentMethod.values) m: 0.0};
+    for (final p in payments) {
+      final method = PaymentMethod.fromDbValue(p.paymentMethod);
+      if (method != null) totals[method] = totals[method]! + p.amount;
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SectionLabel(l10n.paymentByMethod),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                for (final m in PaymentMethod.values)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(m.icon, size: 14, color: appColors.muted),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                m.localize(l10n),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.bodySmall,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        // Scales down rather than wrapping: three six-figure
+                        // amounts side by side on a 320pt phone.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            formatter.format(totals[m]),
+                            style: textTheme.titleSmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _PaymentCard extends StatelessWidget {
   final PaymentModel payment;
   final NumberFormat formatter;
@@ -125,7 +206,9 @@ class _PaymentCard extends StatelessWidget {
 
     final isDeposit = payment.paymentType == 'deposit';
     final typeText = isDeposit ? l10n.deposit : l10n.fullPayment;
-    final methodText = payment.paymentMethod == 'cash' ? l10n.cash : (payment.paymentMethod == 'credit_card' ? l10n.creditCard : payment.paymentMethod ?? l10n.notSpecified);
+    final method = PaymentMethod.fromDbValue(payment.paymentMethod);
+    final methodText =
+        method?.localize(l10n) ?? payment.paymentMethod ?? l10n.notSpecified;
 
     final appColors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
@@ -142,7 +225,7 @@ class _PaymentCard extends StatelessWidget {
                 color: appColors.tile,
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
-              child: Icon(Icons.payments_outlined, color: colors.onSurface, size: 20),
+              child: Icon(method?.icon ?? Icons.payments_outlined, color: colors.onSurface, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(

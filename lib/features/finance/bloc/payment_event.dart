@@ -17,17 +17,18 @@ class LoadPayments extends PaymentEvent {
   List<Object?> get props => [start, end];
 }
 
+/// One payment, or the parts of a split one (cash + card) saved together.
 class AddPayment extends PaymentEvent {
-  final PaymentModel payment;
+  final List<PaymentModel> payments;
   final DateTime currentStart;
   final DateTime currentEnd;
 
   const AddPayment({
-    required this.payment,
+    required this.payments,
     required this.currentStart,
     required this.currentEnd,
   });
 
   @override
-  List<Object?> get props => [payment, currentStart, currentEnd];
+  List<Object?> get props => [payments, currentStart, currentEnd];
 }

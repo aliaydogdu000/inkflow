@@ -5,6 +5,21 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-08 — Havale/EFT ve bölünmüş ödeme
+
+Rakip incelemesinden çıkan iş sırasının ilk maddesi (`docs/ROADMAP.md`).
+Ödeme Al diyaloğuna üçüncü yöntem **Havale / EFT** eklendi ve tek tahsilat
+birden fazla yönteme bölünebiliyor ("Başka yöntem ekle"; yöntem başına bir
+satır, en fazla üç). Parçalar aynı tür ve zaman damgasıyla ayrı `payments`
+satırları olarak **tek insert**te yazılıyor, yarım ödeme kalamıyor.
+Kasa → Ödemeler'de ayın nakit / kart / havale toplamını gösteren
+"Yönteme göre" kartı ve geçmişte yönteme göre ikon.
+
+Katmanlar: Flutter (`PaymentMethod` enum'u, `PaymentRepository.addPayments`,
+`AddPayment` artık liste taşıyor). DB değişikliği yok: `payment_method`
+kısıtsız varchar; eski `credit_card` değeri korunuyor. Testler: bölünmüş
+ödeme için dört yeni test.
+
 ## 2026-10-08 — Açılış sayfası yayında: inkflowpro.studio
 
 Kök alan adı Squarespace'ten GitHub Pages'e (`inkflow-site` reposu)

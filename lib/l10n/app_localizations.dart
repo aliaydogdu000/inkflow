@@ -782,6 +782,36 @@ abstract class AppLocalizations {
   /// **'Credit Card'**
   String get creditCard;
 
+  /// No description provided for @bankTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get bankTransfer;
+
+  /// No description provided for @paymentAddMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another method'**
+  String get paymentAddMethod;
+
+  /// No description provided for @paymentRemoveMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this method'**
+  String get paymentRemoveMethod;
+
+  /// No description provided for @paymentSplitTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get paymentSplitTotal;
+
+  /// No description provided for @paymentByMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'By method'**
+  String get paymentByMethod;
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:

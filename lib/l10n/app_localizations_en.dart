@@ -367,6 +367,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditCard => 'Credit Card';
 
   @override
+  String get bankTransfer => 'Bank transfer';
+
+  @override
+  String get paymentAddMethod => 'Add another method';
+
+  @override
+  String get paymentRemoveMethod => 'Remove this method';
+
+  @override
+  String get paymentSplitTotal => 'Total';
+
+  @override
+  String get paymentByMethod => 'By method';
+
+  @override
   String get retry => 'Retry';
 
   @override

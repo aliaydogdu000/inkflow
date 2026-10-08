@@ -364,6 +364,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get creditCard => 'Kredi Kartı';
 
   @override
+  String get bankTransfer => 'Havale / EFT';
+
+  @override
+  String get paymentAddMethod => 'Başka yöntem ekle';
+
+  @override
+  String get paymentRemoveMethod => 'Bu yöntemi kaldır';
+
+  @override
+  String get paymentSplitTotal => 'Toplam';
+
+  @override
+  String get paymentByMethod => 'Yönteme göre';
+
+  @override
   String get retry => 'Tekrar Dene';
 
   @override

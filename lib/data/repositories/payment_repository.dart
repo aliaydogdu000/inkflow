@@ -29,4 +29,18 @@ class PaymentRepository {
 
     return PaymentModel.fromJson(response);
   }
+
+  /// Saves the parts of a split payment (cash + card, say) in one insert, so
+  /// a dropped connection cannot leave half a payment behind.
+  Future<List<PaymentModel>> addPayments(List<PaymentModel> payments) async {
+    if (payments.length == 1) return [await addPayment(payments.single)];
+    final response = await _client
+        .from('payments')
+        .insert(payments.map((p) => p.toJson()).toList())
+        .select('*');
+
+    return (response as List<dynamic>)
+        .map((json) => PaymentModel.fromJson(json as Map<String, dynamic>))
+        .toList();
+  }
 }

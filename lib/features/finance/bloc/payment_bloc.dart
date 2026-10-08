@@ -30,7 +30,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
 
   Future<void> _onAddPayment(AddPayment event, Emitter<PaymentState> emit) async {
     try {
-      await _paymentRepository.addPayment(event.payment);
+      await _paymentRepository.addPayments(event.payments);
       add(LoadPayments(event.currentStart, event.currentEnd));
     } catch (e) {
       emit(PaymentError(e.toString()));

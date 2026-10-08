@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inkflow/core/enums/app_currency.dart';
+import 'package:inkflow/core/enums/payment_method.dart';
 import 'package:inkflow/core/services/analytics_service.dart';
 import 'package:inkflow/data/models/appointment_model.dart';
 import 'package:inkflow/data/models/payment_model.dart';
@@ -41,6 +42,12 @@ class _RecordingPaymentRepository extends PaymentRepository {
   Future<PaymentModel> addPayment(PaymentModel payment) async {
     saved.add(payment);
     return payment;
+  }
+
+  @override
+  Future<List<PaymentModel>> addPayments(List<PaymentModel> payments) async {
+    saved.addAll(payments);
+    return payments;
   }
 
   @override
@@ -83,8 +90,8 @@ void main() {
 
     expectNoOverflow(tester);
     expect(_amountField(), findsOneWidget);
-    // Payment type and payment method.
-    expect(find.byType(DropdownButtonFormField<String>), findsNWidgets(2));
+    expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
+    expect(find.byType(DropdownButtonFormField<PaymentMethod>), findsOneWidget);
   });
 
   testWidgets('saves a plain amount', (tester) async {
@@ -146,6 +153,74 @@ void main() {
         expectNoOverflow(tester);
       });
     }
+  });
+
+  group('split payment', () {
+    Future<void> addLine(WidgetTester tester) async {
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('saves one row per method, sharing type and timestamp',
+        (tester) async {
+      final payments = _RecordingPaymentRepository();
+      await tester.pumpWidget(_wrap(payments));
+      await tester.pumpAndSettle();
+
+      await addLine(tester);
+      // The new row picks the first method not already used.
+      expect(find.byType(DropdownButtonFormField<PaymentMethod>),
+          findsNWidgets(2));
+      await tester.enterText(_amountField().at(0), '1000');
+      await tester.enterText(_amountField().at(1), '500,50');
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+      await _save(tester);
+
+      expect(payments.saved.map((p) => p.amount), [1000, 500.50]);
+      expect(payments.saved.map((p) => p.paymentMethod),
+          ['cash', 'credit_card']);
+      expect(payments.saved.map((p) => p.paymentType).toSet(), {'full'});
+      expect(payments.saved.map((p) => p.paymentDate).toSet().length, 1);
+    });
+
+    testWidgets('offers at most one row per method', (tester) async {
+      final payments = _RecordingPaymentRepository();
+      await tester.pumpWidget(_wrap(payments));
+      await tester.pumpAndSettle();
+
+      await addLine(tester);
+      await addLine(tester);
+      expect(_amountField(), findsNWidgets(3));
+      expect(find.byIcon(Icons.add), findsNothing);
+    });
+
+    testWidgets('a removed row is not saved', (tester) async {
+      final payments = _RecordingPaymentRepository();
+      await tester.pumpWidget(_wrap(payments));
+      await tester.pumpAndSettle();
+
+      await addLine(tester);
+      await tester.enterText(_amountField().at(0), '700');
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      await _save(tester);
+
+      expect(payments.saved.single.amount, 700);
+    });
+
+    testWidgets('one unreadable row blocks the whole payment', (tester) async {
+      final payments = _RecordingPaymentRepository();
+      await tester.pumpWidget(_wrap(payments));
+      await tester.pumpAndSettle();
+
+      await addLine(tester);
+      await tester.enterText(_amountField().at(0), '1000');
+      await tester.enterText(_amountField().at(1), 'abc');
+      await _save(tester);
+
+      expect(payments.saved, isEmpty);
+    });
   });
 
   testWidgets('stays usable with the keyboard up', (tester) async {

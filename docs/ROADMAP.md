@@ -253,6 +253,28 @@ Faz 3'ün (loyalty, kupon, gift card) önüne alınmalı.** 1 saat önce ikinci
 hatırlatma ucuz (cron saatlik). Randevu süresi + çakışma uyarısı orta.
 Stencil üretimi ve piercing modülleri peşine düşülmez.
 
+### Rakiplerden çıkan iş sırası (2026-10-08'de başlandı)
+
+Sıra "kim ne kazandı" sorusuna en kısa yoldan cevap verecek şekilde kuruldu;
+her madde bir öncekinin verisini kullanıyor.
+
+1. [x] **Havale/EFT + bölünmüş ödeme + yönteme göre özet.** Ödeme Al
+   diyaloğunda tek tahsilat birden fazla yönteme bölünebiliyor (her parça
+   ayrı `payments` satırı, tek insert); Kasa → Ödemeler'de bu ayın
+   nakit / kart / havale toplamı. Şema değişmedi: `payment_method` zaten
+   serbest metin, yeni değer `bank_transfer`.
+2. [ ] **Hakediş hesabı.** Sanatçı başına dönem cirosu × `commission_rate`,
+   patron payı, ödenen / bekleyen bakiye, ödeme kaydı. Ödemenin hangi
+   sanatçıya ait olduğu randevudan geliyor; hakediş ödemesi için yeni tablo
+   gerekiyor.
+3. [ ] **1 saat önce ikinci hatırlatma.** Cron zaten saatlik; mevcut 24 saat
+   hatırlatmasının yanına ikinci pencere.
+4. [ ] **Randevu süresi + çakışma uyarısı.** Süre alanı, takvimde blok
+   yüksekliği, aynı sanatçıya çakışan randevuda uyarı (engel değil).
+5. [ ] **Gün sonu kapanışı.** Sayılan nakit / POS raporu / banka ile sistem
+   toplamlarının karşılaştırılması ve kapanış kaydı; 1. maddenin üstüne
+   kuruluyor.
+
 ## Rakip anlık görüntüsü — tattooappy.com (2026-09-23)
 
 **Ürün yok.** Tek eylem bekleme listesi; giriş, uygulama, App Store/Play
