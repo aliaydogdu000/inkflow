@@ -5,6 +5,15 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-08 — Açılış sayfası yayında: inkflowpro.studio
+
+Kök alan adı Squarespace'ten GitHub Pages'e (`inkflow-site` reposu)
+taşındı; https://inkflowpro.studio canlı, HTTPS zorunlu, `www` köke
+yönleniyor. Squarespace Defaults preset'i silindi, `booking` ve e-posta
+kayıtlarına dokunulmadı. Ayrıntı ve sertifika takılma notu:
+`public/README.md`. Yalnız doküman değişikliği (Flutter/DB etkisi yok).
+Hukuki sayfalar hâlâ yayında değil; alt bilgideki iki bağlantı 404.
+
 ## 2026-10-08 — Açılış sayfası yeniden kuruldu; rakip notları güncellendi
 
 `public/index.html` tattooappy.com'un sayfa akışı örnek alınarak (kahraman

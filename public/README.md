@@ -6,7 +6,7 @@ Bu klasördeki dört sayfa da tek dosyalık, bağımsız statik sayfalardır ve
 | Dosya | Nerede yayınlanacak | Durum |
 |---|---|---|
 | `booking.html` | `booking.inkflowpro.studio` (kök) | Yayında |
-| `index.html` | `inkflowpro.studio` (kök) | Repo açıldı (`inkflow-site`), **DNS bekliyor** |
+| `index.html` | `inkflowpro.studio` (kök) | Yayında (`inkflow-site`) |
 | `terms.html` | `booking.inkflowpro.studio/terms.html` | **404 — sürüm blokeri**, yer tutucular dolu değil |
 | `privacy.html` | `booking.inkflowpro.studio/privacy.html` | **404 — sürüm blokeri**, yer tutucular dolu değil |
 
@@ -20,10 +20,19 @@ POST atar; sayfa hiçbir Supabase anahtarı içermez.
 **Yayın yolu (2026-10-08'de karar verildi):** ayrı GitHub Pages reposu
 `github.com/aliaydogdu000/inkflow-site` (`index.html` + `img/screens/` +
 `CNAME=inkflowpro.studio`). Bu klasör doğruluk kaynağı; değişiklikte
-`index.html` ve `img/screens/` oraya kopyalanıp push'lanır. Pages
-açık, özel alan adı tanımlı; **kök DNS henüz bağlanmadı** — Squarespace'te
-apex için GitHub'ın dört A kaydı (185.199.108–111.153) ve `www` için
-`aliaydogdu000.github.io` CNAME gerekiyor, sonra repoda Enforce HTTPS.
+`index.html` ve `img/screens/` oraya kopyalanıp push'lanır.
+
+**Canlı (2026-10-08'den beri): https://inkflowpro.studio** — Squarespace
+DNS'te apex için GitHub'ın dört A kaydı (185.199.108–111.153), `www` için
+`aliaydogdu000.github.io` CNAME; Enforce HTTPS açık, `www` ve http köke
+yönleniyor. Squarespace'in "Defaults" preset'i (A kayıtları + `ipv4hint`'i
+Squarespace'i gösteren HTTPS kaydı) tamamen silindi; e-posta kayıtları
+(MX/SPF/DKIM/DMARC) ve `booking` CNAME'i yerinde.
+
+Sertifika takılırsa: GitHub API'den alan adını kaldırıp eklemek sertifika
+talebini `authorization_created`'da bıraktı (1,5 saat); repo → Settings →
+Pages'tan elle kaldırıp eklemek dakikasında `approved` yaptı. Bu işlem
+repoya iki `CNAME` commit'i atar; yerel kopyada `git pull` gerekir.
 
 Hâlâ açık: alt bilgideki `/terms.html` ve `/privacy.html` bağlantıları.
 Bu iki sayfa yayında değil; yayınlanana kadar kök sayfada iki ölü bağlantı
