@@ -399,5 +399,21 @@
   "formAftercareStatementReceived": "I have received and understood the aftercare instructions.",
   "formAftercareStatementRisks": "I understand the healing risks if aftercare instructions are not followed.",
   "formValidationAllRequired": "Please complete all required fields.",
-  "inkExpiringBadge": "EXPIRING"
+  "inkExpiringBadge": "EXPIRING",
+  "financeTabPayouts": "Payouts",
+  "payoutsOutstanding": "Outstanding payouts",
+  "payoutsCollected": "Collected",
+  "payoutsEarned": "Earned",
+  "payoutsPaid": "Paid",
+  "payoutsBalance": "Outstanding",
+  "payoutsPay": "Pay",
+  "payoutsRecordTitle": "Record payout",
+  "payoutsNote": "Note (optional)",
+  "payoutsHistory": "Payouts",
+  "payoutsHistoryEmpty": "No payouts yet.",
+  "payoutsEmpty": "No artist has earnings yet. Commission rates are set on the Staff screen.",
+  "payoutsDeleteConfirm": "Delete this payout?",
+  "payoutsFootnote": "Earnings are calculated from collected payments at the commission rate in effect when each was taken. Outstanding covers all time.",
+  "payoutsPreviousMonth": "Previous month",
+  "payoutsNextMonth": "Next month"
 }

@@ -1041,4 +1041,54 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get inkExpiringBadge => 'SKT YAKIN';
+
+  @override
+  String get financeTabPayouts => 'Hakediş';
+
+  @override
+  String get payoutsOutstanding => 'Bekleyen hakediş';
+
+  @override
+  String get payoutsCollected => 'Tahsilat';
+
+  @override
+  String get payoutsEarned => 'Hakediş';
+
+  @override
+  String get payoutsPaid => 'Ödenen';
+
+  @override
+  String get payoutsBalance => 'Bekleyen';
+
+  @override
+  String get payoutsPay => 'Ödeme yap';
+
+  @override
+  String get payoutsRecordTitle => 'Hakediş ödemesi';
+
+  @override
+  String get payoutsNote => 'Not (isteğe bağlı)';
+
+  @override
+  String get payoutsHistory => 'Hakediş ödemeleri';
+
+  @override
+  String get payoutsHistoryEmpty => 'Henüz ödeme yapılmadı.';
+
+  @override
+  String get payoutsEmpty =>
+      'Hakedişi olan sanatçı yok. Komisyon oranları Personel ekranından girilir.';
+
+  @override
+  String get payoutsDeleteConfirm => 'Bu ödeme silinsin mi?';
+
+  @override
+  String get payoutsFootnote =>
+      'Hakediş, tahsil edilen ödemelerden ödeme anındaki komisyon oranıyla hesaplanır. Bekleyen tutar tüm zamanları kapsar.';
+
+  @override
+  String get payoutsPreviousMonth => 'Önceki ay';
+
+  @override
+  String get payoutsNextMonth => 'Sonraki ay';
 }

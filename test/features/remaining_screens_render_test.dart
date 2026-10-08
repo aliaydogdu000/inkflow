@@ -15,6 +15,7 @@ import 'package:inkflow/data/models/appointment_request_model.dart';
 import 'package:inkflow/data/models/artist_model.dart';
 import 'package:inkflow/data/models/inventory_model.dart';
 import 'package:inkflow/data/models/payment_model.dart';
+import 'package:inkflow/data/models/payout_model.dart';
 import 'package:inkflow/data/models/studio_model.dart';
 import 'package:inkflow/data/repositories/appointment_repository.dart';
 import 'package:inkflow/data/repositories/artist_repository.dart';
@@ -24,9 +25,11 @@ import 'package:inkflow/data/repositories/expense_repository.dart';
 import 'package:inkflow/data/repositories/inbox_repository.dart';
 import 'package:inkflow/data/repositories/inventory_repository.dart';
 import 'package:inkflow/data/repositories/payment_repository.dart';
+import 'package:inkflow/data/repositories/payout_repository.dart';
 import 'package:inkflow/data/repositories/studio_repository.dart';
 import 'package:inkflow/features/finance/bloc/payment_bloc.dart';
 import 'package:inkflow/features/finance/bloc/expense_bloc.dart';
+import 'package:inkflow/features/finance/bloc/payout_bloc.dart';
 import 'package:inkflow/features/finance/bloc/reports_bloc.dart';
 import 'package:inkflow/features/finance/views/finance_screen.dart';
 import 'package:inkflow/features/finance/views/payments_view.dart';
@@ -54,6 +57,17 @@ class _FakeStudioRepository extends StudioRepository {
         currency: AppCurrency.tryLira,
         slug: 'test-studyo',
       );
+}
+
+class _FakePayoutRepository extends PayoutRepository {
+  _FakePayoutRepository() : super(client: stubSupabaseClient());
+
+  @override
+  Future<List<ArtistEarnings>> fetchEarnings(DateTime start, DateTime end) async =>
+      const [
+        ArtistEarnings(
+            artistId: 'a1', collected: 1250000, earned: 750000, balance: 750000),
+      ];
 }
 
 class _FakePaymentRepository extends PaymentRepository {
@@ -478,15 +492,23 @@ void main() {
   });
 
   group('FinanceScreen', () {
-    // The shell itself: a three-segment SegmentedButton over an IndexedStack.
-    // SegmentedButton does not wrap, and "Özet / Ödemeler / Giderler"
-    // each carry an icon, so a narrow phone is the interesting case.
+    // The shell itself: a four-segment SegmentedButton over an IndexedStack.
+    // SegmentedButton does not wrap, and "Özet / Ödemeler / Giderler /
+    // Hakediş" each carry an icon, so a narrow phone is the interesting case.
     Widget build() {
       final appointmentRepository = _FakeAppointmentRepository(_appointments);
       return MultiBlocProvider(
         providers: [
           RepositoryProvider<AnalyticsService>(
               create: (_) => AnalyticsService()),
+          RepositoryProvider<PayoutRepository>(
+              create: (_) => _FakePayoutRepository()),
+          BlocProvider(
+            create: (_) => PayoutBloc(
+              payoutRepository: _FakePayoutRepository(),
+              artistRepository: _FakeArtistRepository(_artists),
+            ),
+          ),
           _studioProvider(),
           BlocProvider(
             create: (_) => PaymentBloc(
@@ -508,14 +530,14 @@ void main() {
       );
     }
 
-    testWidgets('renders all three tabs', (tester) async {
+    testWidgets('renders all four tabs', (tester) async {
       await tester.pumpWidget(build());
       await tester.pumpAndSettle();
       expectNoOverflow(tester);
 
       // IndexedStack builds every child, so switching tabs cannot throw —
       // but it can overflow, so check each one after it is shown.
-      for (final tab in ['Ödemeler', 'Giderler', 'Özet']) {
+      for (final tab in ['Ödemeler', 'Giderler', 'Hakediş', 'Özet']) {
         await tester.tap(find.text(tab));
         await tester.pumpAndSettle();
         expectNoOverflow(tester);

@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import 'expenses_view.dart';
 import 'payments_view.dart';
+import 'payouts_view.dart';
 import 'reports_overview_view.dart';
 
-/// Shell for the Finance tab: an Overview/Payments segmented switch above an
-/// IndexedStack (state and scroll positions survive toggling). The payment
+/// Shell for the Finance tab: an Overview/Payments/Expenses/Payouts
+/// segmented switch above an IndexedStack (state and scroll positions survive toggling). The payment
 /// list that used to live directly in this file is now PaymentsView; the
 /// reports dashboard (Faz 2 item 8) is ReportsOverviewView.
 class FinanceScreen extends StatefulWidget {
@@ -32,28 +33,35 @@ class _FinanceScreenState extends State<FinanceScreen> {
       body: Column(
         children: [
           const SizedBox(height: 4),
-          SegmentedButton<int>(
-            segments: [
-              ButtonSegment(
-                value: 0,
-                label: Text(l10n.financeTabOverview),
-                icon: const Icon(Icons.insights_rounded, size: 18),
+          // Four segments, labels only: with icons "Ödemeler" and "Giderler"
+          // broke mid-word on a 390pt phone. FittedBox scales a label down
+          // on narrower screens instead of wrapping it.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<int>(
+                segments: [
+                  for (final (i, label) in [
+                    l10n.financeTabOverview,
+                    l10n.financeTabPayments,
+                    l10n.financeTabExpenses,
+                    l10n.financeTabPayouts,
+                  ].indexed)
+                    ButtonSegment(
+                      value: i,
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(label, maxLines: 1, softWrap: false),
+                      ),
+                    ),
+                ],
+                selected: {_selectedView},
+                onSelectionChanged: (selection) =>
+                    setState(() => _selectedView = selection.first),
+                showSelectedIcon: false,
               ),
-              ButtonSegment(
-                value: 1,
-                label: Text(l10n.financeTabPayments),
-                icon: const Icon(Icons.receipt_long_rounded, size: 18),
-              ),
-              ButtonSegment(
-                value: 2,
-                label: Text(l10n.financeTabExpenses),
-                icon: const Icon(Icons.trending_down_rounded, size: 18),
-              ),
-            ],
-            selected: {_selectedView},
-            onSelectionChanged: (selection) =>
-                setState(() => _selectedView = selection.first),
-            showSelectedIcon: false,
+            ),
           ),
           const SizedBox(height: 8),
           Expanded(
@@ -63,6 +71,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
                 ReportsOverviewView(),
                 PaymentsView(),
                 ExpensesView(),
+                PayoutsView(),
               ],
             ),
           ),

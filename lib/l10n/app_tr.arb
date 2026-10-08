@@ -374,5 +374,21 @@
   "formAftercareStatementReceived": "Bakım talimatlarını aldım ve anladım.",
   "formAftercareStatementRisks": "Talimatlara uyulmadığında oluşabilecek iyileşme risklerini anlıyorum.",
   "formValidationAllRequired": "Lütfen tüm zorunlu alanları doldurun.",
-  "inkExpiringBadge": "SKT YAKIN"
+  "inkExpiringBadge": "SKT YAKIN",
+  "financeTabPayouts": "Hakediş",
+  "payoutsOutstanding": "Bekleyen hakediş",
+  "payoutsCollected": "Tahsilat",
+  "payoutsEarned": "Hakediş",
+  "payoutsPaid": "Ödenen",
+  "payoutsBalance": "Bekleyen",
+  "payoutsPay": "Ödeme yap",
+  "payoutsRecordTitle": "Hakediş ödemesi",
+  "payoutsNote": "Not (isteğe bağlı)",
+  "payoutsHistory": "Hakediş ödemeleri",
+  "payoutsHistoryEmpty": "Henüz ödeme yapılmadı.",
+  "payoutsEmpty": "Hakedişi olan sanatçı yok. Komisyon oranları Personel ekranından girilir.",
+  "payoutsDeleteConfirm": "Bu ödeme silinsin mi?",
+  "payoutsFootnote": "Hakediş, tahsil edilen ödemelerden ödeme anındaki komisyon oranıyla hesaplanır. Bekleyen tutar tüm zamanları kapsar.",
+  "payoutsPreviousMonth": "Önceki ay",
+  "payoutsNextMonth": "Sonraki ay"
 }

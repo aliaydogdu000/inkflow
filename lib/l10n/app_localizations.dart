@@ -2053,6 +2053,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'EXPIRING'**
   String get inkExpiringBadge;
+
+  /// No description provided for @financeTabPayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts'**
+  String get financeTabPayouts;
+
+  /// No description provided for @payoutsOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding payouts'**
+  String get payoutsOutstanding;
+
+  /// No description provided for @payoutsCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get payoutsCollected;
+
+  /// No description provided for @payoutsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get payoutsEarned;
+
+  /// No description provided for @payoutsPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get payoutsPaid;
+
+  /// No description provided for @payoutsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get payoutsBalance;
+
+  /// No description provided for @payoutsPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get payoutsPay;
+
+  /// No description provided for @payoutsRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payout'**
+  String get payoutsRecordTitle;
+
+  /// No description provided for @payoutsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get payoutsNote;
+
+  /// No description provided for @payoutsHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts'**
+  String get payoutsHistory;
+
+  /// No description provided for @payoutsHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No payouts yet.'**
+  String get payoutsHistoryEmpty;
+
+  /// No description provided for @payoutsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No artist has earnings yet. Commission rates are set on the Staff screen.'**
+  String get payoutsEmpty;
+
+  /// No description provided for @payoutsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this payout?'**
+  String get payoutsDeleteConfirm;
+
+  /// No description provided for @payoutsFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings are calculated from collected payments at the commission rate in effect when each was taken. Outstanding covers all time.'**
+  String get payoutsFootnote;
+
+  /// No description provided for @payoutsPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get payoutsPreviousMonth;
+
+  /// No description provided for @payoutsNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get payoutsNextMonth;
 }
 
 class _AppLocalizationsDelegate

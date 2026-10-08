@@ -5,6 +5,29 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-08 — Hakediş (sanatçı kazancı ve ödemeleri)
+
+Rakip iş sırasının ikinci maddesi. Kasa'ya dördüncü sekme **Hakediş**:
+ay seçici, "Bekleyen hakediş" toplamı, sanatçı başına bu ayın tahsilatı,
+sanatçıya düşen kısmı ve ödenen; altında tüm zamanların bekleyen bakiyesi
+ve "Ödeme yap" (tutar bakiyeyle dolu gelir, virgül okunur). Karta
+dokununca o sanatçının ödeme geçmişi açılır, yanlış kayıt silinebilir.
+
+Kararlar (Ali): komisyon oranı **sanatçının payı**; matrah **tahsil edilen
+ödeme** (kapora alındığında hakedişe girer).
+
+DB (`20261008120000_artist_payouts.sql`, **yalnız dev'e uygulandı**):
+`payments`'a `artist_id` + `commission_rate` anlık görüntüsü ve bunları
+randevudan dolduran tetikleyici (istemcinin gönderdiği değer yok
+sayılır; mevcut satırlar bugünkü oranla dolduruldu); `artist_payouts`
+tablosu, RLS yalnız sahip; `artist_earnings(period_start, period_end)`
+fonksiyonu, sahip değilse boş döner. **Prod'a uygulanmadan bu kodu içeren
+bir build TestFlight'a çıkmamalı** — Hakediş sekmesi hata gösterir.
+
+Flutter: `PayoutRepository`, `PayoutBloc`, `PayoutsView`; Kasa sekmeleri
+dörde çıktığı için ikonlar kaldırıldı (390pt'de kelimeler bölünüyordu).
+Testler: `payouts_view_test.dart` (7 test), Kasa kabuğu testi dört sekme.
+
 ## 2026-10-08 — Havale/EFT ve bölünmüş ödeme
 
 Rakip incelemesinden çıkan iş sırasının ilk maddesi (`docs/ROADMAP.md`).

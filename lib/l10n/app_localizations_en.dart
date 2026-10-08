@@ -1042,4 +1042,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inkExpiringBadge => 'EXPIRING';
+
+  @override
+  String get financeTabPayouts => 'Payouts';
+
+  @override
+  String get payoutsOutstanding => 'Outstanding payouts';
+
+  @override
+  String get payoutsCollected => 'Collected';
+
+  @override
+  String get payoutsEarned => 'Earned';
+
+  @override
+  String get payoutsPaid => 'Paid';
+
+  @override
+  String get payoutsBalance => 'Outstanding';
+
+  @override
+  String get payoutsPay => 'Pay';
+
+  @override
+  String get payoutsRecordTitle => 'Record payout';
+
+  @override
+  String get payoutsNote => 'Note (optional)';
+
+  @override
+  String get payoutsHistory => 'Payouts';
+
+  @override
+  String get payoutsHistoryEmpty => 'No payouts yet.';
+
+  @override
+  String get payoutsEmpty =>
+      'No artist has earnings yet. Commission rates are set on the Staff screen.';
+
+  @override
+  String get payoutsDeleteConfirm => 'Delete this payout?';
+
+  @override
+  String get payoutsFootnote =>
+      'Earnings are calculated from collected payments at the commission rate in effect when each was taken. Outstanding covers all time.';
+
+  @override
+  String get payoutsPreviousMonth => 'Previous month';
+
+  @override
+  String get payoutsNextMonth => 'Next month';
 }

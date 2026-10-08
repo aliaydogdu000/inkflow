@@ -16,6 +16,7 @@ import 'data/repositories/artist_repository.dart';
 import 'data/repositories/consent_form_repository.dart';
 import 'data/repositories/device_token_repository.dart';
 import 'data/repositories/expense_repository.dart';
+import 'data/repositories/payout_repository.dart';
 import 'data/repositories/service_repository.dart';
 import 'data/repositories/inbox_repository.dart';
 import 'features/auth/bloc/auth_bloc.dart';
@@ -33,6 +34,7 @@ import 'features/inventory/bloc/inventory_bloc.dart';
 import 'features/finance/bloc/expense_bloc.dart';
 import 'features/settings/bloc/service_bloc.dart';
 import 'features/finance/bloc/payment_bloc.dart';
+import 'features/finance/bloc/payout_bloc.dart';
 import 'features/finance/bloc/reports_bloc.dart';
 import 'core/theme/app_theme.dart';
 import 'features/settings/bloc/locale_cubit.dart';
@@ -140,6 +142,9 @@ class InkFlowApp extends StatelessWidget {
         RepositoryProvider<ExpenseRepository>(
           create: (_) => ExpenseRepository(),
         ),
+        RepositoryProvider<PayoutRepository>(
+          create: (_) => PayoutRepository(),
+        ),
         RepositoryProvider<DeviceTokenRepository>(
           create: (_) => DeviceTokenRepository(),
         ),
@@ -205,6 +210,14 @@ class InkFlowApp extends StatelessWidget {
           BlocProvider(
             create: (context) => ExpenseBloc(
               expenseRepository: context.read<ExpenseRepository>(),
+            ),
+          ),
+          // Lazy like the expense bloc: hakediş is fetched when the Finance
+          // shell first builds its Payouts view.
+          BlocProvider(
+            create: (context) => PayoutBloc(
+              payoutRepository: context.read<PayoutRepository>(),
+              artistRepository: context.read<ArtistRepository>(),
             ),
           ),
           // Lazy: nothing is fetched until the Finance Overview tab first

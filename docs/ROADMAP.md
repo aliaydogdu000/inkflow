@@ -263,10 +263,14 @@ her madde bir öncekinin verisini kullanıyor.
    ayrı `payments` satırı, tek insert); Kasa → Ödemeler'de bu ayın
    nakit / kart / havale toplamı. Şema değişmedi: `payment_method` zaten
    serbest metin, yeni değer `bank_transfer`.
-2. [ ] **Hakediş hesabı.** Sanatçı başına dönem cirosu × `commission_rate`,
-   patron payı, ödenen / bekleyen bakiye, ödeme kaydı. Ödemenin hangi
-   sanatçıya ait olduğu randevudan geliyor; hakediş ödemesi için yeni tablo
-   gerekiyor.
+2. [x] **Hakediş hesabı** (kod + dev DB; **prod migration bekliyor**).
+   Kasa → Hakediş: ay seçici, sanatçı başına tahsilat / hakediş / ödenen,
+   tüm zamanların bekleyen bakiyesi, ödeme kaydı ve geçmişi. Kararlar
+   (Ali, 2026-10-08): `commission_rate` sanatçının payı; matrah tahsil
+   edilen ödeme. Sanatçı ve oran ödeme anında `payments` satırına
+   yazılıyor (tetikleyici), oran değişikliği geçmişi kaydırmıyor.
+   Migration: `20261008120000_artist_payouts.sql`. Açık: hakediş ödemeleri
+   Özet'teki net kâra gider olarak girmiyor.
 3. [ ] **1 saat önce ikinci hatırlatma.** Cron zaten saatlik; mevcut 24 saat
    hatırlatmasının yanına ikinci pencere.
 4. [ ] **Randevu süresi + çakışma uyarısı.** Süre alanı, takvimde blok
