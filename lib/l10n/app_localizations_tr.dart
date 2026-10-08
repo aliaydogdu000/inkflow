@@ -1461,4 +1461,71 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get calendarListView => 'Liste';
+
+  @override
+  String get procedureLabel => 'İşlem';
+
+  @override
+  String get procedureTattoo => 'Dövme';
+
+  @override
+  String get procedurePiercing => 'Piercing';
+
+  @override
+  String get procedureRemoval => 'Dövme silme';
+
+  @override
+  String get piercingPlacement => 'Bölge';
+
+  @override
+  String get piercingJewelry => 'Takı';
+
+  @override
+  String get removalSession => 'Seans';
+
+  @override
+  String get removalTotalSessions => 'Toplam seans';
+
+  @override
+  String get removalLaser => 'Lazer ayarı';
+
+  @override
+  String removalSessionOfTotal(String session, String total) {
+    return '$session/$total. seans';
+  }
+
+  @override
+  String removalSessionNth(String session) {
+    return '$session. seans';
+  }
+
+  @override
+  String get formTemplatePiercing => 'Piercing Onamı';
+
+  @override
+  String get formTemplateRemoval => 'Lazer Silme Onamı';
+
+  @override
+  String get formPiercingStatementAllergy =>
+      'Takı malzemelerine (nikel vb.) bilinen bir alerjim yok.';
+
+  @override
+  String get formPiercingStatementHealing =>
+      'İyileşmenin aylar sürebileceğini ve bakım talimatlarına uymam gerektiğini anladım.';
+
+  @override
+  String get formPiercingStatementNotPregnant =>
+      'Hamile ya da emziren değilim.';
+
+  @override
+  String get formRemovalStatementSessions =>
+      'Tam silme için birden fazla seans gerektiğini ve sonucun garanti edilmediğini anladım.';
+
+  @override
+  String get formRemovalStatementSun =>
+      'İşlem bölgesini son 4 haftada güneşe ya da bronzlaştırıcıya maruz bırakmadım.';
+
+  @override
+  String get formRemovalStatementRisks =>
+      'Kabarma, kabuklanma, renk değişikliği ve iz kalabileceğini anladım.';
 }

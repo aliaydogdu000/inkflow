@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/enums/procedure.dart';
 import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/service_model.dart';
@@ -97,6 +98,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
     NumberFormat formatter,
   ) {
     final subtitleParts = <String>[
+      if (service.procedure != Procedure.tattoo) service.procedure.localize(l10n),
       if (service.price != null) formatter.format(service.price)
       else l10n.servicePriceVaries,
       if (service.durationMinutes != null)
@@ -206,11 +208,13 @@ class _ServiceEditorDialogState extends State<_ServiceEditorDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _priceController;
   late final TextEditingController _durationController;
+  late Procedure _procedure;
 
   @override
   void initState() {
     super.initState();
     final e = widget.existing;
+    _procedure = e?.procedure ?? Procedure.tattoo;
     _nameController = TextEditingController(text: e?.name ?? '');
     _priceController = TextEditingController(
         text: e?.price != null ? e!.price!.toStringAsFixed(0) : '');
@@ -240,6 +244,7 @@ class _ServiceEditorDialogState extends State<_ServiceEditorDialog> {
         price: priceRaw.isEmpty ? null : double.tryParse(priceRaw),
         durationMinutes: durationRaw.isEmpty ? null : int.tryParse(durationRaw),
         isActive: widget.existing?.isActive ?? true,
+        procedure: _procedure,
         createdAt: widget.existing?.createdAt,
       ),
     );
@@ -295,6 +300,20 @@ class _ServiceEditorDialogState extends State<_ServiceEditorDialog> {
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration:
                     InputDecoration(labelText: l10n.serviceDurationOptional),
+              ),
+              const SizedBox(height: 16),
+              // Choosing this service on an appointment sets its procedure.
+              SegmentedButton<Procedure>(
+                segments: [
+                  for (final p in Procedure.values)
+                    ButtonSegment(
+                      value: p,
+                      label: FittedBox(child: Text(p.localize(l10n))),
+                    ),
+                ],
+                selected: {_procedure},
+                showSelectedIcon: false,
+                onSelectionChanged: (s) => setState(() => _procedure = s.first),
               ),
             ],
           ),

@@ -1462,4 +1462,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarListView => 'List';
+
+  @override
+  String get procedureLabel => 'Procedure';
+
+  @override
+  String get procedureTattoo => 'Tattoo';
+
+  @override
+  String get procedurePiercing => 'Piercing';
+
+  @override
+  String get procedureRemoval => 'Tattoo removal';
+
+  @override
+  String get piercingPlacement => 'Placement';
+
+  @override
+  String get piercingJewelry => 'Jewelry';
+
+  @override
+  String get removalSession => 'Session';
+
+  @override
+  String get removalTotalSessions => 'Total sessions';
+
+  @override
+  String get removalLaser => 'Laser settings';
+
+  @override
+  String removalSessionOfTotal(String session, String total) {
+    return 'Session $session/$total';
+  }
+
+  @override
+  String removalSessionNth(String session) {
+    return 'Session $session';
+  }
+
+  @override
+  String get formTemplatePiercing => 'Piercing Consent';
+
+  @override
+  String get formTemplateRemoval => 'Laser Removal Consent';
+
+  @override
+  String get formPiercingStatementAllergy =>
+      'I have no known allergy to jewelry materials (nickel etc.).';
+
+  @override
+  String get formPiercingStatementHealing =>
+      'I understand healing can take months and that I must follow the aftercare instructions.';
+
+  @override
+  String get formPiercingStatementNotPregnant =>
+      'I am not pregnant or breastfeeding.';
+
+  @override
+  String get formRemovalStatementSessions =>
+      'I understand full removal takes several sessions and the result is not guaranteed.';
+
+  @override
+  String get formRemovalStatementSun =>
+      'I have not exposed the area to sun or tanning products in the last 4 weeks.';
+
+  @override
+  String get formRemovalStatementRisks =>
+      'I understand blistering, scabbing, colour change and scarring can occur.';
 }

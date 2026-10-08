@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inkflow/core/enums/app_currency.dart';
+import 'package:inkflow/core/enums/procedure.dart';
 import 'package:inkflow/core/services/analytics_service.dart';
 import 'package:inkflow/data/models/appointment_model.dart';
 import 'package:inkflow/data/models/artist_model.dart';
@@ -107,6 +108,7 @@ class _FakeServiceRepository extends ServiceRepository {
         ServiceModel(id: 's1', name: 'Küçük dövme', price: 2500, durationMinutes: 90),
         // No default price: picking this one must leave the field alone.
         ServiceModel(id: 's2', name: 'Kol kaplama (sleeve)'),
+        ServiceModel(id: 's3', name: 'Heliks piercing', price: 900, procedure: Procedure.piercing),
       ];
 }
 
@@ -541,5 +543,62 @@ void main() {
     await tester.tap(find.byIcon(Icons.view_agenda_outlined));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.more_vert), findsOneWidget);
+  });
+
+  group('procedure', () {
+    testWidgets('piercing shows its fields and saves them on edit', (tester) async {
+      final now = DateTime.now();
+      final repo = _FakeAppointmentRepository([
+        AppointmentModel(
+          id: 'x',
+          customerId: 'c1',
+          appointmentDate: DateTime(now.year, now.month, now.day, 15),
+          status: 'confirmed',
+          customer: const CustomerModel(id: 'c1', name: 'Ayşe Nur Karaahmetoğlu'),
+        ),
+      ]);
+      await tester.pumpWidget(_wrap(repo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Randevuyu düzenle'));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(TextFormField, 'Bölge'), findsNothing);
+      await tester.tap(find.text('Piercing'));
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Bölge'), 'Heliks');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Takı'), 'Titanyum halka');
+      await tester.ensureVisible(find.byType(ElevatedButton).last);
+      await tester.tap(find.byType(ElevatedButton).last);
+      await tester.pumpAndSettle();
+
+      final u = repo.updates.single;
+      expect(u.procedure, Procedure.piercing);
+      expect(u.procedureDetails, {'placement': 'Heliks', 'jewelry': 'Titanyum halka'});
+    });
+
+    testWidgets('a piercing service sets the procedure', (tester) async {
+      await tester.pumpWidget(_wrap());
+      await tester.pumpAndSettle();
+      await _openForm(tester);
+
+      await _pickService(tester, 'Heliks piercing');
+      expect(find.widgetWithText(TextFormField, 'Bölge'), findsOneWidget);
+    });
+
+    testWidgets('removal asks for session numbers and laser settings', (tester) async {
+      await tester.pumpWidget(_wrap());
+      await tester.pumpAndSettle();
+      await _openForm(tester);
+
+      await tester.tap(find.text('Dövme silme'));
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+      expect(find.widgetWithText(TextFormField, 'Seans'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Toplam seans'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Lazer ayarı'), findsOneWidget);
+    });
   });
 }

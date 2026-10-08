@@ -2809,6 +2809,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'List'**
   String get calendarListView;
+
+  /// No description provided for @procedureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Procedure'**
+  String get procedureLabel;
+
+  /// No description provided for @procedureTattoo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tattoo'**
+  String get procedureTattoo;
+
+  /// No description provided for @procedurePiercing.
+  ///
+  /// In en, this message translates to:
+  /// **'Piercing'**
+  String get procedurePiercing;
+
+  /// No description provided for @procedureRemoval.
+  ///
+  /// In en, this message translates to:
+  /// **'Tattoo removal'**
+  String get procedureRemoval;
+
+  /// No description provided for @piercingPlacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Placement'**
+  String get piercingPlacement;
+
+  /// No description provided for @piercingJewelry.
+  ///
+  /// In en, this message translates to:
+  /// **'Jewelry'**
+  String get piercingJewelry;
+
+  /// No description provided for @removalSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get removalSession;
+
+  /// No description provided for @removalTotalSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Total sessions'**
+  String get removalTotalSessions;
+
+  /// No description provided for @removalLaser.
+  ///
+  /// In en, this message translates to:
+  /// **'Laser settings'**
+  String get removalLaser;
+
+  /// No description provided for @removalSessionOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {session}/{total}'**
+  String removalSessionOfTotal(String session, String total);
+
+  /// No description provided for @removalSessionNth.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {session}'**
+  String removalSessionNth(String session);
+
+  /// No description provided for @formTemplatePiercing.
+  ///
+  /// In en, this message translates to:
+  /// **'Piercing Consent'**
+  String get formTemplatePiercing;
+
+  /// No description provided for @formTemplateRemoval.
+  ///
+  /// In en, this message translates to:
+  /// **'Laser Removal Consent'**
+  String get formTemplateRemoval;
+
+  /// No description provided for @formPiercingStatementAllergy.
+  ///
+  /// In en, this message translates to:
+  /// **'I have no known allergy to jewelry materials (nickel etc.).'**
+  String get formPiercingStatementAllergy;
+
+  /// No description provided for @formPiercingStatementHealing.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand healing can take months and that I must follow the aftercare instructions.'**
+  String get formPiercingStatementHealing;
+
+  /// No description provided for @formPiercingStatementNotPregnant.
+  ///
+  /// In en, this message translates to:
+  /// **'I am not pregnant or breastfeeding.'**
+  String get formPiercingStatementNotPregnant;
+
+  /// No description provided for @formRemovalStatementSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand full removal takes several sessions and the result is not guaranteed.'**
+  String get formRemovalStatementSessions;
+
+  /// No description provided for @formRemovalStatementSun.
+  ///
+  /// In en, this message translates to:
+  /// **'I have not exposed the area to sun or tanning products in the last 4 weeks.'**
+  String get formRemovalStatementSun;
+
+  /// No description provided for @formRemovalStatementRisks.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand blistering, scabbing, colour change and scarring can occur.'**
+  String get formRemovalStatementRisks;
 }
 
 class _AppLocalizationsDelegate

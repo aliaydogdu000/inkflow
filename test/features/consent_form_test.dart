@@ -102,6 +102,9 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     for (final template in FormTemplate.all) {
+      // A fresh tree per template: otherwise the next form reuses the
+      // previous one's scroll position (already at the bottom).
+      await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(_wrap(template));
       await tester.pumpAndSettle();
       expectNoOverflow(tester);

@@ -90,6 +90,8 @@ class AppointmentRepository {
           'service_id': appointment.serviceId,
           'price': appointment.price,
           'notes': appointment.notes,
+          'procedure': appointment.procedure.dbValue,
+          'procedure_details': appointment.procedureDetails,
         })
         .eq('id', appointment.id!)
         .select('*, customers(*), consent_forms(*), appointment_inks(inventory(*)), payments(*)')

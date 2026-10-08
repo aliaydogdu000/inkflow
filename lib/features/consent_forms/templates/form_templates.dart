@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/enums/procedure.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// The four built-in form templates (Faz 2 item 9). Deliberately NOT a
@@ -9,7 +10,9 @@ enum ConsentFormType {
   intake('intake'),
   guardian('guardian'),
   photoRelease('photo_release'),
-  aftercare('aftercare');
+  aftercare('aftercare'),
+  piercing('piercing'),
+  removal('removal');
 
   /// Value stored in consent_forms.form_type (check-constrained in DB).
   final String dbValue;
@@ -48,6 +51,32 @@ class FormTemplate {
     required this.title,
     required this.fields,
   });
+
+  /// Templates offered for an appointment of [procedure]: the shared
+  /// ones plus that procedure's own. Aftercare is tattoo wording, so the
+  /// other two procedures get their own consent instead.
+  static List<FormTemplate> forProcedure(Procedure procedure) {
+    final types = switch (procedure) {
+      Procedure.tattoo => const [
+          ConsentFormType.intake,
+          ConsentFormType.guardian,
+          ConsentFormType.photoRelease,
+          ConsentFormType.aftercare,
+        ],
+      Procedure.piercing => const [
+          ConsentFormType.intake,
+          ConsentFormType.guardian,
+          ConsentFormType.photoRelease,
+          ConsentFormType.piercing,
+        ],
+      Procedure.removal => const [
+          ConsentFormType.intake,
+          ConsentFormType.photoRelease,
+          ConsentFormType.removal,
+        ],
+    };
+    return [for (final t in types) all.firstWhere((f) => f.type == t)];
+  }
 
   static FormTemplate byType(String dbValue) =>
       all.firstWhere((t) => t.type.dbValue == dbValue, orElse: () => all.first);
@@ -147,6 +176,50 @@ class FormTemplate {
           id: 'understandsRisks',
           kind: ConsentFieldKind.statement,
           label: (l10n) => l10n.formAftercareStatementRisks,
+        ),
+      ],
+    ),
+    FormTemplate(
+      type: ConsentFormType.piercing,
+      icon: Icons.radio_button_unchecked,
+      title: (l10n) => l10n.formTemplatePiercing,
+      fields: [
+        ConsentFieldDef(
+          id: 'noJewelryAllergy',
+          kind: ConsentFieldKind.statement,
+          label: (l10n) => l10n.formPiercingStatementAllergy,
+        ),
+        ConsentFieldDef(
+          id: 'understandsHealing',
+          kind: ConsentFieldKind.statement,
+          label: (l10n) => l10n.formPiercingStatementHealing,
+        ),
+        ConsentFieldDef(
+          id: 'notPregnant',
+          kind: ConsentFieldKind.statement,
+          label: (l10n) => l10n.formPiercingStatementNotPregnant,
+        ),
+      ],
+    ),
+    FormTemplate(
+      type: ConsentFormType.removal,
+      icon: Icons.flare_outlined,
+      title: (l10n) => l10n.formTemplateRemoval,
+      fields: [
+        ConsentFieldDef(
+          id: 'understandsSessions',
+          kind: ConsentFieldKind.statement,
+          label: (l10n) => l10n.formRemovalStatementSessions,
+        ),
+        ConsentFieldDef(
+          id: 'noRecentSun',
+          kind: ConsentFieldKind.statement,
+          label: (l10n) => l10n.formRemovalStatementSun,
+        ),
+        ConsentFieldDef(
+          id: 'understandsRisks',
+          kind: ConsentFieldKind.statement,
+          label: (l10n) => l10n.formRemovalStatementRisks,
         ),
       ],
     ),

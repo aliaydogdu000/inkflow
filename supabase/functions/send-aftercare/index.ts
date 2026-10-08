@@ -14,8 +14,99 @@ interface AftercareRow {
   id: string;
   status: string;
   aftercare_sent_at: string | null;
+  // Absent before the 20261009150000 migration; treated as a tattoo.
+  procedure?: string | null;
   customers: { name: string; email: string | null } | null;
   studios: { name: string; currency: string } | null;
+}
+
+type Procedure = 'tattoo' | 'piercing' | 'removal';
+
+function wrap(greeting: string, intro: string, items: string[], outro: string) {
+  return `<p>${greeting}</p><p>${intro}</p><ul>` +
+    items.map((i) => `<li>${i}</li>`).join('') +
+    `</ul><p>${outro}</p>`;
+}
+
+// Piercing and laser removal heal differently from a tattoo, so each gets
+// its own instructions; the tattoo text below is unchanged.
+function procedureContent(
+  procedure: Procedure,
+  locale: 'tr' | 'en',
+  customerName: string,
+  studioName: string,
+) {
+  if (procedure === 'piercing') {
+    return locale === 'tr'
+      ? {
+        subject: `Piercing Bakım Talimatları — ${studioName}`,
+        html: wrap(
+          `Merhaba ${customerName},`,
+          `<strong>${studioName}</strong>'ı tercih ettiğiniz için teşekkürler! Yeni piercing'inizin sorunsuz iyileşmesi için:`,
+          [
+            'Günde 2 kez steril serum fizyolojikle temizleyin; temiz bir gazlı bezle kurulayın.',
+            'Takıyı çevirmeyin, oynamayın ve iyileşene kadar çıkarmayın.',
+            'Temizlemeden önce mutlaka ellerinizi yıkayın; alkol, oksijenli su ve krem kullanmayın.',
+            'İlk haftalarda havuz, deniz, sauna ve piercing üzerine yatmaktan kaçının.',
+            'İyileşme bölgeye göre 6 hafta ile 12 ay sürebilir; takı değişimini bize danışın.',
+            'Yoğun kızarıklık, sıcaklık, şişlik ya da sarı/yeşil akıntı olursa hemen bize ulaşın.',
+          ],
+          'Sorularınız için stüdyomuza her zaman yazabilirsiniz. Sağlıklı günler!',
+        ),
+      }
+      : {
+        subject: `Piercing Aftercare Instructions — ${studioName}`,
+        html: wrap(
+          `Hi ${customerName},`,
+          `Thank you for choosing <strong>${studioName}</strong>! To help your new piercing heal well:`,
+          [
+            'Clean it twice a day with sterile saline and pat dry with clean gauze.',
+            "Don't twist or play with the jewelry, and don't remove it until healed.",
+            'Always wash your hands first; avoid alcohol, hydrogen peroxide and creams.',
+            'Avoid pools, sea water, saunas and sleeping on it for the first weeks.',
+            'Healing takes 6 weeks to 12 months depending on placement; ask us before changing jewelry.',
+            'Contact us right away if you notice strong redness, heat, swelling or yellow/green discharge.',
+          ],
+          'Feel free to reach out to the studio with any questions. Happy healing!',
+        ),
+      };
+  }
+  if (procedure === 'removal') {
+    return locale === 'tr'
+      ? {
+        subject: `Lazer Silme Sonrası Bakım — ${studioName}`,
+        html: wrap(
+          `Merhaba ${customerName},`,
+          `<strong>${studioName}</strong>'daki lazer seansınızın ardından bölgenin iyileşmesi için:`,
+          [
+            'İlk 24 saat soğuk kompres uygulayabilirsiniz (doğrudan buz değil).',
+            'Bölgeyi 2-3 gün sıcak su, sauna ve sıcak duştan koruyun.',
+            'Kabarma ve kabuklanma normaldir; patlatmayın ve koparmayın.',
+            'İyileşene kadar ince bir tabaka iyileştirici krem sürüp bölgeyi temiz tutun.',
+            'Seanslar arasında ve sonrasında bölgeyi güneşten koruyun; en az SPF 50 kullanın.',
+            'Bir sonraki seans genellikle 6-8 hafta sonradır.',
+          ],
+          'Sorularınız için stüdyomuza her zaman yazabilirsiniz. Sağlıklı günler!',
+        ),
+      }
+      : {
+        subject: `Laser Removal Aftercare — ${studioName}`,
+        html: wrap(
+          `Hi ${customerName},`,
+          `To help the area heal after your laser session at <strong>${studioName}</strong>:`,
+          [
+            'You can use a cold compress for the first 24 hours (not ice directly).',
+            'Keep the area away from hot water, saunas and hot showers for 2-3 days.',
+            "Blistering and scabbing are normal; don't pop or pick them.",
+            'Apply a thin layer of healing ointment and keep the area clean until healed.',
+            'Protect the area from the sun between and after sessions; use at least SPF 50.',
+            'The next session is usually 6-8 weeks later.',
+          ],
+          'Feel free to reach out to the studio with any questions.',
+        ),
+      };
+  }
+  return emailContent(locale, customerName, studioName);
 }
 
 function emailContent(locale: 'tr' | 'en', customerName: string, studioName: string) {
@@ -80,7 +171,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: appt, error } = await supabase
     .from('appointments')
-    .select('id, status, aftercare_sent_at, customers(name, email), studios(name, currency)')
+    .select('id, status, aftercare_sent_at, procedure, customers(name, email), studios(name, currency)')
     .eq('id', appointmentId)
     .maybeSingle() as unknown as { data: AftercareRow | null; error: unknown };
 
@@ -110,7 +201,14 @@ Deno.serve(async (req: Request) => {
   }
 
   const locale = appt.studios?.currency === 'TRY' ? 'tr' : 'en';
-  const { subject, html } = emailContent(locale, appt.customers?.name ?? '', appt.studios?.name ?? '');
+  const procedure: Procedure =
+    appt.procedure === 'piercing' || appt.procedure === 'removal' ? appt.procedure : 'tattoo';
+  const { subject, html } = procedureContent(
+    procedure,
+    locale,
+    appt.customers?.name ?? '',
+    appt.studios?.name ?? '',
+  );
 
   const resendRes = await fetch(RESEND_API_URL, {
     method: 'POST',

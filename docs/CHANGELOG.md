@@ -5,6 +5,34 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Piercing ve dövme silme
+
+İkinci rakip listesinin dokuzuncu maddesi. Ayrı modüller yerine randevunun
+**işlem tipi**: takvim, ödeme, hakediş, hatırlatma ve raporlar aynen
+çalışıyor; tipe özgü olanlar değişiyor.
+
+- **Randevu formu:** en üstte Dövme / Piercing / Dövme silme seçici.
+  Piercing: bölge, takı. Dövme silme: seans, toplam seans, lazer ayarı.
+  Yalnız seçili tipin dolu alanları saklanır (`procedure_details` JSON).
+  Değişiklik talebi akışında işlem tipi serbest alan.
+- **Kart ve detay:** "Piercing · Heliks", "Dövme silme · 3/8. seans";
+  detayda bölge/takı ya da seans/lazer satırları.
+- **Onam:** iki yeni şablon (Piercing Onamı, Lazer Silme Onamı); randevu
+  tipine göre sunulan şablonlar (dövme: mevcut dört; piercing: kabul,
+  veli, fotoğraf, piercing; silme: kabul, fotoğraf, lazer silme). "Formlar
+  x/y" sayacı da buna göre.
+- **Hizmet kataloğu:** hizmete tip atanır; randevuda o hizmet seçilince tip
+  gelir (elle seçilmişse ezilmez).
+- **Bakım e-postası** (`send-aftercare`): piercing ve lazer silme için ayrı
+  TR/EN talimat; dövme metni değişmedi.
+
+DB: `20261009150000_procedures.sql` (`appointments.procedure` +
+`procedure_details`, `services.procedure`, `consent_forms` form tipi
+kısıtına iki değer), yalnız dev'e uygulandı. **Sıra:** önce migration,
+sonra `send-aftercare` deploy (fonksiyon yeni sütunu okuyor). Testler:
+`procedure_test.dart` (3), form testine işlem grubu (3); onam şablon
+testi her şablonda ağacı sıfırlıyor.
+
 ## 2026-10-09 — Saat bloklu gün görünümü
 
 İkinci rakip listesinin sekizinci maddesi. Takvimde seçili günün başlığına

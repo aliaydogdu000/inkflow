@@ -339,8 +339,13 @@ ikinci liste. Sıra Ali'nin kararı.
 8. [x] **Saat bloklu gün görünümü** — takvimde seçili gün için liste ↔
    saat çizelgesi düğmesi; süreye göre bloklar, çakışanlar yan yana,
    bugünse şimdiki saat çizgisi, bloğa dokununca detay. DB yok.
-9. [ ] **Piercing ve dövme silme modülleri** — 2026-10-08'de "peşine
-   düşülmez" denmişti; Ali 2026-10-09'da listeye aldı.
+9. [x] **Piercing ve dövme silme** (kod + dev DB; prod migration +
+   `send-aftercare` deploy'u bekliyor, sıra: önce migration). Randevuya
+   işlem tipi (Dövme / Piercing / Dövme silme) ve tipe özgü bilgiler
+   (bölge, takı; seans x/y, lazer ayarı); kartta özet; tipe göre onam
+   şablonları (iki yeni: Piercing, Lazer Silme); hizmete tip atanınca
+   randevuya gelir; bakım e-postası tipe göre. Migration:
+   `20261009150000_procedures.sql`.
 10. [ ] **Çoklu şube** — yine en sonda (bkz. madde 8, "bilerek en sona").
 
 Karar bekleyen, listede olmayan: **SMS hatırlatma** (mesaj başı maliyet,

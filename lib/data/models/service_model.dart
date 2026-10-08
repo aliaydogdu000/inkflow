@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../core/enums/procedure.dart';
+
 class ServiceModel extends Equatable {
   final String? id;
   final String? studioId;
@@ -13,6 +15,9 @@ class ServiceModel extends Equatable {
   /// Pasif hizmetler randevu seçiciye düşmez ama geçmiş randevularda kalır.
   final bool isActive;
 
+  /// Seçilince randevunun işlem tipi de bu olur.
+  final Procedure procedure;
+
   final DateTime? createdAt;
 
   const ServiceModel({
@@ -22,6 +27,7 @@ class ServiceModel extends Equatable {
     this.price,
     this.durationMinutes,
     this.isActive = true,
+    this.procedure = Procedure.tattoo,
     this.createdAt,
   });
 
@@ -33,6 +39,7 @@ class ServiceModel extends Equatable {
       price: (json['price'] as num?)?.toDouble(),
       durationMinutes: json['duration_minutes'] as int?,
       isActive: json['is_active'] as bool? ?? true,
+      procedure: Procedure.fromDbValue(json['procedure'] as String?),
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : null,
@@ -45,6 +52,7 @@ class ServiceModel extends Equatable {
         'price': price,
         'duration_minutes': durationMinutes,
         'is_active': isActive,
+        'procedure': procedure.dbValue,
       };
 
   ServiceModel copyWith({
@@ -52,6 +60,7 @@ class ServiceModel extends Equatable {
     double? price,
     int? durationMinutes,
     bool? isActive,
+    Procedure? procedure,
   }) {
     return ServiceModel(
       id: id,
@@ -60,11 +69,12 @@ class ServiceModel extends Equatable {
       price: price ?? this.price,
       durationMinutes: durationMinutes ?? this.durationMinutes,
       isActive: isActive ?? this.isActive,
+      procedure: procedure ?? this.procedure,
       createdAt: createdAt,
     );
   }
 
   @override
   List<Object?> get props =>
-      [id, studioId, name, price, durationMinutes, isActive, createdAt];
+      [id, studioId, name, price, durationMinutes, isActive, procedure, createdAt];
 }

@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../core/enums/procedure.dart';
+
 import 'customer_model.dart';
 import 'consent_form_model.dart';
 import 'inventory_model.dart';
@@ -26,6 +28,13 @@ class AppointmentModel extends Equatable {
   /// saatini gösterir, çakışma kontrolü [assumedDuration] kullanır.
   final int? durationMinutes;
 
+  /// Dövme, piercing ya da dövme silme.
+  final Procedure procedure;
+
+  /// İşleme özgü bilgiler — piercing: placement, jewelry; silme: session,
+  /// total_sessions, laser. Diğer tiplerde boş.
+  final Map<String, dynamic> procedureDetails;
+
   /// Storage path of the single tattoo reference photo (tattoo-photos bucket).
   final String? photoPath;
   final DateTime? createdAt;
@@ -45,6 +54,8 @@ class AppointmentModel extends Equatable {
     this.price,
     this.serviceId,
     this.durationMinutes,
+    this.procedure = Procedure.tattoo,
+    this.procedureDetails = const {},
     this.photoPath,
     this.createdAt,
     this.customer,
@@ -85,6 +96,10 @@ class AppointmentModel extends Equatable {
       price: (json['price'] as num?)?.toDouble(),
       serviceId: json['service_id'] as String?,
       durationMinutes: json['duration_minutes'] as int?,
+      procedure: Procedure.fromDbValue(json['procedure'] as String?),
+      procedureDetails: json['procedure_details'] is Map
+          ? Map<String, dynamic>.from(json['procedure_details'] as Map)
+          : const {},
       photoPath: json['photo_path'] as String?,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
@@ -163,6 +178,8 @@ class AppointmentModel extends Equatable {
     if (price != null) data['price'] = price;
     if (serviceId != null) data['service_id'] = serviceId;
     if (durationMinutes != null) data['duration_minutes'] = durationMinutes;
+    data['procedure'] = procedure.dbValue;
+    if (procedureDetails.isNotEmpty) data['procedure_details'] = procedureDetails;
     if (photoPath != null) data['photo_path'] = photoPath;
     if (createdAt != null) data['created_at'] = createdAt!.toUtc().toIso8601String();
     return data;
@@ -179,6 +196,8 @@ class AppointmentModel extends Equatable {
     double? price,
     String? serviceId,
     int? durationMinutes,
+    Procedure? procedure,
+    Map<String, dynamic>? procedureDetails,
     String? photoPath,
     DateTime? createdAt,
     CustomerModel? customer,
@@ -197,6 +216,8 @@ class AppointmentModel extends Equatable {
       price: price ?? this.price,
       serviceId: serviceId ?? this.serviceId,
       durationMinutes: durationMinutes ?? this.durationMinutes,
+      procedure: procedure ?? this.procedure,
+      procedureDetails: procedureDetails ?? this.procedureDetails,
       photoPath: photoPath ?? this.photoPath,
       createdAt: createdAt ?? this.createdAt,
       customer: customer ?? this.customer,
@@ -218,6 +239,8 @@ class AppointmentModel extends Equatable {
         price,
         serviceId,
         durationMinutes,
+        procedure,
+        procedureDetails,
         photoPath,
         createdAt,
         customer,

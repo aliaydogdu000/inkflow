@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/services/analytics_service.dart';
 import '../../../core/utils/duration_format.dart';
+import '../../../core/enums/procedure.dart';
 import '../../../core/widgets/section_label.dart';
 import '../../../data/models/service_model.dart';
 import '../../settings/bloc/service_bloc.dart';
@@ -148,6 +149,30 @@ Future<bool> confirmAppointmentConflicts(
     ),
   );
   return confirmed ?? false;
+}
+
+/// "Piercing · Heliks", "Dövme silme · 3/8. seans" — null for a tattoo.
+String? procedureSummary(AppointmentModel a, AppLocalizations l10n) {
+  if (a.procedure == Procedure.tattoo) return null;
+  final d = a.procedureDetails;
+  String? detail;
+  switch (a.procedure) {
+    case Procedure.piercing:
+      final placement = (d['placement'] as String?)?.trim();
+      detail = (placement?.isEmpty ?? true) ? null : placement;
+    case Procedure.removal:
+      final session = (d['session'] as num?)?.toInt();
+      final total = (d['total_sessions'] as num?)?.toInt();
+      if (session != null) {
+        detail = total != null
+            ? l10n.removalSessionOfTotal('$session', '$total')
+            : l10n.removalSessionNth('$session');
+      }
+    case Procedure.tattoo:
+      break;
+  }
+  final name = a.procedure.localize(l10n);
+  return detail == null ? name : '$name · $detail';
 }
 
 /// Sahip olmayan personel tarih/süre/ücreti doğrudan değiştiremiyor mu?
@@ -733,7 +758,7 @@ class _AppointmentCard extends StatelessWidget {
                   children: [
                     Text(l10n.formsSheetTitle, style: sheetText.titleLarge),
                     const SizedBox(height: 8),
-                    for (final template in FormTemplate.all)
+                    for (final template in FormTemplate.forProcedure(appointment.procedure))
                       Builder(builder: (context) {
                         final filled =
                             _formOfType(template.type.dbValue) != null;
@@ -817,7 +842,8 @@ class _AppointmentCard extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             Text(
-              l10n.formsChipLabel(filledCount, FormTemplate.all.length),
+              l10n.formsChipLabel(filledCount,
+                  FormTemplate.forProcedure(appointment.procedure).length),
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: intakeFilled ? colors.onSurface : colors.onPrimary,
                   ),
@@ -908,10 +934,35 @@ class _AppointmentCard extends StatelessWidget {
     final price = appointment.price;
     final paid = appointment.paidTotal;
     final due = appointment.balanceDue;
-    if (serviceName == null && price == null) return const [];
+
+    // İşleme özgü bilgiler: piercing bölgesi ve takısı, silme seansı ve
+    // lazer ayarı.
+    final d = appointment.procedureDetails;
+    String? text(String key) {
+      final v = d[key]?.toString().trim();
+      return (v == null || v.isEmpty) ? null : v;
+    }
+    final procedureRows = <Widget>[
+      if (appointment.procedure != Procedure.tattoo)
+        row(l10n.procedureLabel, appointment.procedure.localize(l10n)),
+      if (appointment.procedure == Procedure.piercing) ...[
+        if (text('placement') case final v?) row(l10n.piercingPlacement, v),
+        if (text('jewelry') case final v?) row(l10n.piercingJewelry, v),
+      ],
+      if (appointment.procedure == Procedure.removal) ...[
+        if (text('session') case final v?)
+          row(l10n.removalSession,
+              text('total_sessions') == null ? v : '$v / ${text('total_sessions')}'),
+        if (text('laser') case final v?) row(l10n.removalLaser, v),
+      ],
+    ];
+    if (serviceName == null && price == null && procedureRows.isEmpty) {
+      return const [];
+    }
 
     return [
       const SizedBox(height: 16),
+      ...procedureRows,
       if (serviceName != null) row(l10n.appointmentServiceLabel, serviceName),
       if (price != null) row(l10n.balanceTotalAgreed, formatter.format(price)),
       if (price != null && paid != null)
@@ -1111,6 +1162,15 @@ class _AppointmentCard extends StatelessWidget {
                 ],
                 const SizedBox(height: 8),
                 _buildCompactStatusChip(context, l10n),
+                if (procedureSummary(appointment, l10n) case final summary?) ...[
+                  const SizedBox(height: 6),
+                  StatusPill(
+                    label: summary,
+                    color: appColors.muted,
+                    icon: appointment.procedure.icon,
+                    outlined: true,
+                  ),
+                ],
                 if (context.select<ChangeRequestBloc, bool>(
                     (b) => b.state.pendingFor(appointment.id) != null)) ...[
                   const SizedBox(height: 6),
@@ -1278,6 +1338,15 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   int? _durationMinutes;
   bool _durationTouched = false;
 
+  /// İşlem tipi; hizmet seçimi doldurur, elle seçilince ezilmez.
+  Procedure _procedure = Procedure.tattoo;
+  bool _procedureTouched = false;
+  final _placementController = TextEditingController();
+  final _jewelryController = TextEditingController();
+  final _sessionController = TextEditingController();
+  final _totalSessionsController = TextEditingController();
+  final _laserController = TextEditingController();
+
   late DateTime _date;
   TimeOfDay? _selectedTime;
   Uint8List? _photoBytes;
@@ -1305,6 +1374,14 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
             : price.toStringAsFixed(2);
       }
       _notesController.text = initial.notes ?? '';
+      _procedure = initial.procedure;
+      _procedureTouched = true;
+      final d = initial.procedureDetails;
+      _placementController.text = d['placement']?.toString() ?? '';
+      _jewelryController.text = d['jewelry']?.toString() ?? '';
+      _sessionController.text = d['session']?.toString() ?? '';
+      _totalSessionsController.text = d['total_sessions']?.toString() ?? '';
+      _laserController.text = d['laser']?.toString() ?? '';
     }
     // Ensure customers are loaded
     context.read<CustomerBloc>().add(const LoadCustomers());
@@ -1315,7 +1392,34 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   void dispose() {
     _notesController.dispose();
     _priceController.dispose();
+    _placementController.dispose();
+    _jewelryController.dispose();
+    _sessionController.dispose();
+    _totalSessionsController.dispose();
+    _laserController.dispose();
     super.dispose();
+  }
+
+  /// Only the fields that belong to the chosen procedure, and only filled
+  /// ones: switching from piercing to tattoo drops the piercing details.
+  Map<String, dynamic> _procedureDetails() {
+    String? t(TextEditingController c) {
+      final v = c.text.trim();
+      return v.isEmpty ? null : v;
+    }
+    int? n(TextEditingController c) => int.tryParse(c.text.trim());
+    return switch (_procedure) {
+      Procedure.tattoo => const {},
+      Procedure.piercing => {
+          if (t(_placementController) case final v?) 'placement': v,
+          if (t(_jewelryController) case final v?) 'jewelry': v,
+        },
+      Procedure.removal => {
+          if (n(_sessionController) case final v?) 'session': v,
+          if (n(_totalSessionsController) case final v?) 'total_sessions': v,
+          if (t(_laserController) case final v?) 'laser': v,
+        },
+    };
   }
 
   Future<void> _pickTime() async {
@@ -1380,6 +1484,8 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
         notes: _notesController.text.trim(),
         serviceId: _selectedServiceId,
         durationMinutes: _durationMinutes,
+        procedure: _procedure,
+        procedureDetails: _procedureDetails(),
         // Virgüllü giriş Türkçe klavyenin varsayılanı; boş bırakılırsa null
         // kalır ("henüz konuşulmadı"), 0 yazmakla aynı şey değil.
         price: double.tryParse(
@@ -1413,6 +1519,8 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
             artistId: newAppointment.artistId,
             serviceId: newAppointment.serviceId,
             notes: newAppointment.notes,
+            procedure: newAppointment.procedure,
+            procedureDetails: newAppointment.procedureDetails,
             appointmentDate: before.appointmentDate,
             durationMinutes: before.durationMinutes,
             price: before.price,
@@ -1421,7 +1529,9 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
           final freeChanged = free.customerId != before.customerId ||
               free.artistId != before.artistId ||
               free.serviceId != before.serviceId ||
-              (free.notes ?? '') != (before.notes ?? '');
+              (free.notes ?? '') != (before.notes ?? '') ||
+              free.procedure != before.procedure ||
+              free.procedureDetails.toString() != before.procedureDetails.toString();
           if (freeChanged) {
             context.read<AppointmentBloc>().add(UpdateAppointment(free));
           }
@@ -1482,7 +1592,23 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
               _isEdit ? l10n.appointmentEdit : l10n.addAppointment,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
+            SegmentedButton<Procedure>(
+              segments: [
+                for (final p in Procedure.values)
+                  ButtonSegment(
+                    value: p,
+                    label: FittedBox(child: Text(p.localize(l10n))),
+                  ),
+              ],
+              selected: {_procedure},
+              showSelectedIcon: false,
+              onSelectionChanged: (s) => setState(() {
+                _procedure = s.first;
+                _procedureTouched = true;
+              }),
+            ),
+            const SizedBox(height: 20),
             // Customer Dropdown
             BlocBuilder<CustomerBloc, CustomerState>(
               builder: (context, state) {
@@ -1668,6 +1794,11 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                       if (!_durationTouched && picked?.durationMinutes != null) {
                         setState(() => _durationMinutes = picked!.durationMinutes);
                       }
+                      // İşlem tipi de: piercing hizmeti seçildiyse randevu
+                      // piercing olur.
+                      if (!_procedureTouched && picked != null) {
+                        setState(() => _procedure = picked.procedure);
+                      }
                     },
                   ),
                 );
@@ -1694,6 +1825,56 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                 return null;
               },
             ),
+            if (_procedure == Procedure.piercing) ...[
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _placementController,
+                decoration: InputDecoration(
+                  labelText: l10n.piercingPlacement,
+                  prefixIcon: const Icon(Icons.place_outlined),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _jewelryController,
+                decoration: InputDecoration(
+                  labelText: l10n.piercingJewelry,
+                  prefixIcon: const Icon(Icons.diamond_outlined),
+                ),
+              ),
+            ],
+            if (_procedure == Procedure.removal) ...[
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _sessionController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(labelText: l10n.removalSession),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _totalSessionsController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(labelText: l10n.removalTotalSessions),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _laserController,
+                decoration: InputDecoration(
+                  labelText: l10n.removalLaser,
+                  prefixIcon: const Icon(Icons.flare_outlined),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             // Notes Text Field
             TextFormField(
