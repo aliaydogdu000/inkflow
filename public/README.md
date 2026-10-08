@@ -6,7 +6,7 @@ Bu klasördeki dört sayfa da tek dosyalık, bağımsız statik sayfalardır ve
 | Dosya | Nerede yayınlanacak | Durum |
 |---|---|---|
 | `booking.html` | `booking.inkflowpro.studio` (kök) | Yayında |
-| `index.html` | `inkflowpro.studio` (kök) | **Yayınlanmadı** |
+| `index.html` | `inkflowpro.studio` (kök) | Repo açıldı (`inkflow-site`), **DNS bekliyor** |
 | `terms.html` | `booking.inkflowpro.studio/terms.html` | **404 — sürüm blokeri**, yer tutucular dolu değil |
 | `privacy.html` | `booking.inkflowpro.studio/privacy.html` | **404 — sürüm blokeri**, yer tutucular dolu değil |
 
@@ -17,15 +17,18 @@ Bu klasördeki dört sayfa da tek dosyalık, bağımsız statik sayfalardır ve
 Tanıtım sayfası + bekleme listesi formu. `join-waitlist` Edge Function'ına
 POST atar; sayfa hiçbir Supabase anahtarı içermez.
 
-**Yayınlanmadı ve yayınlanmadan önce karar gerektiriyor.** İki şey:
+**Yayın yolu (2026-10-08'de karar verildi):** ayrı GitHub Pages reposu
+`github.com/aliaydogdu000/inkflow-site` (`index.html` + `img/screens/` +
+`CNAME=inkflowpro.studio`). Bu klasör doğruluk kaynağı; değişiklikte
+`index.html` ve `img/screens/` oraya kopyalanıp push'lanır. Pages
+açık, özel alan adı tanımlı; **kök DNS henüz bağlanmadı** — Squarespace'te
+apex için GitHub'ın dört A kaydı (185.199.108–111.153) ve `www` için
+`aliaydogdu000.github.io` CNAME gerekiyor, sonra repoda Enforce HTTPS.
 
-1. **Nereye konacağı.** `inkflowpro.studio` kökü şu an başka bir yere
-   bakıyor olabilir; `booking` alt alan adı Squarespace DNS'te
-   `aliaydogdu000.github.io`'ya CNAME ile bağlı. Kök için ya ikinci bir
-   GitHub Pages reposu ya da aynı repoda ikinci bir dosya gerekir.
-2. **Alt bilgideki `/terms.html` ve `/privacy.html` bağlantıları.** Bu iki
-   sayfa da yayında değil. Açılış sayfası onlardan önce yayınlanırsa iki
-   ölü bağlantı olur — **üçü birlikte yayınlanmalı**.
+Hâlâ açık: alt bilgideki `/terms.html` ve `/privacy.html` bağlantıları.
+Bu iki sayfa yayında değil; yayınlanana kadar kök sayfada iki ölü bağlantı
+olur (yer tutucular doldurulunca `publish-legal.sh` çıktısı hem
+`inkflow-booking` hem `inkflow-site` reposuna kopyalanmalı).
 
 Sayfada bilinçli olarak olmayan şeyler: uydurma müşteri sayısı, uydurma
 puan, uydurma yorum. Rakip bunları yapıyor ve kendi sitesinde çelişen
