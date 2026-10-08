@@ -21,7 +21,35 @@ interface ReminderRow {
   studios: { name: string; currency: string } | null;
 }
 
+// Two reminders per appointment. The cron runs hourly, so each window is
+// at least an hour wide: every appointment falls inside exactly one run's
+// window, and the per-kind *_sent_at stamp stops a second send if two do.
+type ReminderKind = 'day' | 'hour';
+
+const WINDOWS: Record<ReminderKind, { fromMin: number; toMin: number; column: string }> = {
+  day: { fromMin: 23 * 60, toMin: 25 * 60, column: 'reminder_sent_at' },
+  hour: { fromMin: 30, toMin: 90, column: 'reminder_1h_sent_at' },
+};
+
+// The Edge runtime runs in UTC, and toLocaleTimeString without a timeZone
+// printed the appointment in UTC: a 14:00 booking in Istanbul arrived as
+// "11:00". Studios have no time zone column yet, so it is inferred from the
+// currency, the same way the email language already is.
+function timeZoneFor(currency: string | undefined): string {
+  switch (currency) {
+    case 'TRY':
+      return 'Europe/Istanbul';
+    case 'EUR':
+      return 'Europe/Berlin';
+    case 'USD':
+      return 'America/New_York';
+    default:
+      return 'UTC';
+  }
+}
+
 function emailContent(
+  kind: ReminderKind,
   locale: 'tr' | 'en',
   customerName: string,
   studioName: string,
@@ -29,12 +57,30 @@ function emailContent(
   timeStr: string,
 ) {
   if (locale === 'tr') {
+    if (kind === 'hour') {
+      return {
+        subject: `Randevunuz yaklaşık 1 saat sonra — ${studioName}`,
+        html: `<p>Merhaba ${customerName},</p>` +
+          `<p><strong>${studioName}</strong> stüdyosundaki randevunuza yaklaşık bir saat kaldı:</p>` +
+          `<p>⏰ ${timeStr}</p>` +
+          `<p>Görüşmek üzere!</p>`,
+      };
+    }
     return {
       subject: `Randevu Hatırlatması — ${studioName}`,
       html: `<p>Merhaba ${customerName},</p>` +
         `<p><strong>${studioName}</strong> stüdyosundaki randevunuzu hatırlatmak isteriz:</p>` +
         `<p>📅 ${dateStr} — ⏰ ${timeStr}</p>` +
         `<p>Görüşmek üzere!</p>`,
+    };
+  }
+  if (kind === 'hour') {
+    return {
+      subject: `Your appointment is in about an hour — ${studioName}`,
+      html: `<p>Hi ${customerName},</p>` +
+        `<p>Your appointment at <strong>${studioName}</strong> starts in about an hour:</p>` +
+        `<p>⏰ ${timeStr}</p>` +
+        `<p>See you soon!</p>`,
     };
   }
   return {
@@ -68,73 +114,80 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ error: 'resend_api_key not configured in Vault yet' }), { status: 500 });
   }
 
-  // 2-hour window, run hourly by cron, so every appointment is caught by at
-  // least one run without needing sub-hour precision.
-  const windowStart = new Date(Date.now() + 23 * 60 * 60 * 1000).toISOString();
-  const windowEnd = new Date(Date.now() + 25 * 60 * 60 * 1000).toISOString();
+  const results: Record<string, { sent: number; skippedNoEmail: number; failed: number; total: number }> = {};
 
-  const { data: appointments, error } = await supabase
-    .from('appointments')
-    .select('id, appointment_date, customers(name, email), studios(name, currency)')
-    .eq('status', 'confirmed')
-    .is('reminder_sent_at', null)
-    .gte('appointment_date', windowStart)
-    .lte('appointment_date', windowEnd) as unknown as { data: ReminderRow[] | null; error: unknown };
+  for (const kind of ['day', 'hour'] as ReminderKind[]) {
+    const { fromMin, toMin, column } = WINDOWS[kind];
+    const windowStart = new Date(Date.now() + fromMin * 60 * 1000).toISOString();
+    const windowEnd = new Date(Date.now() + toMin * 60 * 1000).toISOString();
 
-  if (error) {
-    return new Response(JSON.stringify({ error: 'Failed to query appointments' }), { status: 500 });
-  }
+    const { data: appointments, error } = await supabase
+      .from('appointments')
+      .select('id, appointment_date, customers(name, email), studios(name, currency)')
+      .eq('status', 'confirmed')
+      .is(column, null)
+      .gte('appointment_date', windowStart)
+      .lte('appointment_date', windowEnd) as unknown as { data: ReminderRow[] | null; error: unknown };
 
-  let sent = 0;
-  let skippedNoEmail = 0;
-  let failed = 0;
-
-  for (const appt of appointments ?? []) {
-    const email = appt.customers?.email;
-    if (!email) {
-      skippedNoEmail++;
-      continue;
+    if (error) {
+      return new Response(JSON.stringify({ error: `Failed to query appointments (${kind})` }), { status: 500 });
     }
 
-    const locale = appt.studios?.currency === 'TRY' ? 'tr' : 'en';
-    const date = new Date(appt.appointment_date);
-    const dateStr = date.toLocaleDateString(locale === 'tr' ? 'tr-TR' : 'en-US', {
-      year: 'numeric', month: 'long', day: 'numeric',
-    });
-    const timeStr = date.toLocaleTimeString(locale === 'tr' ? 'tr-TR' : 'en-US', {
-      hour: '2-digit', minute: '2-digit',
-    });
+    let sent = 0;
+    let skippedNoEmail = 0;
+    let failed = 0;
 
-    const { subject, html } = emailContent(
-      locale,
-      appt.customers?.name ?? '',
-      appt.studios?.name ?? '',
-      dateStr,
-      timeStr,
-    );
+    for (const appt of appointments ?? []) {
+      const email = appt.customers?.email;
+      if (!email) {
+        skippedNoEmail++;
+        continue;
+      }
 
-    const resendRes = await fetch(RESEND_API_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ from: FROM_ADDRESS, to: email, subject, html }),
-    });
+      const locale = appt.studios?.currency === 'TRY' ? 'tr' : 'en';
+      const timeZone = timeZoneFor(appt.studios?.currency);
+      const date = new Date(appt.appointment_date);
+      const dateStr = date.toLocaleDateString(locale === 'tr' ? 'tr-TR' : 'en-US', {
+        year: 'numeric', month: 'long', day: 'numeric', timeZone,
+      });
+      const timeStr = date.toLocaleTimeString(locale === 'tr' ? 'tr-TR' : 'en-US', {
+        hour: '2-digit', minute: '2-digit', timeZone,
+      });
 
-    if (resendRes.ok) {
-      await supabase
-        .from('appointments')
-        .update({ reminder_sent_at: new Date().toISOString() })
-        .eq('id', appt.id);
-      sent++;
-    } else {
-      failed++;
+      const { subject, html } = emailContent(
+        kind,
+        locale,
+        appt.customers?.name ?? '',
+        appt.studios?.name ?? '',
+        dateStr,
+        timeStr,
+      );
+
+      const resendRes = await fetch(RESEND_API_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ from: FROM_ADDRESS, to: email, subject, html }),
+      });
+
+      if (resendRes.ok) {
+        await supabase
+          .from('appointments')
+          .update({ [column]: new Date().toISOString() })
+          .eq('id', appt.id);
+        sent++;
+      } else {
+        failed++;
+      }
     }
+
+    results[kind] = { sent, skippedNoEmail, failed, total: (appointments ?? []).length };
   }
 
   return new Response(
-    JSON.stringify({ sent, skippedNoEmail, failed, total: (appointments ?? []).length }),
+    JSON.stringify(results),
     { status: 200, headers: { 'Content-Type': 'application/json' } },
   );
 });

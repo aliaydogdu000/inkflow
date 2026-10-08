@@ -5,6 +5,27 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-08 — 1 saat önce hatırlatma; hatırlatma saatindeki UTC hatası
+
+Rakip iş sırasının üçüncü maddesi. `send-appointment-reminders` artık
+24 saat hatırlatmasının yanında randevudan yaklaşık 1 saat önce ikinci bir
+e-posta gönderiyor (pencere 30–90 dk; cron saatlik olduğu için her randevu
+tam bir çalışmaya düşüyor). Ayrı damga: `appointments.reminder_1h_sent_at`.
+
+Yan bulgu ve düzeltme: Edge runtime UTC'de çalışıyor ve saat
+`toLocaleTimeString`'e saat dilimi verilmeden yazılıyordu — İstanbul'da
+14:00'teki randevu e-postada "11:00" görünüyordu. Saat dilimi para
+biriminden çıkarılıyor (dil zaten öyle seçiliyordu): TRY → Europe/Istanbul.
+
+Randevu başka saate alınınca iki damga da tetikleyiciyle sıfırlanıyor;
+önceden 24 saat hatırlatması gittikten sonra ertelenen randevu yeniden
+hatırlatılmıyordu.
+
+DB: `20261008130000_appointment_one_hour_reminder.sql`. **Hiçbir ortama
+uygulanmadı, fonksiyon deploy edilmedi.** Sıra önemli: önce migration,
+sonra deploy — tersinde 1 saat sorgusu sütun bulamayıp her saat 500 döner.
+Yerelde `deno` olmadığı için fonksiyon tip kontrolünden geçmedi.
+
 ## 2026-10-08 — Hakediş (sanatçı kazancı ve ödemeleri)
 
 Rakip iş sırasının ikinci maddesi. Kasa'ya dördüncü sekme **Hakediş**:

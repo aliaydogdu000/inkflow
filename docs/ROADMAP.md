@@ -271,8 +271,11 @@ her madde bir öncekinin verisini kullanıyor.
    yazılıyor (tetikleyici), oran değişikliği geçmişi kaydırmıyor.
    Migration: `20261008120000_artist_payouts.sql`. Açık: hakediş ödemeleri
    Özet'teki net kâra gider olarak girmiyor.
-3. [ ] **1 saat önce ikinci hatırlatma.** Cron zaten saatlik; mevcut 24 saat
-   hatırlatmasının yanına ikinci pencere.
+3. [x] **1 saat önce ikinci hatırlatma** (kod; **prod migration + fonksiyon
+   deploy'u bekliyor**, sıra: önce migration). `send-appointment-reminders`
+   iki pencereye bakıyor (23–25 saat ve 30–90 dk), her birinin kendi
+   damgası var; randevu saati değişince ikisi de sıfırlanıyor. Yan bulgu
+   düzeltildi: e-postadaki saat UTC yazılıyordu (TR'de 3 saat erken).
 4. [ ] **Randevu süresi + çakışma uyarısı.** Süre alanı, takvimde blok
    yüksekliği, aynı sanatçıya çakışan randevuda uyarı (engel değil).
 5. [ ] **Gün sonu kapanışı.** Sayılan nakit / POS raporu / banka ile sistem
