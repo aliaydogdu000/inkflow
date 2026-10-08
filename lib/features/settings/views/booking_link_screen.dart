@@ -70,26 +70,22 @@ class _BookingLinkScreenState extends State<BookingLinkScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsBookingLink)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               l10n.bookingLinkExplain,
-              style: TextStyle(color: colors.onSurfaceAt(0.6), height: 1.5),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.of(context).muted),
             ),
             const SizedBox(height: 20),
             Text(
               l10n.bookingChannelPrompt,
-              style: TextStyle(
-                  fontSize: 13,
-                  color: colors.onSurfaceAt(0.5),
-                  fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(color: AppColors.of(context).muted),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -111,7 +107,7 @@ class _BookingLinkScreenState extends State<BookingLinkScreen> {
                   // QR okuyucular koyu zeminde zorlanıyor; kod her temada
                   // beyaz üzerinde duruyor.
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
                 ),
                 child: QrImageView(
                   data: _taggedUrl,
@@ -133,13 +129,13 @@ class _BookingLinkScreenState extends State<BookingLinkScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: colors.onSurfaceAt(0.05),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: colors.onSurfaceAt(0.08)),
+                color: AppColors.of(context).card,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(color: AppColors.of(context).line),
               ),
               child: SelectableText(
                 _taggedUrl,
-                style: TextStyle(color: colors.onSurface, fontSize: 13),
+                style: Theme.of(context).textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
             ),

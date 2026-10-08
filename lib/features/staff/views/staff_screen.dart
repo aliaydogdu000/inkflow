@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/grouped_tile.dart';
+import '../../../core/widgets/status_pill.dart';
 import '../../../core/utils/turkish_case.dart';
 import '../../../data/models/artist_model.dart';
 import '../../../l10n/app_localizations.dart';
@@ -66,7 +68,7 @@ class _StaffScreenState extends State<StaffScreen> {
                     ? l10n.staffInviteEmailNotSent
                     : state.message),
                 backgroundColor:
-                    isEmailWarning ? const Color(0xFFFFB74D) : colors.error,
+                    isEmailWarning ? AppColors.of(context).warning : colors.error,
                 behavior: SnackBarBehavior.floating,
               ),
             );
@@ -75,24 +77,14 @@ class _StaffScreenState extends State<StaffScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Container(
-            height: 48,
-            decoration: BoxDecoration(
-              color: colors.onSurfaceAt(0.05),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: colors.onSurfaceAt(0.1)),
-            ),
-            child: TextField(
+          title: SizedBox(
+          height: 46,
+          child: TextField(
               controller: _searchController,
               onChanged: _onSearchChanged,
-              style: TextStyle(color: colors.onSurface),
               decoration: InputDecoration(
                 hintText: l10n.searchStaff,
-                hintStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                prefixIcon: Icon(Icons.search, color: colors.onSurfaceAt(0.54)),
-                border: InputBorder.none,
+                prefixIcon: const Icon(Icons.search),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
             ),
@@ -101,9 +93,7 @@ class _StaffScreenState extends State<StaffScreen> {
         body: BlocBuilder<StaffBloc, StaffState>(
           builder: (context, state) {
             if (state is StaffLoading || state is StaffInitial) {
-              return Center(
-                child: CircularProgressIndicator(color: colors.primary),
-              );
+              return const Center(child: CircularProgressIndicator());
             }
             if (state is StaffLoaded) {
               // Pull-to-refresh: working hours can change from another
@@ -121,12 +111,11 @@ class _StaffScreenState extends State<StaffScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.badge_outlined,
-                          size: 64, color: colors.onSurfaceAt(0.2)),
+                          size: 48, color: AppColors.of(context).faint),
                       const SizedBox(height: 16),
                       Text(
                         l10n.staffEmptyState,
-                        style: TextStyle(
-                            color: colors.onSurfaceAt(0.5), fontSize: 16),
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.of(context).muted),
                       ),
                     ],
                   ),
@@ -134,16 +123,17 @@ class _StaffScreenState extends State<StaffScreen> {
               }
               return RefreshIndicator(
                 onRefresh: refresh,
-                child: ListView.separated(
+                child: ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
                   // Bottom inset clears the FAB (owner-only, but the same
                   // gap existed) so the last card isn't hidden behind it.
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                   itemCount: state.artists.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final artist = state.artists[index];
                     return _ArtistCard(
+                      first: index == 0,
+                      last: index == state.artists.length - 1,
                       artist: artist,
                       isOwner: state.isOwner,
                       isSelf: artist.id == state.currentArtist?.id,
@@ -168,13 +158,8 @@ class _StaffScreenState extends State<StaffScreen> {
             return FloatingActionButton.extended(
               heroTag: 'staff_fab',
               onPressed: () => _showInviteDialog(context),
-              backgroundColor: colors.primary,
-              icon: Icon(Icons.person_add_alt_rounded, color: colors.onPrimary),
-              label: Text(
-                l10n.staffInviteArtist,
-                style:
-                    TextStyle(color: colors.onPrimary, fontWeight: FontWeight.bold),
-              ),
+              icon: const Icon(Icons.person_add_alt_rounded),
+              label: Text(l10n.staffInviteArtist),
             );
           },
         ),
@@ -191,7 +176,12 @@ class _ArtistCard extends StatelessWidget {
   /// True when this row is the only owner the studio has.
   final bool isLastOwner;
 
+  final bool first;
+  final bool last;
+
   const _ArtistCard({
+    required this.first,
+    required this.last,
     required this.artist,
     required this.isOwner,
     required this.isSelf,
@@ -247,7 +237,6 @@ class _ArtistCard extends StatelessWidget {
     final bloc = context.read<StaffBloc>();
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (_) => BlocProvider.value(
         value: bloc,
         child: _ArtistActionsSheet(
@@ -269,34 +258,34 @@ class _ArtistCard extends StatelessWidget {
     // to edit their working hours (the sheet itself hides owner-only actions).
     final canOpen = isOwner || isSelf;
 
-    return InkWell(
+    final appColors = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
+    return GroupedTile(
+      first: first,
+      last: last,
       onTap: canOpen ? () => _showActions(context) : null,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: colors.onSurfaceAt(0.05),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: colors.onSurfaceAt(0.08)),
-        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: colors.primary.withValues(alpha: 0.2),
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: appColors.tile,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
               child: Text(
                 artist.name.isNotEmpty
                     ? toUpperCaseForLocale(
                         artist.name[0], Localizations.localeOf(context))
                     : '?',
-                style: TextStyle(
-                  color: colors.primary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 20,
-                ),
+                style: textTheme.titleSmall,
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,74 +296,38 @@ class _ArtistCard extends StatelessWidget {
                         child: Text(
                           artist.name,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: colors.onSurface,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: textTheme.titleSmall,
                         ),
                       ),
                       const SizedBox(width: 8),
-                      _Badge(
+                      StatusPill(
                         label: artist.isOwner
                             ? l10n.staffRoleOwner
                             : l10n.staffRoleArtist,
-                        color: artist.isOwner ? colors.secondary : colors.primary,
+                        color: artist.isOwner ? colors.onSurface : appColors.muted,
                       ),
                       if (artist.isInvited) ...[
                         const SizedBox(width: 6),
-                        _Badge(
+                        StatusPill(
                           label: l10n.staffStatusInvited,
-                          color: colors.onSurfaceAt(0.4),
+                          color: appColors.warning,
                         ),
                       ],
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Icon(Icons.schedule_rounded,
-                          size: 14, color: colors.onSurfaceAt(0.5)),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          _workingHoursSummary(l10n),
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color: colors.onSurfaceAt(0.7), fontSize: 13),
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 2),
+                  Text(
+                    _workingHoursSummary(l10n),
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall,
                   ),
                 ],
               ),
             ),
             if (canOpen)
-              Icon(Icons.chevron_right_rounded, color: colors.onSurfaceAt(0.4)),
+              Icon(Icons.chevron_right_rounded, color: appColors.faint),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  final String label;
-  final Color color;
-
-  const _Badge({required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold),
       ),
     );
   }
@@ -434,17 +387,16 @@ class _ArtistActionsSheet extends StatelessWidget {
     final selected = await showDialog<String>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        backgroundColor: colors.surfaceContainerHighest,
-        title: Text(l10n.staffChangeRole, style: TextStyle(color: colors.onSurface)),
+        title: Text(l10n.staffChangeRole),
         children: [
           SimpleDialogOption(
             onPressed: () => Navigator.of(dialogContext).pop('owner'),
             child: Row(
               children: [
-                Text(l10n.staffRoleOwner, style: TextStyle(color: colors.onSurface)),
+                Text(l10n.staffRoleOwner),
                 if (artist.role == 'owner') ...[
                   const Spacer(),
-                  Icon(Icons.check_rounded, color: colors.secondary, size: 20),
+                  Icon(Icons.check_rounded, color: colors.onSurface, size: 20),
                 ],
               ],
             ),
@@ -453,10 +405,10 @@ class _ArtistActionsSheet extends StatelessWidget {
             onPressed: () => Navigator.of(dialogContext).pop('artist'),
             child: Row(
               children: [
-                Text(l10n.staffRoleArtist, style: TextStyle(color: colors.onSurface)),
+                Text(l10n.staffRoleArtist),
                 if (artist.role == 'artist') ...[
                   const Spacer(),
-                  Icon(Icons.check_rounded, color: colors.secondary, size: 20),
+                  Icon(Icons.check_rounded, color: colors.onSurface, size: 20),
                 ],
               ],
             ),
@@ -479,17 +431,14 @@ class _ArtistActionsSheet extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: colors.surfaceContainerHighest,
-        title: Text(l10n.staffRemoveConfirmTitle,
-            style: TextStyle(color: colors.onSurface)),
+        title: Text(l10n.staffRemoveConfirmTitle),
         content: Text(
           l10n.staffRemoveConfirmMessage(artist.name),
-          style: TextStyle(color: colors.onSurfaceAt(0.8)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -512,7 +461,7 @@ class _ArtistActionsSheet extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: colors.surfaceContainerHighest,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       padding: const EdgeInsets.symmetric(vertical: 8),
       // Material(transparency) so the ListTiles' ink splashes paint above
@@ -529,8 +478,7 @@ class _ArtistActionsSheet extends StatelessWidget {
             // artists_update_own policy allows self-service working_hours).
             ListTile(
               leading: Icon(Icons.schedule_rounded, color: colors.primary),
-              title: Text(l10n.staffEditWorkingHours,
-                  style: TextStyle(color: colors.onSurface)),
+              title: Text(l10n.staffEditWorkingHours),
               onTap: () => _editWorkingHours(context),
             ),
             // Not shown for the studio's only owner: the only change on offer
@@ -538,7 +486,7 @@ class _ArtistActionsSheet extends StatelessWidget {
             if (isOwner && !isLastOwner)
               ListTile(
                 leading: Icon(Icons.swap_horiz_rounded, color: colors.primary),
-                title: Text(l10n.staffChangeRole, style: TextStyle(color: colors.onSurface)),
+                title: Text(l10n.staffChangeRole),
                 onTap: () => _changeRole(context),
               ),
             // Yalnızca sahibe gösteriliyor; sunucu tarafında da RPC aynı
@@ -546,11 +494,10 @@ class _ArtistActionsSheet extends StatelessWidget {
             if (isOwner)
               ListTile(
                 leading: Icon(Icons.percent_rounded, color: colors.primary),
-                title: Text(l10n.staffSetCommission,
-                    style: TextStyle(color: colors.onSurface)),
+                title: Text(l10n.staffSetCommission),
                 subtitle: Text(
                   '${l10n.staffCommission}: %${artist.commissionRate.toStringAsFixed(0)}',
-                  style: TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 12),
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
                 onTap: () => _editCommission(context),
               ),
@@ -608,11 +555,9 @@ class _InviteArtistDialogState extends State<_InviteArtistDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
 
     return AlertDialog(
-      backgroundColor: colors.surfaceContainerHighest,
-      title: Text(l10n.staffInviteArtist, style: TextStyle(color: colors.onSurface)),
+      title: Text(l10n.staffInviteArtist),
       content: Form(
         key: _formKey,
         // AlertDialog does not scroll its content, and the name field is
@@ -625,16 +570,8 @@ class _InviteArtistDialogState extends State<_InviteArtistDialog> {
               TextFormField(
                 controller: _nameController,
                 autofocus: true,
-                style: TextStyle(color: colors.onSurface),
                 decoration: InputDecoration(
                   labelText: l10n.staffArtistName,
-                  labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                  filled: true,
-                  fillColor: colors.onSurfaceAt(0.06),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
                 ),
                 validator: (val) => (val == null || val.trim().isEmpty)
                     ? l10n.validationArtistNameRequired
@@ -644,16 +581,8 @@ class _InviteArtistDialogState extends State<_InviteArtistDialog> {
               TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                style: TextStyle(color: colors.onSurface),
                 decoration: InputDecoration(
                   labelText: l10n.staffArtistEmail,
-                  labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                  filled: true,
-                  fillColor: colors.onSurfaceAt(0.06),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
                 ),
                 validator: (val) => (val == null || val.trim().isEmpty)
                     ? l10n.validationArtistEmailRequired
@@ -666,11 +595,11 @@ class _InviteArtistDialogState extends State<_InviteArtistDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
+          child: Text(l10n.cancel),
         ),
         TextButton(
           onPressed: _submit,
-          child: Text(l10n.save, style: TextStyle(color: colors.primary)),
+          child: Text(l10n.save),
         ),
       ],
     );
@@ -760,8 +689,7 @@ class _WorkingHoursDialogState extends State<_WorkingHoursDialog> {
     final colors = Theme.of(context).colorScheme;
 
     return AlertDialog(
-      backgroundColor: colors.surfaceContainerHighest,
-      title: Text(l10n.staffEditWorkingHours, style: TextStyle(color: colors.onSurface)),
+      title: Text(l10n.staffEditWorkingHours),
       content: SizedBox(
         width: double.maxFinite,
         child: SingleChildScrollView(
@@ -778,8 +706,7 @@ class _WorkingHoursDialogState extends State<_WorkingHoursDialog> {
                       contentPadding: EdgeInsets.zero,
                       value: enabled,
                       activeThumbColor: colors.primary,
-                      title: Text(_dayLabel(l10n, day),
-                          style: TextStyle(color: colors.onSurface)),
+                      title: Text(_dayLabel(l10n, day)),
                       onChanged: (val) => setState(() => _enabled[day] = val),
                     ),
                     if (enabled)
@@ -794,7 +721,7 @@ class _WorkingHoursDialogState extends State<_WorkingHoursDialog> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text('–', style: TextStyle(color: colors.onSurfaceAt(0.5))),
+                            Text('–', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.of(context).muted)),
                             const SizedBox(width: 8),
                             Expanded(
                               child: OutlinedButton(
@@ -815,11 +742,11 @@ class _WorkingHoursDialogState extends State<_WorkingHoursDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
+          child: Text(l10n.cancel),
         ),
         TextButton(
           onPressed: _save,
-          child: Text(l10n.save, style: TextStyle(color: colors.primary)),
+          child: Text(l10n.save),
         ),
       ],
     );

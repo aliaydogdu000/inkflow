@@ -34,11 +34,14 @@
 - Yeni bağımlılık eklerken önce mevcut pubspec'e bak; gereksiz paket ekleme.
 
 ### 1.4 UI / UX Standartları
-- **Dark mode varsayılandır.** Renk paleti: arka plan `#0D0D0D`, yüzey `#1E1E1E` / `#121212`, birincil `#BB86FC` (mor), ikincil `#03DAC6` (teal), hata `#CF6679`.
-- Auth ekranlarındaki **Glassmorphism** dili (BackdropFilter + blur + düşük alfa yüzeyler) yeni "hero" ekranlarda korunur; liste/CRUD ekranlarında sade koyu yüzeyler kullanılır.
-- Responsive kural: `>= 600px` genişlikte `NavigationRail`, altında `NavigationBar` (bkz. `home_screen.dart`).
+- **Görsel dil: monokrom** (2026-10 yeniden tasarım, referans: ASCII Studio). Zemin kırık beyaz / siyaha yakın, kartlar beyaz / antrasit + ince çizgi kenarlık, tek vurgu rengi mürekkep (açık temada siyah, koyuda kırık beyaz). Renk yalnız durum tonlarında (`success` / `warning` / `danger` / `info`) ve yalnız `StatusPill` ile görünür. Gradyan, cam efekti (BackdropFilter) ve gölgeli parlama **yok**.
+- **Tek kaynak `lib/core/theme/app_theme.dart`.** Renk `Theme.of(context).colorScheme` ya da `AppColors.of(context)` (card/tile/line/muted/faint + durum tonları), yazı `Theme.of(context).textTheme` (Geist; `AppTheme.sectionLabel` mono başlık), köşe `AppRadius` (sm 8 / md 12 / lg 16 / xl 20 / pill). Ekranda gömülü hex, `fontSize:`, `TextStyle(` içinde renk/boyut ve sayısal `BorderRadius.circular(…)` **yasak**; yeni bir değer gerekiyorsa önce temaya eklenir.
+- **Bileşenler temadan gelir.** Buton, input, kart, diyalog, bottom sheet, chip, switch, snackbar, nav rail stili `ThemeData` içinde tanımlı; ekranda `styleFrom`, `InputDecoration`'a `fillColor/border/labelStyle`, `AlertDialog.backgroundColor` gibi görünüm override'ı yapılmaz (`InputDecoration` yalnız `labelText/hintText/prefixIcon/suffixIcon` alır). Ortak parçalar: `Card` + `Padding` (serbest kart), `GroupedTile` (ardışık satırlar tek kart), `StatusPill` (durum etiketi), `PickerField` (tarih/saat/fotoğraf seçici — input'larla aynı görünüm), `SectionLabel` (`// BAŞLIK`), `StatCard`, auth için `AuthLogo/AuthCard/AuthPrimaryButton`.
+- **Dark mode varsayılandır**; açık tema aynı token'lardan türer, Ayarlar'dan seçilir. İki temada da doğrulanmayan ekran bitmiş sayılmaz.
+- Responsive kural: `>= 600px` genişlikte `NavigationRail`, altında yüzen alt çubuk `_FloatingNavBar` (4 ana sekme + Diğer; bkz. `home_screen.dart`).
 - Yıkıcı işlemler (silme, iptal) her zaman onay dialog'u ister.
 - Liste ekranları üç durumu her zaman işler: Loading (indicator), Error (retry butonlu), Empty (yönlendirici boş durum mesajı).
+- Tipografi notu: Geist'te ₺ glifi yok; Flutter eksik glifi platform fontundan tamamlar (iOS SF, Android Roboto). Para birimi simgesi için ayrıca bir şey yapılmaz, ama yeni bir font eklerken Türkçe + ₺ kapsamı kontrol edilir.
 
 ---
 

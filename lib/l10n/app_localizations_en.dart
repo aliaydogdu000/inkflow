@@ -150,7 +150,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTitle => 'Home';
 
   @override
-  String get homeWelcome => 'Welcome! 🎨';
+  String get homeWelcome => 'Welcome';
 
   @override
   String get navCalendar => 'Calendar';

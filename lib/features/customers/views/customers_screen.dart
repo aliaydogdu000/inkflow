@@ -6,6 +6,9 @@ import 'package:intl/intl.dart';
 import '../../../core/enums/app_currency.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/grouped_tile.dart';
+import '../../../core/widgets/section_label.dart';
+import '../../../core/widgets/status_pill.dart';
 import '../../../core/utils/turkish_case.dart';
 import '../../../data/models/customer_model.dart';
 import '../../../data/repositories/customer_repository.dart';
@@ -97,24 +100,14 @@ class _CustomersScreenState extends State<CustomersScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent, // inherited from home
         appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Container(
-            height: 48,
-            decoration: BoxDecoration(
-              color: colors.onSurfaceAt(0.05),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: colors.onSurfaceAt(0.1)),
-            ),
+          title: SizedBox(
+            height: 46,
             child: TextField(
               controller: _searchController,
               onChanged: _onSearchChanged,
-              style: TextStyle(color: colors.onSurface),
               decoration: InputDecoration(
                 hintText: l10n.searchCustomers,
-                hintStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                prefixIcon: Icon(Icons.search, color: colors.onSurfaceAt(0.54)),
-                border: InputBorder.none,
+                prefixIcon: const Icon(Icons.search),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
             ),
@@ -122,7 +115,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
           actions: [
             PopupMenuButton<CustomerSort>(
               tooltip: l10n.customersSort,
-              icon: Icon(Icons.sort_rounded, color: colors.onSurfaceAt(0.7)),
+              icon: const Icon(Icons.sort_rounded),
               onSelected: (sort) => setState(() => _sort = sort),
               itemBuilder: (context) => [
                 for (final (sort, label) in [
@@ -137,18 +130,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
                       children: [
                         Expanded(
                           child: Text(label,
-                              style: TextStyle(
-                                color: _sort == sort
-                                    ? colors.primary
-                                    : colors.onSurface,
-                                fontWeight: _sort == sort
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                              )),
+                              style: _sort == sort
+                                  ? Theme.of(context).textTheme.titleSmall
+                                  : null),
                         ),
                         if (_sort == sort)
-                          Icon(Icons.check_rounded,
-                              size: 18, color: colors.secondary),
+                          const Icon(Icons.check_rounded, size: 18),
                       ],
                     ),
                   ),
@@ -159,9 +146,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
         body: BlocBuilder<CustomerBloc, CustomerState>(
           builder: (context, state) {
             if (state is CustomerLoading) {
-              return Center(
-                child: CircularProgressIndicator(color: colors.primary),
-              );
+              return const Center(child: CircularProgressIndicator());
             } else if (state is CustomerLoaded) {
               final customers =
                   _sorted(state.customers, Localizations.localeOf(context));
@@ -171,26 +156,29 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.people_outline, size: 64, color: colors.onSurfaceAt(0.2)),
+                      Icon(Icons.people_outline, size: 48, color: AppColors.of(context).faint),
                       const SizedBox(height: 16),
                       Text(
                         l10n.noCustomersFound,
-                        style: TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 16),
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.of(context).muted),
                       ),
                     ],
                   ),
                 );
               }
 
-              return ListView.separated(
+              return ListView.builder(
                 // Bottom inset clears the FAB so the last card isn't hidden
                 // behind it.
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                 itemCount: customers.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final customer = customers[index];
-                  return _CustomerCard(customer: customer);
+                  return _CustomerCard(
+                    customer: customer,
+                    first: index == 0,
+                    last: index == customers.length - 1,
+                  );
                 },
               );
             }
@@ -202,12 +190,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
         floatingActionButton: FloatingActionButton.extended(
           heroTag: 'customers_fab',
           onPressed: _showAddCustomerModal,
-          backgroundColor: colors.primary,
-          icon: Icon(Icons.add, color: colors.onPrimary),
-          label: Text(
-            l10n.addCustomer,
-            style: TextStyle(color: colors.onPrimary, fontWeight: FontWeight.bold),
-          ),
+          icon: const Icon(Icons.add),
+          label: Text(l10n.addCustomer),
         ),
       ),
     );
@@ -216,8 +200,14 @@ class _CustomersScreenState extends State<CustomersScreen> {
 
 class _CustomerCard extends StatelessWidget {
   final CustomerModel customer;
+  final bool first;
+  final bool last;
 
-  const _CustomerCard({required this.customer});
+  const _CustomerCard({
+    required this.customer,
+    required this.first,
+    required this.last,
+  });
 
   bool get _isNew => customer.viewedAt == null;
 
@@ -234,16 +224,11 @@ class _CustomerCard extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (sheetContext) {
         final l10n = AppLocalizations.of(sheetContext)!;
         final colors = Theme.of(sheetContext).colorScheme;
         return Container(
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerHighest,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(sheetContext).size.height * 0.85,
           ),
@@ -254,23 +239,11 @@ class _CustomerCard extends StatelessWidget {
               child: ListView(
                 shrinkWrap: true,
                 children: [
-                  Text(
-                    l10n.customerDetail,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: colors.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _BalanceCard(customer: customer),
+                  SectionLabel(l10n.customerDetail),
+                  const SizedBox(height: 14),
                   Text(
                     customer.name,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      color: colors.onSurface,
-                    ),
+                    style: Theme.of(sheetContext).textTheme.headlineSmall,
                   ),
                   if (customer.phone != null || customer.email != null) ...[
                     const SizedBox(height: 6),
@@ -278,30 +251,28 @@ class _CustomerCard extends StatelessWidget {
                       [customer.phone, customer.email]
                           .where((e) => e != null && e.isNotEmpty)
                           .join(' • '),
-                      style: TextStyle(
-                          color: colors.onSurfaceAt(0.6), fontSize: 13),
+                      style: Theme.of(sheetContext).textTheme.bodyMedium?.copyWith(color: AppColors.of(sheetContext).muted),
                     ),
                   ],
+                  _BalanceCard(customer: customer),
                   if (customer.notes != null &&
                       customer.notes!.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     Text(
                       l10n.customerNotes,
-                      style: TextStyle(
-                          color: colors.onSurfaceAt(0.5), fontSize: 12),
+                      style: Theme.of(sheetContext).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 4),
                     Text(
                       customer.notes!,
-                      style: TextStyle(color: colors.onSurface, fontSize: 15),
+                      style: Theme.of(sheetContext).textTheme.bodyMedium,
                     ),
                   ],
                   if (customer.photoPath != null) ...[
                     const SizedBox(height: 16),
                     Text(
                       l10n.appointmentPhoto,
-                      style: TextStyle(
-                          color: colors.onSurfaceAt(0.5), fontSize: 12),
+                      style: Theme.of(sheetContext).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 8),
                     FutureBuilder<String>(
@@ -311,12 +282,11 @@ class _CustomerCard extends StatelessWidget {
                           return Container(
                             height: 180,
                             decoration: BoxDecoration(
-                              color: colors.onSurfaceAt(0.05),
-                              borderRadius: BorderRadius.circular(16),
+                              color: AppColors.of(context).tile,
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
                             ),
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                  color: colors.primary, strokeWidth: 2),
+                            child: const Center(
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             ),
                           );
                         }
@@ -329,7 +299,7 @@ class _CustomerCard extends StatelessWidget {
                               insetPadding: const EdgeInsets.all(16),
                               child: InteractiveViewer(
                                 child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(AppRadius.lg),
                                   child:
                                       Image.network(url, fit: BoxFit.contain),
                                 ),
@@ -337,7 +307,7 @@ class _CustomerCard extends StatelessWidget {
                             ),
                           ),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(AppRadius.lg),
                             child: Image.network(
                               url,
                               height: 220,
@@ -345,7 +315,7 @@ class _CustomerCard extends StatelessWidget {
                               errorBuilder: (_, __, ___) => Container(
                                 height: 100,
                                 alignment: Alignment.center,
-                                child: Icon(Icons.broken_image,
+                                child: Icon(Icons.broken_image_outlined,
                                     color: colors.onSurfaceAt(0.4)),
                               ),
                             ),
@@ -368,124 +338,79 @@ class _CustomerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    return InkWell(
+    final appColors = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    // Phone first, email as fallback: one quiet line keeps the row compact;
+    // the detail sheet shows both in full.
+    final contact = [customer.phone, customer.email]
+        .firstWhere((e) => e != null && e.isNotEmpty, orElse: () => null);
+
+    return GroupedTile(
+      first: first,
+      last: last,
       onTap: () => _showDetail(context),
-      borderRadius: BorderRadius.circular(16),
-      child: Stack(
-        children: [
-          Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: _isNew
-            ? colors.primary.withValues(alpha: 0.08)
-            : colors.onSurfaceAt(0.05),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: _isNew
-                ? colors.primary.withValues(alpha: 0.4)
-                : colors.onSurfaceAt(0.08)),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: colors.primary.withValues(alpha: 0.2),
-            child: Text(
-              customer.name.isNotEmpty
-                  ? toUpperCaseForLocale(
-                      customer.name[0], Localizations.localeOf(context))
-                  : '?',
-              style: TextStyle(
-                color: colors.primary,
-                fontWeight: FontWeight.bold,
-                fontSize: 20,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: appColors.tile,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Text(
+                customer.name.isNotEmpty
+                    ? toUpperCaseForLocale(
+                        customer.name[0], Localizations.localeOf(context))
+                    : '?',
+                style: textTheme.titleSmall,
               ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  customer.name,
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                // Telefon ve e-posta Expanded + ellipsis: ikisi de sabit
-                // genişlikteyken uzun bir e-posta dar bir telefonda satırı
-                // taşırıyordu. Kartta kısaltılıyorlar, detay sayfasında tam
-                // hâlleri duruyor.
-                if (customer.phone != null && customer.phone!.isNotEmpty) ...[
-                  const SizedBox(height: 4),
+            const SizedBox(width: 12),
+            // Ad ve iletişim satırı esnek + ellipsis: uzun bir isim ya da
+            // e-posta dar bir telefonda satırı taşırmasın.
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Row(
                     children: [
-                      Icon(Icons.phone, size: 14, color: colors.onSurfaceAt(0.5)),
-                      const SizedBox(width: 6),
-                      Expanded(
+                      Flexible(
                         child: Text(
-                          customer.phone!,
+                          customer.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 14),
+                          style: textTheme.titleSmall,
                         ),
                       ),
+                      if (_isNew) ...[
+                        const SizedBox(width: 8),
+                        StatusPill(label: l10n.customerNewBadge, color: colors.onSurface),
+                      ],
                     ],
                   ),
+                  if (contact != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      contact,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall,
+                    ),
+                  ],
                 ],
-                if (customer.email != null && customer.email!.isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Icon(Icons.email_outlined, size: 14, color: colors.onSurfaceAt(0.5)),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          customer.email!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 14),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-          IconButton(
-            icon: Icon(Icons.delete_outline, color: colors.error),
-            onPressed: () => _confirmAnonymize(context, customer),
-          )
-        ],
-      ),
-          ),
-          if (_isNew)
-            Positioned(
-              top: 8,
-              right: 8,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  l10n.customerNewBadge,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
-                  ),
-                ),
               ),
             ),
-        ],
+            IconButton(
+              tooltip: l10n.customersAnonymizeDialogTitle,
+              icon: Icon(Icons.delete_outline, size: 20, color: appColors.faint),
+              onPressed: () => _confirmAnonymize(context, customer),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -503,18 +428,12 @@ class _CustomerCard extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: colors.surfaceContainerHighest,
-        title: Text(l10n.customersAnonymizeDialogTitle,
-            style: TextStyle(color: colors.onSurface)),
-        content: Text(
-          l10n.customersAnonymizeDialogBody(customer.name),
-          style: TextStyle(color: colors.onSurfaceAt(0.8)),
-        ),
+        title: Text(l10n.customersAnonymizeDialogTitle),
+        content: Text(l10n.customersAnonymizeDialogBody(customer.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel,
-                style: TextStyle(color: colors.onSurfaceAt(0.7))),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -585,7 +504,7 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
     return Container(
       decoration: BoxDecoration(
         color: colors.surfaceContainerHighest,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + keyboardSpace),
       // Kaydırılabilir: klavye açıldığında kullanılabilir yükseklik neredeyse
@@ -600,7 +519,7 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
             children: [
             Text(
               l10n.addCustomer,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.onSurface),
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 24),
             _buildTextField(
@@ -635,19 +554,14 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
                 Expanded(
                   child: TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
+                    child: Text(l10n.cancel),
                   ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colors.primary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
                     onPressed: _submit,
-                    child: Text(l10n.save, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    child: Text(l10n.save),
                   ),
                 ),
               ],
@@ -671,17 +585,9 @@ class _AddCustomerFormState extends State<_AddCustomerForm> {
       controller: controller,
       keyboardType: keyboardType,
       validator: validator,
-      style: TextStyle(color: colors.onSurface),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-        prefixIcon: Icon(icon, color: colors.onSurfaceAt(0.54)),
-        filled: true,
-        fillColor: colors.onSurfaceAt(0.05),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
+        prefixIcon: Icon(icon),
       ),
     );
   }
@@ -701,7 +607,6 @@ class _BalanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
     final customerId = customer.id;
     if (customerId == null) return const SizedBox.shrink();
 
@@ -725,45 +630,35 @@ class _BalanceCard extends StatelessWidget {
         final remaining = agreed - paid;
         final owes = remaining > 0;
 
+        final appColors = AppColors.of(context);
+        final tone = owes ? appColors.danger : appColors.success;
         return Container(
-          margin: const EdgeInsets.only(bottom: 16),
+          margin: const EdgeInsets.only(top: 16),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: (owes ? colors.error : colors.secondary)
-                .withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: (owes ? colors.error : colors.secondary)
-                  .withValues(alpha: 0.22),
-            ),
+            color: appColors.tint(tone),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _row(l10n.balanceTotalAgreed, formatter.format(agreed), colors),
+              _row(context, l10n.balanceTotalAgreed, formatter.format(agreed)),
               const SizedBox(height: 4),
-              _row(l10n.balanceTotalPaid, formatter.format(paid), colors),
+              _row(context, l10n.balanceTotalPaid, formatter.format(paid)),
               const Divider(height: 18),
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       owes ? l10n.balanceDue : l10n.balanceSettled,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: owes ? colors.error : colors.secondary,
-                      ),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(color: tone),
                     ),
                   ),
                   if (owes) ...[
                     const SizedBox(width: 12),
                     Text(
                       formatter.format(remaining),
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: colors.error,
-                      ),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(color: tone),
                     ),
                   ],
                 ],
@@ -775,7 +670,7 @@ class _BalanceCard extends StatelessWidget {
     );
   }
 
-  Widget _row(String label, String value, ColorScheme colors) {
+  Widget _row(BuildContext context, String label, String value) {
     return Row(
       children: [
         // Etiket esnek, tutar değil: Türkçe etiketler uzun ("Toplam anlaşılan
@@ -783,11 +678,11 @@ class _BalanceCard extends StatelessWidget {
         // taşıyordu. Kısaltılacak taraf her zaman etiket olmalı, tutar değil.
         Expanded(
           child: Text(label,
-              style: TextStyle(fontSize: 13, color: colors.onSurfaceAt(0.6))),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.of(context).muted)),
         ),
         const SizedBox(width: 12),
         Text(value,
-            style: TextStyle(fontSize: 13, color: colors.onSurface)),
+            style: Theme.of(context).textTheme.titleSmall),
       ],
     );
   }

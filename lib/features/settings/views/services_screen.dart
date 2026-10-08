@@ -52,14 +52,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
         builder: (context, state) {
           if (state is ServiceLoading || state is ServiceInitial) {
             return Center(
-                child: CircularProgressIndicator(color: colors.secondary));
+                child: CircularProgressIndicator());
           }
           if (state is ServiceError) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(state.message,
-                    style: TextStyle(color: colors.error),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.error),
                     textAlign: TextAlign.center),
               ),
             );
@@ -72,7 +72,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 child: Text(
                   l10n.servicesEmpty,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: colors.onSurfaceAt(0.5)),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.of(context).muted),
                 ),
               ),
             );
@@ -108,11 +108,11 @@ class _ServicesScreenState extends State<ServicesScreen> {
       // soluk görünüyor ki durumu tek bakışta anlaşılsın.
       opacity: service.isActive ? 1 : 0.5,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
+        margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
-          color: colors.onSurfaceAt(0.04),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: colors.onSurfaceAt(0.08)),
+          color: AppColors.of(context).card,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: AppColors.of(context).line),
         ),
         // ListTile paints its ink splash on the nearest Material ancestor,
         // which here is behind the Container's own background colour — so the
@@ -121,14 +121,11 @@ class _ServicesScreenState extends State<ServicesScreen> {
         child: Material(
           type: MaterialType.transparency,
           child: ListTile(
-            title: Text(service.name,
-                style: TextStyle(
-                    color: colors.onSurface, fontWeight: FontWeight.w600)),
-            subtitle: Text(subtitleParts.join(' · '),
-                style: TextStyle(color: colors.onSurfaceAt(0.6), fontSize: 13)),
+            title: Text(service.name),
+            subtitle: Text(subtitleParts.join(' · ')),
             onTap: () => _openEditor(context, l10n, service),
             trailing: PopupMenuButton<String>(
-              icon: Icon(Icons.more_vert, color: colors.onSurfaceAt(0.5)),
+              icon: Icon(Icons.more_vert, color: AppColors.of(context).muted),
               onSelected: (value) {
                 final bloc = context.read<ServiceBloc>();
                 if (value == 'toggle') {

@@ -82,6 +82,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # The app icon doubles as the brand mark on the sign-in screens.
+  assets:
+    - assets/icon/app_icon.png
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
@@ -92,6 +96,24 @@ flutter:
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
+
+  # Geist (Vercel, SIL OFL 1.1 — assets/fonts/OFL.txt). Static instances,
+  # not the variable font: Flutter doesn't map FontWeight onto the wght axis.
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Geist-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Geist-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Geist-Bold.ttf
+          weight: 700
+    - family: GeistMono
+      fonts:
+        - asset: assets/fonts/GeistMono-Medium.ttf
+          weight: 500
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
@@ -124,5 +146,5 @@ flutter_launcher_icons:
   android: true
   # Android adaptive icon: maske kenarlardan kırptığı için ön plan katmanı
   # ayrı ve içeriği güvenli alana küçültülmüş durumda.
-  adaptive_icon_background: "#5D17C4"
+  adaptive_icon_background: "#0E0E0E"
   adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"

@@ -359,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeWelcome.
   ///
   /// In en, this message translates to:
-  /// **'Welcome! 🎨'**
+  /// **'Welcome'**
   String get homeWelcome;
 
   /// No description provided for @navCalendar.

@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 
 import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/section_label.dart';
+import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/stat_card.dart';
 import '../../../data/models/payment_model.dart';
 import '../../settings/bloc/studio_bloc.dart';
@@ -46,18 +48,17 @@ class _PaymentsViewState extends State<PaymentsView> {
     return BlocBuilder<PaymentBloc, PaymentState>(
       builder: (context, state) {
         if (state is PaymentLoading) {
-          return Center(child: CircularProgressIndicator(color: colors.secondary));
+          return const Center(child: CircularProgressIndicator());
         } else if (state is PaymentError) {
           return Center(
             child: Text(
               state.message,
-              style: TextStyle(color: colors.error),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.error),
             ),
           );
         } else if (state is PaymentLoaded) {
           return Column(
             children: [
-              const SizedBox(height: 16),
               // Diğer iki sekmeyle aynı özet kartı: her sekmede farklı boyda
               // bir kart vardı. Column içinde içerik kadar daralmasın diye
               // tam genişlik.
@@ -72,36 +73,29 @@ class _PaymentsViewState extends State<PaymentsView> {
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               // Payment History Title
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    l10n.paymentHistory,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: colors.onSurface,
-                    ),
-                  ),
+                  child: SectionLabel(l10n.paymentHistory),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 4),
               // Payment List
               Expanded(
                 child: state.payments.isEmpty
                     ? Center(
                         child: Text(
                           l10n.financeNoPayments,
-                          style: TextStyle(color: colors.onSurfaceAt(0.4)),
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.of(context).muted),
                         ),
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         itemCount: state.payments.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
                         itemBuilder: (context, index) {
                           return _PaymentCard(
                               payment: state.payments[index],
@@ -133,80 +127,54 @@ class _PaymentCard extends StatelessWidget {
     final typeText = isDeposit ? l10n.deposit : l10n.fullPayment;
     final methodText = payment.paymentMethod == 'cash' ? l10n.cash : (payment.paymentMethod == 'credit_card' ? l10n.creditCard : payment.paymentMethod ?? l10n.notSpecified);
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.onSurfaceAt(0.04),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.onSurfaceAt(0.06)),
-      ),
-      child: Row(
-        children: [
-          // Icon
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: colors.secondary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+    final appColors = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: appColors.tile,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Icon(Icons.payments_outlined, color: colors.onSurface, size: 20),
             ),
-            child: Icon(Icons.payments_outlined, color: colors.secondary, size: 24),
-          ),
-          const SizedBox(width: 16),
-          // Info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  formatter.format(payment.amount),
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(formatter.format(payment.amount), style: textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  // Wrap, not Row: tür rozeti ve yöntem etiketi dar
+                  // telefonda yan yana sığmadığında alt alta geçiyor.
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      StatusPill(
+                        label: typeText,
+                        color: isDeposit ? appColors.warning : appColors.success,
+                      ),
+                      Text(methodText, style: textTheme.bodySmall),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 4),
-                // Wrap, not Row: tür rozeti sabit genişlikte ve yöntem
-                // etiketi yanındayken dar telefonda satır taşıyordu.
-                // Sığmadıklarında alt alta geçiyorlar.
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: isDeposit
-                            ? const Color(0xFFFFB74D).withValues(alpha: 0.15)
-                            : colors.secondary.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        typeText,
-                        style: TextStyle(
-                          color: isDeposit ? const Color(0xFFFFB74D) : colors.secondary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      methodText,
-                      style: TextStyle(color: colors.onSurfaceAt(0.54), fontSize: 13),
-                    ),
-                  ],
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          // Date
-          if (payment.paymentDate != null)
-            Text(
-              DateFormat.MMMd(Localizations.localeOf(context).toString()).format(payment.paymentDate!),
-              style: TextStyle(color: colors.onSurfaceAt(0.54), fontSize: 13),
-            ),
-        ],
+            if (payment.paymentDate != null)
+              Text(
+                DateFormat.MMMd(Localizations.localeOf(context).toString()).format(payment.paymentDate!),
+                style: textTheme.bodySmall,
+              ),
+          ],
+        ),
       ),
     );
   }

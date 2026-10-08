@@ -70,7 +70,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
     final staffState = context.watch<StaffBloc>().state;
     final isOwner = staffState is StaffLoaded && staffState.isOwner;
 
@@ -146,18 +145,9 @@ class _HomeScreenState extends State<HomeScreen> {
             return Row(
               children: [
                 NavigationRail(
-                  backgroundColor: colors.surfaceContainerHighest,
                   selectedIndex: selectedIndex,
                   onDestinationSelected: _onDestinationSelected,
                   labelType: NavigationRailLabelType.all,
-                  indicatorColor: colors.primary.withValues(alpha: 0.2),
-                  selectedIconTheme: IconThemeData(color: colors.primary),
-                  unselectedIconTheme:
-                      IconThemeData(color: colors.onSurfaceAt(0.7)),
-                  selectedLabelTextStyle:
-                      TextStyle(color: colors.primary, fontWeight: FontWeight.bold),
-                  unselectedLabelTextStyle:
-                      TextStyle(color: colors.onSurfaceAt(0.7)),
                   destinations: destinations.map((dest) {
                     return NavigationRailDestination(
                       icon: Icon(dest.icon),
@@ -167,7 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   }).toList(),
                 ),
                 // Divider
-                Container(width: 1, color: colors.onSurfaceAt(0.1)),
+                Container(width: 1, color: AppColors.of(context).line),
                 // Main content
                 Expanded(
                   child: IndexedStack(
@@ -198,29 +188,22 @@ class _HomeScreenState extends State<HomeScreen> {
           // destinations.
           final mainTabs = destinations.take(_kPhoneMainTabs).toList();
 
-          return NavigationBar(
-            backgroundColor: colors.surfaceContainerHighest,
-            indicatorColor: colors.primary.withValues(alpha: 0.2),
+          return _FloatingNavBar(
             selectedIndex:
                 selectedIndex < _kPhoneMainTabs ? selectedIndex : _kPhoneMainTabs,
-            onDestinationSelected: (barIndex) {
+            onSelected: (barIndex) {
               if (barIndex < _kPhoneMainTabs) {
                 _onDestinationSelected(barIndex);
               } else {
                 _showMoreSheet(destinations, selectedIndex);
               }
             },
-            destinations: [
-              for (final dest in mainTabs)
-                NavigationDestination(
-                  icon: Icon(dest.icon, color: colors.onSurfaceAt(0.7)),
-                  selectedIcon: Icon(dest.selectedIcon, color: colors.primary),
-                  label: dest.label,
-                ),
-              NavigationDestination(
-                icon: Icon(Icons.more_horiz_rounded, color: colors.onSurfaceAt(0.7)),
-                selectedIcon: Icon(Icons.more_horiz_rounded, color: colors.primary),
+            items: [
+              for (final dest in mainTabs) dest,
+              _NavigationDestinationData(
                 label: l10n.navMore,
+                icon: Icons.more_horiz_rounded,
+                selectedIcon: Icons.more_horiz_rounded,
               ),
             ],
           );
@@ -237,56 +220,132 @@ class _HomeScreenState extends State<HomeScreen> {
   ) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (sheetContext) {
         final sheetColors = Theme.of(sheetContext).colorScheme;
-        return Container(
-          decoration: BoxDecoration(
-            color: sheetColors.surfaceContainerHighest,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          // Material(transparency) so the ListTiles' ink splashes paint
-          // above the decorated Container (guideline checklist item 9).
-          child: Material(
-            type: MaterialType.transparency,
-            child: SafeArea(
-              top: false,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = _kPhoneMainTabs; i < destinations.length; i++)
-                    ListTile(
-                      leading: Icon(
-                        i == selectedIndex
-                            ? destinations[i].selectedIcon
-                            : destinations[i].icon,
-                        color: i == selectedIndex
-                            ? sheetColors.primary
-                            : sheetColors.onSurfaceAt(0.7),
-                      ),
-                      title: Text(
-                        destinations[i].label,
-                        style: TextStyle(
-                          color: i == selectedIndex
-                              ? sheetColors.primary
-                              : sheetColors.onSurface,
-                          fontWeight: i == selectedIndex
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                        ),
-                      ),
-                      onTap: () {
-                        Navigator.of(sheetContext).pop();
-                        _onDestinationSelected(i);
-                      },
+        final textTheme = Theme.of(sheetContext).textTheme;
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = _kPhoneMainTabs; i < destinations.length; i++)
+                  ListTile(
+                    selected: i == selectedIndex,
+                    selectedColor: sheetColors.onPrimary,
+                    selectedTileColor: sheetColors.primary,
+                    leading: Icon(
+                      i == selectedIndex
+                          ? destinations[i].selectedIcon
+                          : destinations[i].icon,
                     ),
-                ],
-              ),
+                    title: Text(
+                      destinations[i].label,
+                      style: textTheme.titleSmall?.copyWith(
+                        color: i == selectedIndex ? sheetColors.onPrimary : null,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _onDestinationSelected(i);
+                    },
+                  ),
+              ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// Phone bottom navigation: a floating, hairline-bordered bar; the active
+/// tab is a solid ink tile holding both icon and label.
+class _FloatingNavBar extends StatelessWidget {
+  final List<_NavigationDestinationData> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  const _FloatingNavBar({
+    required this.items,
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final appColors = AppColors.of(context);
+    final labelStyle = Theme.of(context).textTheme.labelSmall;
+
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: appColors.card,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: appColors.line),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 24,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      selected: i == selectedIndex,
+                      button: true,
+                      child: Material(
+                        color: i == selectedIndex ? colors.primary : Colors.transparent,
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                          onTap: () => onSelected(i),
+                          child: SizedBox(
+                            height: 54,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  i == selectedIndex ? items[i].selectedIcon : items[i].icon,
+                                  size: 21,
+                                  color: i == selectedIndex ? colors.onPrimary : appColors.muted,
+                                ),
+                                const SizedBox(height: 4),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                                  child: Text(
+                                    items[i].label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: labelStyle?.copyWith(
+                                      color: i == selectedIndex ? colors.onPrimary : appColors.muted,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

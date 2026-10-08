@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/stat_card.dart';
+import '../../../core/utils/turkish_case.dart';
 import '../../../data/models/appointment_model.dart';
 import '../../../data/repositories/appointment_repository.dart';
 import '../../../l10n/app_localizations.dart';
@@ -82,77 +82,137 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     final formatter =
         NumberFormat.currency(locale: currency.formatLocale, symbol: currency.symbol);
 
+    final textTheme = Theme.of(context).textTheme;
+    final appColors = AppColors.of(context);
+    final studioName = studioState is StudioLoaded ? studioState.studio.name : '';
+    final locale = Localizations.localeOf(context);
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(l10n.homeTitle, style: const TextStyle(fontWeight: FontWeight.bold)),
+        toolbarHeight: 72,
+        title: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colors.primary,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Text(
+                _monogram(studioName, locale),
+                style: textTheme.titleSmall?.copyWith(color: colors.onPrimary),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    studioName.isEmpty ? l10n.homeTitle : studioName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleMedium,
+                  ),
+                  Text(l10n.homeWelcome, style: textTheme.bodySmall),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            Text(
-              l10n.homeWelcome,
-              style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 15),
-            ),
-            const SizedBox(height: 16),
-            FutureBuilder<List<AppointmentModel>>(
-              future: _todayAppointmentsFuture,
-              builder: (context, snapshot) {
-                final value = snapshot.hasData ? '${snapshot.data!.length}' : '—';
-                return StatCard(
-                  accent: colors.primary,
-                  title: l10n.dashboardTodayAppointments,
-                  value: value,
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-            // No crossAxisAlignment.stretch here — this Row is a direct
-            // ListView child, which gives it unbounded height, and stretch
-            // demands infinite height in that case (throws every frame and
-            // blanks the whole body). Both StatCards already share the same
-            // intrinsic height since they render identical content shapes.
-            Row(
-              children: [
-                Expanded(
-                  child: BlocBuilder<PaymentBloc, PaymentState>(
-                    builder: (context, state) {
-                      final value = state is PaymentLoaded
-                          ? formatter.format(state.totalRevenue)
-                          : '—';
-                      return StatCard(
-                        accent: colors.secondary,
-                        title: l10n.dashboardMonthRevenue,
-                        value: value,
-                        compact: true,
-                      );
-                    },
-                  ),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      DateFormat.MMMEd(locale.toLanguageTag()).format(DateTime.now()),
+                      style: textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 6),
+                    FutureBuilder<List<AppointmentModel>>(
+                      future: _todayAppointmentsFuture,
+                      builder: (context, snapshot) {
+                        final value = snapshot.hasData ? '${snapshot.data!.length}' : '—';
+                        return Text(value, style: textTheme.displayMedium);
+                      },
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.dashboardTodayAppointments,
+                      style: textTheme.bodyMedium?.copyWith(color: appColors.muted),
+                    ),
+                    const SizedBox(height: 18),
+                    const Divider(),
+                    const SizedBox(height: 14),
+                    // Wrap, not Row: a six-digit revenue next to a long
+                    // Turkish label must never overflow on a 320pt phone.
+                    Wrap(
+                      spacing: 28,
+                      runSpacing: 12,
+                      children: [
+                        BlocBuilder<PaymentBloc, PaymentState>(
+                          builder: (context, state) => _InlineStat(
+                            value: state is PaymentLoaded
+                                ? formatter.format(state.totalRevenue)
+                                : '—',
+                            label: l10n.dashboardMonthRevenue,
+                          ),
+                        ),
+                        BlocBuilder<InboxBloc, InboxState>(
+                          builder: (context, state) => _InlineStat(
+                            value: state is InboxLoaded ? '${state.requests.length}' : '—',
+                            label: l10n.dashboardPendingRequests,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: BlocBuilder<InboxBloc, InboxState>(
-                    builder: (context, state) {
-                      final value = state is InboxLoaded ? '${state.requests.length}' : '—';
-                      return StatCard(
-                        accent: const Color(0xFF9575CD),
-                        title: l10n.dashboardPendingRequests,
-                        value: value,
-                        compact: true,
-                      );
-                    },
-                  ),
-                ),
-              ],
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  /// Up to two initials of the studio name for the header tile.
+  static String _monogram(String name, Locale locale) {
+    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    final letters = words.take(2).map((w) => w[0]).join();
+    return letters.isEmpty ? '·' : toUpperCaseForLocale(letters, locale);
+  }
+}
+
+class _InlineStat extends StatelessWidget {
+  final String value;
+  final String label;
+
+  const _InlineStat({required this.value, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(value, style: textTheme.titleLarge),
+        const SizedBox(height: 2),
+        Text(label, style: textTheme.bodySmall),
+      ],
     );
   }
 }

@@ -357,10 +357,9 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Scaffold(
+    return const Scaffold(
       body: Center(
-        child: CircularProgressIndicator(color: colors.primary),
+        child: CircularProgressIndicator(),
       ),
     );
   }
@@ -392,10 +391,6 @@ class _SubscriptionRetryScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.primary,
-                foregroundColor: colors.onPrimary,
-              ),
               onPressed: () => context
                   .read<SubscriptionBloc>()
                   .add(const SubscriptionCheckRequested()),
@@ -406,7 +401,7 @@ class _SubscriptionRetryScreen extends StatelessWidget {
                   context.read<AuthBloc>().add(const SignOutRequested()),
               child: Text(
                 l10n.signOut,
-                style: TextStyle(color: colors.error),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.error),
               ),
             ),
           ],

@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/turkish_case.dart';
+import '../../../core/widgets/section_label.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../../subscription/bloc/subscription_bloc.dart';
@@ -58,9 +58,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final selected = await showDialog<AppCurrency>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        backgroundColor: colors.surfaceContainerHighest,
-        title: Text(l10n.settingsCurrency,
-            style: TextStyle(color: colors.onSurface)),
+        title: Text(l10n.settingsCurrency),
         children: AppCurrency.values.map((currency) {
           final isSelected = currency == currentCurrency;
           return SimpleDialogOption(
@@ -68,19 +66,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Row(
               children: [
                 Text(currency.symbol,
-                    style: TextStyle(
-                        color: colors.primary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold)),
+                    style: Theme.of(dialogContext).textTheme.titleLarge?.copyWith(color: colors.primary)),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(
                     _currencyLabel(l10n, currency),
-                    style: TextStyle(color: colors.onSurface),
                   ),
                 ),
                 if (isSelected)
-                  Icon(Icons.check_rounded, color: colors.secondary, size: 20),
+                  Icon(Icons.check_rounded, color: colors.onSurface, size: 20),
               ],
             ),
           );
@@ -107,9 +101,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final selected = await showDialog<ThemeMode>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        backgroundColor: colors.surfaceContainerHighest,
         title:
-            Text(l10n.settingsTheme, style: TextStyle(color: colors.onSurface)),
+            Text(l10n.settingsTheme),
         children: options.map((option) {
           final (mode, icon) = option;
           final isSelected = mode == currentMode;
@@ -122,11 +115,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Expanded(
                   child: Text(
                     _themeLabel(l10n, mode),
-                    style: TextStyle(color: colors.onSurface),
                   ),
                 ),
                 if (isSelected)
-                  Icon(Icons.check_rounded, color: colors.secondary, size: 20),
+                  Icon(Icons.check_rounded, color: colors.onSurface, size: 20),
               ],
             ),
           );
@@ -155,9 +147,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final selected = await showDialog<String>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        backgroundColor: colors.surfaceContainerHighest,
-        title: Text(l10n.settingsLanguage,
-            style: TextStyle(color: colors.onSurface)),
+        title: Text(l10n.settingsLanguage),
         children: options.map((option) {
           final (code, icon, label) = option;
           final isSelected = code == currentCode;
@@ -168,10 +158,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Icon(icon, color: colors.primary, size: 20),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: Text(label, style: TextStyle(color: colors.onSurface)),
+                  child: Text(label),
                 ),
                 if (isSelected)
-                  Icon(Icons.check_rounded, color: colors.secondary, size: 20),
+                  Icon(Icons.check_rounded, color: colors.onSurface, size: 20),
               ],
             ),
           );
@@ -210,11 +200,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
         title: Text(
-          l10n.navSettings,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
+          l10n.navSettings),
       ),
       body: BlocListener<StudioBloc, StudioState>(
         listenWhen: (previous, current) =>
@@ -273,18 +260,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ? SizedBox(
                                   width: 18,
                                   height: 18,
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: colors.primary),
+                                  child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : Icon(Icons.edit_outlined,
-                                  size: 18, color: colors.primary),
+                                  size: 18, color: AppColors.of(context).muted),
                           onTap: loaded.isSaving
                               ? null
                               : () => _showEditStudioNameDialog(
                                   loaded.studio.name),
                         ),
-                        Divider(
-                            height: 1, color: colors.onSurfaceAt(0.06)),
+                        const Divider(indent: 64),
                         _SettingsTile(
                           icon: loaded.studio.currency.icon,
                           title: l10n.settingsCurrency,
@@ -294,24 +279,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ? SizedBox(
                                   width: 18,
                                   height: 18,
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: colors.primary),
+                                  child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : Icon(Icons.chevron_right_rounded,
-                                  size: 20, color: colors.primary),
+                              size: 20, color: AppColors.of(context).faint),
                           onTap: loaded.isSaving
                               ? null
                               : () => _showCurrencyPickerDialog(
                                   loaded.studio.currency),
                         ),
-                        Divider(
-                            height: 1, color: colors.onSurfaceAt(0.06)),
+                        const Divider(indent: 64),
                         _SettingsTile(
                           icon: Icons.link_rounded,
                           title: l10n.settingsBookingLink,
                           subtitle: bookingUrlForSlug(loaded.studio.slug),
                           trailing: Icon(Icons.chevron_right_rounded,
-                              size: 20, color: colors.onSurfaceAt(0.38)),
+                              size: 20, color: AppColors.of(context).faint),
                           // Eskiden dokunmak yalnızca kopyalıyordu; artık QR
                           // ve paylaşımı da olan ekranı açıyor, kopyalama
                           // orada duruyor.
@@ -324,14 +307,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           ),
                         ),
-                        Divider(
-                            height: 1, color: colors.onSurfaceAt(0.06)),
+                        const Divider(indent: 64),
                         _SettingsTile(
                           icon: Icons.design_services_outlined,
                           title: l10n.settingsServices,
                           subtitle: l10n.settingsServicesSubtitle,
                           trailing: Icon(Icons.chevron_right_rounded,
-                              size: 20, color: colors.onSurfaceAt(0.38)),
+                              size: 20, color: AppColors.of(context).faint),
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => const ServicesScreen(),
@@ -353,11 +335,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     final (label, color) = switch (state) {
                       SubscriptionActive() => (
                           l10n.settingsSubscriptionActive,
-                          colors.secondary
+                          AppColors.of(context).success
                         ),
                       SubscriptionTrial(info: final info) => (
                           l10n.settingsSubscriptionTrial(info.trialDaysLeft),
-                          colors.primary
+                          AppColors.of(context).warning
                         ),
                       _ => (l10n.settingsSubscriptionExpired, colors.error),
                     };
@@ -387,7 +369,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: l10n.settingsLanguage,
                       subtitle: subtitle,
                       trailing: Icon(Icons.chevron_right_rounded,
-                          size: 20, color: colors.primary),
+                              size: 20, color: AppColors.of(context).faint),
                       onTap: () => _showLanguagePickerDialog(localeOverride),
                     );
                   },
@@ -403,34 +385,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: l10n.settingsTheme,
                   subtitle: _themeLabel(l10n, themeMode),
                   trailing: Icon(Icons.chevron_right_rounded,
-                      size: 20, color: colors.primary),
+                              size: 20, color: AppColors.of(context).faint),
                   onTap: () => _showThemePickerDialog(themeMode),
                 ),
               ],
             ),
             const SizedBox(height: 32),
-            Center(
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: colors.error.withValues(alpha: 0.2),
-                  foregroundColor: colors.error,
-                  elevation: 0,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: colors.error.withValues(alpha: 0.5)),
-                  ),
-                ),
-                icon: const Icon(Icons.logout_rounded),
-                label: Text(
-                  l10n.settingsLogout,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                onPressed: () {
-                  context.read<AuthBloc>().add(const SignOutRequested());
-                },
+            // An ElevatedButton dressed as an outline: the quiet treatment
+            // suits sign-out, the type keeps it the screen's one raised action.
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.of(context).card,
+                foregroundColor: colors.error,
+                side: BorderSide(color: AppColors.of(context).line),
               ),
+              icon: const Icon(Icons.logout_rounded),
+              label: Text(l10n.settingsLogout),
+              onPressed: () {
+                context.read<AuthBloc>().add(const SignOutRequested());
+              },
             ),
             const SizedBox(height: 24),
           ],
@@ -471,32 +444,21 @@ class _EditStudioNameDialogState extends State<_EditStudioNameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
     return AlertDialog(
-      backgroundColor: colors.surfaceContainerHighest,
-      title: Text(l10n.settingsStudioName,
-          style: TextStyle(color: colors.onSurface)),
+      title: Text(l10n.settingsStudioName),
       content: TextField(
         controller: _controller,
         autofocus: true,
-        style: TextStyle(color: colors.onSurface),
-        decoration: InputDecoration(
-          filled: true,
-          fillColor: colors.onSurfaceAt(0.06),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-        ),
+        decoration: const InputDecoration(),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
+          child: Text(l10n.cancel),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-          child: Text(l10n.save, style: TextStyle(color: colors.primary)),
+          child: Text(l10n.save),
         ),
       ],
     );
@@ -510,19 +472,9 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Text(
-        // Not String.toUpperCase(): that renders "Dil" as "DIL" in Turkish.
-        toUpperCaseForLocale(title, Localizations.localeOf(context)),
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 1.2,
-          color: colors.onSurfaceAt(0.5),
-        ),
-      ),
+      child: SectionLabel(title),
     );
   }
 }
@@ -534,21 +486,9 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.onSurfaceAt(0.05),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.onSurfaceAt(0.08)),
-      ),
-      // Material(transparency) so ListTile ink splashes paint above the
-      // DecoratedBox background instead of being hidden behind it.
-      child: Material(
-        type: MaterialType.transparency,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: Column(children: children),
-      ),
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: children),
     );
   }
 }
@@ -572,22 +512,27 @@ class _SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final appColors = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
     return ListTile(
       onTap: onTap,
-      leading: Icon(icon, color: colors.primary),
-      title: Text(
-        title,
-        style: TextStyle(color: colors.onSurface, fontSize: 15),
+      shape: const RoundedRectangleBorder(),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: appColors.tile,
+          borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+        ),
+        child: Icon(icon, size: 19, color: appColors.ink),
       ),
+      title: Text(title, style: textTheme.bodySmall),
       subtitle: subtitle.isEmpty
           ? null
           : Text(
               subtitle,
-              style: TextStyle(
-                color: subtitleColor ?? colors.onSurfaceAt(0.6),
-                fontSize: 13,
-              ),
+              style: textTheme.titleSmall?.copyWith(color: subtitleColor),
             ),
       trailing: trailing,
     );

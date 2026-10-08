@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/section_label.dart';
+import '../../../core/widgets/status_pill.dart';
 import '../../../data/models/appointment_request_model.dart';
 import '../../../data/repositories/appointment_repository.dart';
 import '../../../l10n/app_localizations.dart';
@@ -27,43 +29,25 @@ class InboxScreen extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (sheetContext) {
         final l10n = AppLocalizations.of(sheetContext)!;
         final colors = Theme.of(sheetContext).colorScheme;
+        final textTheme = Theme.of(sheetContext).textTheme;
         return Container(
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerHighest,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(sheetContext).size.height * 0.85,
           ),
-          // Material(transparency) per guideline checklist item 9.
-          child: Material(
-            type: MaterialType.transparency,
-            child: SafeArea(
+          child: SafeArea(
               top: false,
               child: ListView(
                 shrinkWrap: true,
                 children: [
-                  Text(
-                    l10n.requestDetail,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: colors.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
+                  SectionLabel(l10n.requestDetail),
+                  const SizedBox(height: 14),
                   Text(
                     request.customerName,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      color: colors.onSurface,
-                    ),
+                    style: textTheme.headlineSmall,
                   ),
                   if (request.customerPhone != null ||
                       request.customerEmail != null) ...[
@@ -72,44 +56,30 @@ class InboxScreen extends StatelessWidget {
                       [request.customerPhone, request.customerEmail]
                           .where((e) => e != null && e.isNotEmpty)
                           .join(' • '),
-                      style: TextStyle(
-                          color: colors.onSurfaceAt(0.6), fontSize: 13),
+                      style: Theme.of(sheetContext).textTheme.bodyMedium?.copyWith(color: AppColors.of(sheetContext).muted),
                     ),
                   ],
                   const SizedBox(height: 12),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: colors.primary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '${l10n.preferredDate}: $dateStr',
-                      style: TextStyle(
-                        color: colors.primary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: StatusPill(
+                      label: '${l10n.preferredDate}: $dateStr',
+                      color: colors.onSurface,
+                      icon: Icons.event_outlined,
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.tattooDescription,
-                    style:
-                        TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 12),
-                  ),
+                  const SizedBox(height: 20),
+                  Text(l10n.tattooDescription, style: textTheme.bodySmall),
                   const SizedBox(height: 4),
                   Text(
                     request.tattooDescription,
-                    style: TextStyle(color: colors.onSurface, fontSize: 15),
+                    style: textTheme.bodyLarge,
                   ),
                   if (request.photoPath != null) ...[
                     const SizedBox(height: 16),
                     Text(
                       l10n.appointmentPhoto,
-                      style: TextStyle(
-                          color: colors.onSurfaceAt(0.5), fontSize: 12),
+                      style: Theme.of(sheetContext).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 8),
                     FutureBuilder<String>(
@@ -120,12 +90,11 @@ class InboxScreen extends StatelessWidget {
                           return Container(
                             height: 180,
                             decoration: BoxDecoration(
-                              color: colors.onSurfaceAt(0.05),
-                              borderRadius: BorderRadius.circular(16),
+                              color: AppColors.of(context).tile,
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
                             ),
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                  color: colors.primary, strokeWidth: 2),
+                            child: const Center(
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             ),
                           );
                         }
@@ -138,14 +107,14 @@ class InboxScreen extends StatelessWidget {
                               insetPadding: const EdgeInsets.all(16),
                               child: InteractiveViewer(
                                 child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(AppRadius.lg),
                                   child: Image.network(url, fit: BoxFit.contain),
                                 ),
                               ),
                             ),
                           ),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(AppRadius.lg),
                             child: Image.network(
                               url,
                               height: 220,
@@ -164,46 +133,32 @@ class InboxScreen extends StatelessWidget {
                   ],
                   const SizedBox(height: 24),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      TextButton.icon(
-                        onPressed: () {
-                          Navigator.of(sheetContext).pop();
-                          bloc.add(DeclineRequest(request.id!));
-                        },
-                        icon: Icon(Icons.close, color: colors.error),
-                        label: Text(l10n.decline,
-                            style: TextStyle(color: colors.error)),
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 12),
-                          backgroundColor: colors.error.withValues(alpha: 0.1),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.of(sheetContext).pop();
+                            bloc.add(DeclineRequest(request.id!));
+                          },
+                          icon: const Icon(Icons.close),
+                          label: Text(l10n.decline),
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.of(sheetContext).pop();
-                          bloc.add(ApproveRequest(request));
-                        },
-                        icon: const Icon(Icons.check, color: Colors.black),
-                        label: Text(l10n.approve,
-                            style: const TextStyle(
-                                color: Colors.black,
-                                fontWeight: FontWeight.bold)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: colors.secondary,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 12),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(100)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            Navigator.of(sheetContext).pop();
+                            bloc.add(ApproveRequest(request));
+                          },
+                          icon: const Icon(Icons.check),
+                          label: Text(l10n.approve),
                         ),
                       ),
                     ],
                   ),
                 ],
               ),
-            ),
           ),
         );
       },
@@ -218,13 +173,8 @@ class InboxScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
         title: Text(
-          l10n.navInbox,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
+          l10n.navInbox),
       ),
       body: BlocConsumer<InboxBloc, InboxState>(
       listener: (context, state) {
@@ -232,7 +182,6 @@ class InboxScreen extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.message),
-              backgroundColor: state.isApproved ? colors.secondary : colors.error,
               duration: const Duration(seconds: 4),
             ),
           );
@@ -248,7 +197,7 @@ class InboxScreen extends StatelessWidget {
       },
       builder: (context, state) {
         if (state is InboxLoading) {
-          return Center(child: CircularProgressIndicator(color: colors.primary));
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (state is InboxLoaded) {
@@ -276,11 +225,11 @@ class InboxScreen extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.inbox_outlined, size: 64, color: colors.onSurfaceAt(0.2)),
+                            Icon(Icons.inbox_outlined, size: 48, color: AppColors.of(context).faint),
                             const SizedBox(height: 16),
                             Text(
                               l10n.noNewRequests,
-                              style: TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 16),
+                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.of(context).muted),
                             ),
                           ],
                         ),
@@ -296,25 +245,21 @@ class InboxScreen extends StatelessWidget {
             onRefresh: refresh,
             child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             itemCount: requests.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 16),
+            separatorBuilder: (context, index) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final request = requests[index];
               final dateStr = request.preferredDate != null
                   ? DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(request.preferredDate!)
                   : l10n.notSpecified;
 
-              return InkWell(
+              return Card(
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
                 onTap: () => _showRequestDetail(context, request, dateStr),
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
+                child: Padding(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: colors.onSurfaceAt(0.05),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: colors.onSurfaceAt(0.1)),
-                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -332,51 +277,26 @@ class InboxScreen extends StatelessWidget {
                       request.customerName,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: colors.onSurface,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 8),
                     Wrap(
-                      spacing: 8,
+                      spacing: 6,
                       runSpacing: 6,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: colors.primary.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            '${l10n.preferredDate}: $dateStr',
-                            style: TextStyle(
-                              color: colors.primary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                        StatusPill(
+                          label: '${l10n.preferredDate}: $dateStr',
+                          color: colors.onSurface,
+                          icon: Icons.event_outlined,
                         ),
                         // Kanal rozeti: yalnızca link ?src= ile etiketlenmişse
                         // görünüyor, eski talepler ve etiketsiz linkler
                         // olduğu gibi kalıyor.
                         if (request.source != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: colors.secondary.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              l10n.inboxSourceLabel(request.source!),
-                              style: TextStyle(
-                                color: colors.secondary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                          StatusPill(
+                            label: l10n.inboxSourceLabel(request.source!),
+                            color: AppColors.of(context).muted,
+                            outlined: true,
                           ),
                       ],
                     ),
@@ -384,7 +304,7 @@ class InboxScreen extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         [request.customerPhone, request.customerEmail].where((e) => e != null && e.isNotEmpty).join(' • '),
-                        style: TextStyle(color: colors.onSurfaceAt(0.6), fontSize: 13),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.of(context).muted),
                       ),
                     ],
                     const SizedBox(height: 12),
@@ -392,12 +312,12 @@ class InboxScreen extends StatelessWidget {
                       children: [
                         Text(
                           l10n.tattooDescription,
-                          style: TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 12),
+                          style: Theme.of(context).textTheme.bodySmall,
                         ),
                         if (request.photoPath != null) ...[
                           const SizedBox(width: 6),
                           Icon(Icons.photo_outlined,
-                              size: 14, color: colors.primary),
+                              size: 14, color: AppColors.of(context).muted),
                         ],
                       ],
                     ),
@@ -407,7 +327,7 @@ class InboxScreen extends StatelessWidget {
                       request.tattooDescription,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: colors.onSurface, fontSize: 14),
+                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 16),
                     // Wrap, not Row: iki düğme de sabit genişlikte ve dar bir
@@ -418,36 +338,28 @@ class InboxScreen extends StatelessWidget {
                       width: double.infinity,
                       child: Wrap(
                         alignment: WrapAlignment.end,
-                        spacing: 12,
+                        spacing: 8,
                         runSpacing: 8,
                         children: [
-                        TextButton.icon(
+                        OutlinedButton.icon(
                           onPressed: () {
                             context.read<InboxBloc>().add(DeclineRequest(request.id!));
                           },
-                          icon: Icon(Icons.close, color: colors.error),
-                          label: Text(l10n.decline, style: TextStyle(color: colors.error)),
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            backgroundColor: colors.error.withValues(alpha: 0.1),
-                          ),
+                          icon: const Icon(Icons.close, size: 18),
+                          label: Text(l10n.decline),
                         ),
                         ElevatedButton.icon(
                           onPressed: () {
                             context.read<InboxBloc>().add(ApproveRequest(request));
                           },
-                          icon: const Icon(Icons.check, color: Colors.black),
-                          label: Text(l10n.approve, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: colors.secondary,
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
-                          ),
+                          icon: const Icon(Icons.check, size: 18),
+                          label: Text(l10n.approve),
                         ),
                         ],
                       ),
                     ),
                   ],
+                ),
                 ),
                 ),
               );

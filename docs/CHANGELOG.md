@@ -5,6 +5,45 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-08 — Monokrom yeniden tasarım (branch `redesign/monochrome`)
+
+Uygulamanın görünümü baştan değişti. Referans Ali'nin seçtiği ASCII Studio
+(dribbble) dili: mor/turkuaz pastel palet, cam efekti ve gradyan düğmeler
+gitti; yerine kırık beyaz / siyaha yakın zemin, ince çizgili beyaz / antrasit
+kartlar, tek vurgu rengi olarak mürekkep (siyah ↔ kırık beyaz) ve yalnız durum
+etiketlerinde görünen dört ton (başarı / uyarı / tehlike / bilgi) geldi. Yazı
+tipi Roboto → Geist (başlıklar sıkı aralıklı), bölüm başlıkları Geist Mono
+`// BAŞLIK`. Uygulama ikonu da aynı makine formuyla düz siyah zemine taşındı.
+
+Nasıl yapıldı (Flutter):
+
+- Önce envanter çıkarıldı: 276 gömülü `TextStyle`, 137 `fontSize`, 9 farklı
+  köşe değeri, `textTheme` hiç kullanılmamış, bileşen teması yok.
+- `app_theme.dart` baştan yazıldı: `AppColors` tema uzantısı (card / tile /
+  line / muted / faint + durum tonları), `AppRadius`, Geist yazı ölçeği ve
+  buton / input / kart / diyalog / sheet / chip / switch / snackbar / nav
+  temaları. Açık ve koyu tema aynı token'lardan türüyor.
+- Ekranlardaki görünüm override'ları temaya devredildi; eşlenebilen stiller
+  `textTheme` rollerine çevrildi. Yeni ortak parçalar: `StatusPill`,
+  `GroupedTile` (müşteri / personel listeleri tek kart), `PickerField`
+  (tarih / saat / fotoğraf), `SectionLabel`, auth için ortak logo / kart /
+  düğme (üç ekranda üç kopya vardı). Alt menü yüzen çubuk oldu; seçili sekme
+  dolu mürekkep karo.
+- Yolda bulunan hatalar: `colors.tertiary` temada tanımlı değildi, bu yüzden
+  "Tamamlandı" ile "Onaylandı" aynı renkteydi; mürekkep seçiminde onay kutusu
+  koyu temada beyaz üstüne beyaz tik çiziyordu; ana ekrandaki "Hoş geldiniz!
+  🎨" emoji'si kaldırıldı.
+- `flutter_launcher_icons` ikonları yenilerken `project.pbxproj`'da ilgisiz
+  bir ayarı (`ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`)
+  bozdu; o dosya geri alındı. Android adaptive arka planı `#0E0E0E`.
+- Bilinen sınırlar: Geist'te ₺ yok, cihazda platform fontundan geliyor
+  (simülatörde doğrulanmalı). `public/*.html` (randevu sayfası, gizlilik,
+  koşullar) hâlâ eski mor paletinde — ayrı iş.
+
+Test: 90 widget testi geçiyor. Ekranlar sahte veriyle açık + koyu temada
+PNG'ye çizilip gözle kontrol edildi (yerel önizleme düzeneği, repoda değil).
+Gerçek cihaz / simülatör turu yapılmadı.
+
 ## 2026-10-08 — Simülatörde uçtan uca test turu ve çıkan hatalar
 
 `docs/TEST_PLAN.md`'deki A ve B listesi iPhone SE simülatöründe (375 pt,

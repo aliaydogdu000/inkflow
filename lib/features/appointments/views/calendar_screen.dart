@@ -7,9 +7,12 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/services/analytics_service.dart';
+import '../../../core/widgets/section_label.dart';
 import '../../../data/models/service_model.dart';
 import '../../settings/bloc/service_bloc.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/picker_field.dart';
+import '../../../core/widgets/status_pill.dart';
 import '../../../data/models/appointment_model.dart';
 import '../../../data/models/customer_model.dart';
 import '../../../data/repositories/appointment_repository.dart';
@@ -38,32 +41,24 @@ Future<Uint8List?> pickTattooPhoto(BuildContext context) async {
 
   final source = await showModalBottomSheet<ImageSource>(
     context: context,
-    backgroundColor: Colors.transparent,
-    builder: (sheetContext) => Container(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Material(
-        type: MaterialType.transparency,
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: Icon(Icons.photo_camera_outlined, color: colors.primary),
-                title: Text(l10n.takePhoto, style: TextStyle(color: colors.onSurface)),
-                onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
-              ),
-              ListTile(
-                leading: Icon(Icons.photo_library_outlined, color: colors.primary),
-                title: Text(l10n.chooseFromGallery, style: TextStyle(color: colors.onSurface)),
-                onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
-              ),
-            ],
-          ),
+    builder: (sheetContext) => SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.photo_camera_outlined, color: colors.onSurface),
+              title: Text(l10n.takePhoto),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+            ),
+            ListTile(
+              leading: Icon(Icons.photo_library_outlined, color: colors.onSurface),
+              title: Text(l10n.chooseFromGallery),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
+            ),
+          ],
         ),
       ),
     ),
@@ -133,6 +128,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
+    final appColors = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context);
 
     return BlocListener<AppointmentBloc, AppointmentState>(
       listener: (context, state) {
@@ -151,15 +149,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       },
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Text(
-            l10n.appointments,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          centerTitle: true,
-        ),
+        appBar: AppBar(title: Text(l10n.appointments)),
         body: BlocBuilder<AppointmentBloc, AppointmentState>(
           builder: (context, state) {
             List<AppointmentModel> allAppointments = [];
@@ -177,17 +167,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
             return Column(
               children: [
                 // Calendar Container
-                Container(
+                Card(
                   margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: colors.onSurfaceAt(0.03),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: colors.onSurfaceAt(0.05)),
-                  ),
-                  child: TableCalendar(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                    child: TableCalendar(
                     // Without it the header and weekday row stay English
                     // ("October 2026", "Mon") whatever the app language.
-                    locale: Localizations.localeOf(context).toString(),
+                    locale: locale.toString(),
                     focusedDay: _focusedDay,
                     firstDay: DateTime.utc(2020, 1, 1),
                     lastDay: DateTime.utc(2030, 12, 31),
@@ -199,31 +186,42 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     headerStyle: HeaderStyle(
                       formatButtonVisible: false,
                       titleCentered: true,
-                      titleTextStyle: TextStyle(color: colors.onSurface, fontSize: 16, fontWeight: FontWeight.bold),
-                      leftChevronIcon: Icon(Icons.chevron_left, color: colors.onSurfaceAt(0.7)),
-                      rightChevronIcon: Icon(Icons.chevron_right, color: colors.onSurfaceAt(0.7)),
+                      titleTextStyle: textTheme.titleMedium!,
+                      leftChevronIcon: Icon(Icons.chevron_left, color: colors.onSurface),
+                      rightChevronIcon: Icon(Icons.chevron_right, color: colors.onSurface),
                     ),
+                    daysOfWeekHeight: 24,
                     daysOfWeekStyle: DaysOfWeekStyle(
-                      weekdayStyle: TextStyle(color: colors.onSurfaceAt(0.6), fontSize: 13),
-                      weekendStyle: TextStyle(color: colors.primary, fontSize: 13),
+                      weekdayStyle: AppTheme.sectionLabel(context),
+                      weekendStyle: AppTheme.sectionLabel(context),
                     ),
                     calendarStyle: CalendarStyle(
-                      defaultTextStyle: TextStyle(color: colors.onSurface),
-                      weekendTextStyle: TextStyle(color: colors.primary),
+                      defaultTextStyle: textTheme.bodyMedium!.copyWith(fontWeight: FontWeight.w500),
+                      weekendTextStyle: textTheme.bodyMedium!.copyWith(color: appColors.muted),
                       outsideDaysVisible: false,
                       selectedDecoration: BoxDecoration(
                         color: colors.primary,
-                        shape: BoxShape.circle,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      ),
+                      selectedTextStyle: textTheme.bodyMedium!.copyWith(
+                        color: colors.onPrimary,
+                        fontWeight: FontWeight.w600,
                       ),
                       todayDecoration: BoxDecoration(
-                        color: colors.primary.withValues(alpha: 0.25),
-                        shape: BoxShape.circle,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        border: Border.all(color: colors.onSurface),
                       ),
+                      todayTextStyle: textTheme.bodyMedium!.copyWith(fontWeight: FontWeight.w600),
+                      // TableCalendar animates between these decorations;
+                      // every day cell needs the same shape or it throws.
+                      defaultDecoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.md)),
+                      weekendDecoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.md)),
                       markerDecoration: BoxDecoration(
-                        color: colors.secondary,
+                        color: colors.onSurface,
                         shape: BoxShape.circle,
                       ),
-                      markersMaxCount: 4,
+                      markerSize: 4,
+                      markersMaxCount: 3,
                     ),
                     eventLoader: (day) {
                       return allAppointments
@@ -231,23 +229,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           .toList();
                     },
                   ),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 // Header for Day's Appointments
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        DateFormat.yMMMMd(Localizations.localeOf(context).toString()).format(_selectedDay),
-                        style: TextStyle(color: colors.onSurfaceAt(0.7), fontWeight: FontWeight.bold, fontSize: 15),
-                      ),
+                      SectionLabel(DateFormat.yMMMMEEEEd(locale.toString()).format(_selectedDay)),
                       if (isLoading)
-                        SizedBox(
+                        const SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(color: colors.primary, strokeWidth: 2),
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                     ],
                   ),
@@ -274,12 +270,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 selected: _artistFilter == null,
                                 onSelected: (_) =>
                                     setState(() => _artistFilter = null),
-                                selectedColor: colors.primary.withValues(alpha: 0.2),
-                                labelStyle: TextStyle(
-                                  color: _artistFilter == null
-                                      ? colors.primary
-                                      : colors.onSurfaceAt(0.7),
-                                ),
                               ),
                             ),
                             for (final artist in artists)
@@ -290,13 +280,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   selected: _artistFilter == artist.id,
                                   onSelected: (_) => setState(
                                       () => _artistFilter = artist.id),
-                                  selectedColor:
-                                      colors.primary.withValues(alpha: 0.2),
-                                  labelStyle: TextStyle(
-                                    color: _artistFilter == artist.id
-                                        ? colors.primary
-                                        : colors.onSurfaceAt(0.7),
-                                  ),
                                 ),
                               ),
                           ],
@@ -326,11 +309,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(Icons.event_note, size: 48, color: colors.onSurfaceAt(0.15)),
+                                        Icon(Icons.event_note_outlined, size: 40, color: appColors.faint),
                                         const SizedBox(height: 12),
                                         Text(
                                           l10n.noAppointmentsToday,
-                                          style: TextStyle(color: colors.onSurfaceAt(0.4), fontSize: 14),
+                                          style: textTheme.bodyMedium?.copyWith(color: appColors.muted),
                                           textAlign: TextAlign.center,
                                         ),
                                       ],
@@ -345,9 +328,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             // Bottom inset clears the FAB (~56px + 16px
                             // margin) so the last card isn't hidden behind it
                             // — real bug found in a full test run.
-                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                             itemCount: dayAppointments.length,
-                            separatorBuilder: (_, __) => const SizedBox(height: 12),
+                            separatorBuilder: (_, __) => const SizedBox(height: 8),
                             itemBuilder: (context, index) {
                               final appointment = dayAppointments[index];
                               return _AppointmentCard(appointment: appointment);
@@ -362,12 +345,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
         floatingActionButton: FloatingActionButton.extended(
           heroTag: 'calendar_fab',
           onPressed: _showAddAppointmentModal,
-          backgroundColor: colors.primary,
-          icon: Icon(Icons.add, color: colors.onPrimary),
-          label: Text(
-            l10n.addAppointment,
-            style: TextStyle(color: colors.onPrimary, fontWeight: FontWeight.bold),
-          ),
+          icon: const Icon(Icons.add),
+          label: Text(l10n.addAppointment),
         ),
       ),
     );
@@ -379,21 +358,8 @@ class _AppointmentCard extends StatelessWidget {
 
   const _AppointmentCard({required this.appointment});
 
-  Color _getStatusColor(ColorScheme colors, String status) {
-    switch (status) {
-      case 'confirmed':
-        return colors.secondary;
-      case 'cancelled':
-        return colors.error;
-      case 'completed':
-        return colors.tertiary;
-      case 'no_show':
-        return const Color(0xFF9575CD);
-      case 'pending':
-      default:
-        return const Color(0xFFFFB74D);
-    }
-  }
+  Color _getStatusColor(BuildContext context, String status) =>
+      AppColors.of(context).appointmentStatus(status);
 
   String _getStatusText(BuildContext context, String status) {
     final l10n = AppLocalizations.of(context)!;
@@ -426,11 +392,11 @@ class _AppointmentCard extends StatelessWidget {
           return Container(
             height: 180,
             decoration: BoxDecoration(
-              color: colors.onSurfaceAt(0.05),
-              borderRadius: BorderRadius.circular(16),
+              color: AppColors.of(context).tile,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
-            child: Center(
-              child: CircularProgressIndicator(color: colors.primary, strokeWidth: 2),
+            child: const Center(
+              child: CircularProgressIndicator(strokeWidth: 2),
             ),
           );
         }
@@ -443,14 +409,14 @@ class _AppointmentCard extends StatelessWidget {
               insetPadding: const EdgeInsets.all(16),
               child: InteractiveViewer(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                   child: Image.network(url, fit: BoxFit.contain),
                 ),
               ),
             ),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             child: Image.network(
               url,
               height: 220,
@@ -459,7 +425,7 @@ class _AppointmentCard extends StatelessWidget {
               errorBuilder: (_, __, ___) => Container(
                 height: 100,
                 alignment: Alignment.center,
-                child: Icon(Icons.broken_image, color: colors.onSurfaceAt(0.4)),
+                child: Icon(Icons.broken_image_outlined, color: AppColors.of(context).faint),
               ),
             ),
           ),
@@ -470,36 +436,20 @@ class _AppointmentCard extends StatelessWidget {
 
   /// Single payment badge: green "Paid" for a full payment, amber "Deposit"
   /// when only a deposit was taken, muted "Unpaid" otherwise.
-  Widget _buildPaymentBadge(AppLocalizations l10n, ColorScheme colors) {
+  Widget _buildPaymentBadge(BuildContext context, AppLocalizations l10n) {
+    final appColors = AppColors.of(context);
     final (label, color) = switch (appointment.paymentStatus) {
-      'paid' => (l10n.paymentStatusPaid, colors.secondary),
-      'deposit' => (l10n.deposit, const Color(0xFFFFB74D)),
-      'partial' => (l10n.paymentStatusPartial, const Color(0xFFFFB74D)),
-      _ => (l10n.paymentStatusUnpaid, colors.onSurfaceAt(0.4)),
+      'paid' => (l10n.paymentStatusPaid, appColors.success),
+      'deposit' => (l10n.deposit, appColors.warning),
+      'partial' => (l10n.paymentStatusPartial, appColors.warning),
+      _ => (l10n.paymentStatusUnpaid, appColors.muted),
     };
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.5), width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.payments_outlined, size: 12, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
+    return StatusPill(
+      label: label,
+      color: color,
+      icon: Icons.payments_outlined,
+      outlined: true,
     );
   }
 
@@ -523,32 +473,18 @@ class _AppointmentCard extends StatelessWidget {
       onTap: () async {
         final template = await showModalBottomSheet<FormTemplate>(
           context: context,
-          backgroundColor: Colors.transparent,
           builder: (sheetContext) {
             final sheetColors = Theme.of(sheetContext).colorScheme;
-            return Container(
-              decoration: BoxDecoration(
-                color: sheetColors.surfaceContainerHighest,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              // Material(transparency) so the ListTiles' ink splashes paint
-              // above the decorated Container (guideline checklist item 9).
-              child: Material(
-                type: MaterialType.transparency,
-                child: SafeArea(
+            final sheetAppColors = AppColors.of(sheetContext);
+            final sheetText = Theme.of(sheetContext).textTheme;
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              child: SafeArea(
                 top: false,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      l10n.formsSheetTitle,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: sheetColors.onSurface,
-                      ),
-                    ),
+                    Text(l10n.formsSheetTitle, style: sheetText.titleLarge),
                     const SizedBox(height: 8),
                     for (final template in FormTemplate.all)
                       Builder(builder: (context) {
@@ -556,24 +492,18 @@ class _AppointmentCard extends StatelessWidget {
                             _formOfType(template.type.dbValue) != null;
                         return ListTile(
                           leading: Icon(template.icon,
-                              color: sheetColors.primary),
-                          title: Text(template.title(l10n),
-                              style:
-                                  TextStyle(color: sheetColors.onSurface)),
+                              color: sheetColors.onSurface),
+                          title: Text(template.title(l10n)),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                filled
+                              StatusPill(
+                                label: filled
                                     ? l10n.formStatusFilled
                                     : l10n.formStatusNotFilled,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: filled
-                                      ? sheetColors.secondary
-                                      : sheetColors.onSurfaceAt(0.4),
-                                ),
+                                color: filled
+                                    ? sheetAppColors.success
+                                    : sheetAppColors.muted,
                               ),
                               const SizedBox(width: 8),
                               Icon(
@@ -582,8 +512,8 @@ class _AppointmentCard extends StatelessWidget {
                                     : Icons.edit_document,
                                 size: 18,
                                 color: filled
-                                    ? sheetColors.onSurfaceAt(0.5)
-                                    : sheetColors.primary,
+                                    ? sheetAppColors.muted
+                                    : sheetColors.onSurface,
                               ),
                             ],
                           ),
@@ -592,7 +522,6 @@ class _AppointmentCard extends StatelessWidget {
                         );
                       }),
                   ],
-                ),
                 ),
               ),
             );
@@ -619,32 +548,32 @@ class _AppointmentCard extends StatelessWidget {
           context.read<AppointmentBloc>().add(LoadAppointments(appointment.appointmentDate));
         }
       },
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      // Solid ink until the must-have intake form exists — the one
+      // call-to-action on the card; quiet outline afterwards.
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
         decoration: BoxDecoration(
-          color: intakeFilled ? Colors.transparent : colors.primary.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(6),
+          color: intakeFilled ? Colors.transparent : colors.primary,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           border: Border.all(
-              color: intakeFilled ? colors.onSurfaceAt(0.3) : colors.primary.withValues(alpha: 0.5),
-              width: 1),
+            color: intakeFilled ? AppColors.of(context).line : colors.primary,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               intakeFilled ? Icons.description_outlined : Icons.edit_document,
-              size: 12,
-              color: intakeFilled ? colors.onSurfaceAt(0.7) : colors.primary,
+              size: 13,
+              color: intakeFilled ? colors.onSurface : colors.onPrimary,
             ),
             const SizedBox(width: 4),
             Text(
               l10n.formsChipLabel(filledCount, FormTemplate.all.length),
-              style: TextStyle(
-                color: intakeFilled ? colors.onSurfaceAt(0.7) : colors.primary,
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: intakeFilled ? colors.onSurface : colors.onPrimary,
+                  ),
             ),
           ],
         ),
@@ -656,8 +585,8 @@ class _AppointmentCard extends StatelessWidget {
   /// Paid") — replaces the old 3-badge Wrap that crowded the list on phone
   /// width (real test-run finding); full badges + photo + forms live in the
   /// detail sheet instead.
-  Widget _buildCompactStatusChip(AppLocalizations l10n, ColorScheme colors) {
-    final statusColor = _getStatusColor(colors, appointment.status);
+  Widget _buildCompactStatusChip(BuildContext context, AppLocalizations l10n) {
+    final statusColor = _getStatusColor(context, appointment.status);
     final statusText = _getStatusText2(l10n, appointment.status);
     final paymentSuffix = switch (appointment.paymentStatus) {
       'paid' => ' · ${l10n.paymentStatusPaid}',
@@ -666,22 +595,7 @@ class _AppointmentCard extends StatelessWidget {
       _ => '',
     };
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: statusColor.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: statusColor.withValues(alpha: 0.5), width: 1),
-      ),
-      child: Text(
-        '$statusText$paymentSuffix',
-        style: TextStyle(
-          color: statusColor,
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
+    return StatusPill(label: '$statusText$paymentSuffix', color: statusColor);
   }
 
   // _getStatusText already takes BuildContext; this thin wrapper lets the
@@ -727,20 +641,19 @@ class _AppointmentCard extends StatelessWidget {
             ?.name
         : null;
 
+    final textTheme = Theme.of(context).textTheme;
+    final appColors = AppColors.of(context);
     Widget row(String label, String value, {Color? color}) => Padding(
-          padding: const EdgeInsets.only(top: 4),
+          padding: const EdgeInsets.only(top: 6),
           child: Row(
             children: [
               Expanded(
                 child: Text(label,
-                    style: TextStyle(color: colors.onSurfaceAt(0.6), fontSize: 14)),
+                    style: textTheme.bodyMedium?.copyWith(color: appColors.muted)),
               ),
               const SizedBox(width: 12),
               Text(value,
-                  style: TextStyle(
-                      color: color ?? colors.onSurface,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600)),
+                  style: textTheme.titleSmall?.copyWith(color: color)),
             ],
           ),
         );
@@ -759,7 +672,7 @@ class _AppointmentCard extends StatelessWidget {
       if (due != null)
         due > 0
             ? row(l10n.balanceDue, formatter.format(due), color: colors.error)
-            : row(l10n.balanceSettled, '', color: colors.secondary),
+            : row(l10n.balanceSettled, '', color: appColors.success),
     ];
   }
 
@@ -776,84 +689,64 @@ class _AppointmentCard extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (sheetContext) {
         final l10n = AppLocalizations.of(sheetContext)!;
         final colors = Theme.of(sheetContext).colorScheme;
+        final appColors = AppColors.of(sheetContext);
+        final textTheme = Theme.of(sheetContext).textTheme;
         final timeStr = DateFormat.Hm(Localizations.localeOf(sheetContext).toString())
             .format(appointment.appointmentDate);
 
         return Container(
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerHighest,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(sheetContext).size.height * 0.85,
           ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: SafeArea(
-              top: false,
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  Text(
-                    l10n.appointmentDetail,
-                    style: TextStyle(
-                        fontSize: 20, fontWeight: FontWeight.bold, color: colors.onSurface),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    customer?.name ?? 'Unknown Customer',
-                    style: TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.bold, color: colors.onSurface),
+          child: SafeArea(
+            top: false,
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                  SectionLabel(l10n.appointmentDetail),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: appColors.tile,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
+                        child: Text(timeStr, style: textTheme.titleSmall),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          customer?.name ?? 'Unknown Customer',
+                          style: textTheme.titleLarge,
+                        ),
+                      ),
+                    ],
                   ),
                   if (customer?.phone != null || customer?.email != null) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Text(
                       [customer?.phone, customer?.email]
                           .where((e) => e != null && e.isNotEmpty)
                           .join(' • '),
-                      style: TextStyle(color: colors.onSurfaceAt(0.6), fontSize: 13),
+                      style: textTheme.bodySmall,
                     ),
                   ],
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: colors.primary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      timeStr,
-                      style: TextStyle(
-                          color: colors.primary, fontSize: 13, fontWeight: FontWeight.w600),
-                    ),
-                  ),
                   const SizedBox(height: 16),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                    spacing: 6,
+                    runSpacing: 6,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: _getStatusColor(colors, appointment.status).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                              color: _getStatusColor(colors, appointment.status).withValues(alpha: 0.5)),
-                        ),
-                        child: Text(
-                          _getStatusText(sheetContext, appointment.status),
-                          style: TextStyle(
-                              color: _getStatusColor(colors, appointment.status),
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold),
-                        ),
+                      StatusPill(
+                        label: _getStatusText(sheetContext, appointment.status),
+                        color: _getStatusColor(sheetContext, appointment.status),
                       ),
-                      _buildPaymentBadge(l10n, colors),
+                      _buildPaymentBadge(sheetContext, l10n),
                       _buildFormsButton(sheetContext, l10n, colors),
                     ],
                   ),
@@ -874,22 +767,18 @@ class _AppointmentCard extends StatelessWidget {
                     ),
                   ),
                   if (appointment.notes != null && appointment.notes!.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    Text(l10n.notes,
-                        style: TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 12)),
+                    const SizedBox(height: 20),
+                    Text(l10n.notes, style: textTheme.bodySmall),
                     const SizedBox(height: 4),
-                    Text(appointment.notes!,
-                        style: TextStyle(color: colors.onSurface, fontSize: 15)),
+                    Text(appointment.notes!, style: textTheme.bodyLarge),
                   ],
                   if (appointment.photoPath != null) ...[
-                    const SizedBox(height: 16),
-                    Text(l10n.appointmentPhoto,
-                        style: TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 12)),
+                    const SizedBox(height: 20),
+                    Text(l10n.appointmentPhoto, style: textTheme.bodySmall),
                     const SizedBox(height: 8),
                     _buildPhotoSection(sheetContext, colors),
                   ],
-                ],
-              ),
+              ],
             ),
           ),
         );
@@ -901,38 +790,32 @@ class _AppointmentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
+    final appColors = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
     final timeStr = DateFormat.Hm(Localizations.localeOf(context).toString()).format(appointment.appointmentDate);
     final customerName = appointment.customer?.name ?? 'Unknown Customer';
 
-    return InkWell(
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
       onTap: () => _showDetail(context),
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.onSurfaceAt(0.04),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.onSurfaceAt(0.06)),
-      ),
+      child: Padding(
+      padding: const EdgeInsets.fromLTRB(14, 14, 4, 14),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Time Block
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            width: 56,
+            height: 40,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: colors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              color: appColors.tile,
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: Text(
-              timeStr,
-              style: TextStyle(
-                color: colors.primary,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
+            child: Text(timeStr, style: textTheme.titleSmall),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           // Info Block
           Expanded(
             child: Column(
@@ -944,40 +827,33 @@ class _AppointmentCard extends StatelessWidget {
                       child: Text(
                         customerName,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: colors.onSurface,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 17,
-                        ),
+                        style: textTheme.titleMedium,
                       ),
                     ),
                     if (appointment.photoPath != null) ...[
                       const SizedBox(width: 6),
                       Icon(Icons.photo_camera_outlined,
-                          size: 16, color: colors.onSurfaceAt(0.5)),
+                          size: 16, color: appColors.muted),
                     ],
                   ],
                 ),
                 if (appointment.notes != null && appointment.notes!.isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
                     appointment.notes!,
-                    style: TextStyle(
-                      color: colors.onSurfaceAt(0.5),
-                      fontSize: 13,
-                    ),
+                    style: textTheme.bodySmall,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
-                const SizedBox(height: 6),
-                _buildCompactStatusChip(l10n, colors),
+                const SizedBox(height: 8),
+                _buildCompactStatusChip(context, l10n),
               ],
             ),
           ),
           // Actions Menu
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, color: colors.onSurfaceAt(0.7)),
+            icon: Icon(Icons.more_vert, color: appColors.muted),
             onSelected: (value) {
               if (value == 'delete') {
                 if (appointment.id != null) {
@@ -998,7 +874,6 @@ class _AppointmentCard extends StatelessWidget {
                 showModalBottomSheet(
                   context: context,
                   isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
                   builder: (_) => MultiBlocProvider(
                     providers: [
                       BlocProvider.value(value: context.read<AppointmentBloc>()),
@@ -1018,38 +893,37 @@ class _AppointmentCard extends StatelessWidget {
             itemBuilder: (BuildContext context) => [
               PopupMenuItem(
                 value: 'confirmed',
-                child: Text(l10n.statusConfirmed, style: TextStyle(color: colors.secondary)),
+                child: _statusMenuLabel(context, l10n.statusConfirmed, 'confirmed'),
               ),
               PopupMenuItem(
                 value: 'pending',
-                child: Text(l10n.statusPending, style: const TextStyle(color: Color(0xFFFFB74D))),
+                child: _statusMenuLabel(context, l10n.statusPending, 'pending'),
               ),
               PopupMenuItem(
                 value: 'cancelled',
-                child: Text(l10n.statusCancelled, style: TextStyle(color: colors.onSurfaceAt(0.54))),
+                child: _statusMenuLabel(context, l10n.statusCancelled, 'cancelled'),
               ),
               PopupMenuItem(
                 value: 'completed',
-                child: Text(l10n.statusCompleted, style: TextStyle(color: colors.tertiary)),
+                child: _statusMenuLabel(context, l10n.statusCompleted, 'completed'),
               ),
               PopupMenuItem(
                 value: 'no_show',
-                child: Text(l10n.statusNoShow, style: const TextStyle(color: Color(0xFF9575CD))),
+                child: _statusMenuLabel(context, l10n.statusNoShow, 'no_show'),
               ),
               const PopupMenuDivider(),
               PopupMenuItem(
                 value: 'take_payment',
-                child: Text(l10n.takePayment, style: TextStyle(color: colors.secondary)),
+                child: Text(l10n.takePayment),
               ),
               PopupMenuItem(
                 value: 'select_inks',
-                child: Text(l10n.selectUsedInks, style: TextStyle(color: colors.primary)),
+                child: Text(l10n.selectUsedInks),
               ),
               PopupMenuItem(
                 value: 'change_photo',
                 child: Text(
                   appointment.photoPath == null ? l10n.addPhoto : l10n.changePhoto,
-                  style: TextStyle(color: colors.primary),
                 ),
               ),
               const PopupMenuDivider(),
@@ -1057,7 +931,7 @@ class _AppointmentCard extends StatelessWidget {
                 value: 'delete',
                 child: Text(
                   l10n.appointmentDeleteOrCancel,
-                  style: TextStyle(color: colors.error),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.error),
                 ),
               ),
             ],
@@ -1065,6 +939,25 @@ class _AppointmentCard extends StatelessWidget {
         ],
       ),
       ),
+      ),
+    );
+  }
+
+  /// Status menu entry: a dot in the status color, then the label.
+  Widget _statusMenuLabel(BuildContext context, String label, String status) {
+    return Row(
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(
+            color: _getStatusColor(context, status),
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(label),
+      ],
     );
   }
 }
@@ -1185,7 +1078,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
     return Container(
       decoration: BoxDecoration(
         color: colors.surfaceContainerHighest,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + keyboardSpace),
       // Kaydırılabilir: form çıplak bir Column'du, dolayısıyla içeriği
@@ -1200,10 +1093,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-            Text(
-              l10n.addAppointment,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.onSurface),
-            ),
+            Text(l10n.addAppointment, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 24),
             // Customer Dropdown
             BlocBuilder<CustomerBloc, CustomerState>(
@@ -1215,18 +1105,9 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
 
                 return DropdownButtonFormField<String>(
                   initialValue: _selectedCustomerId,
-                  dropdownColor: colors.surfaceContainerHighest,
-                  style: TextStyle(color: colors.onSurface),
                   decoration: InputDecoration(
                     labelText: l10n.selectCustomer,
-                    labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                    prefixIcon: Icon(Icons.person_outline, color: colors.onSurfaceAt(0.54)),
-                    filled: true,
-                    fillColor: colors.onSurfaceAt(0.05),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
+                    prefixIcon: Icon(Icons.person_outline),
                   ),
                   items: customers.map((c) {
                     return DropdownMenuItem<String>(
@@ -1250,18 +1131,9 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
 
                 return DropdownButtonFormField<String>(
                   initialValue: _selectedArtistId,
-                  dropdownColor: colors.surfaceContainerHighest,
-                  style: TextStyle(color: colors.onSurface),
                   decoration: InputDecoration(
                     labelText: l10n.selectArtist,
-                    labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                    prefixIcon: Icon(Icons.badge_outlined, color: colors.onSurfaceAt(0.54)),
-                    filled: true,
-                    fillColor: colors.onSurfaceAt(0.05),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
+                    prefixIcon: Icon(Icons.badge_outlined),
                   ),
                   items: artists.map((a) {
                     return DropdownMenuItem<String>(
@@ -1279,78 +1151,37 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
             ),
             const SizedBox(height: 16),
             // Time Selector
-            InkWell(
+            PickerField(
               onTap: _pickTime,
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                decoration: BoxDecoration(
-                  color: colors.onSurfaceAt(0.05),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.access_time, color: colors.onSurfaceAt(0.54)),
-                    const SizedBox(width: 12),
-                    Text(
-                      _selectedTime == null
-                          ? l10n.selectTime
-                          : _selectedTime!.format(context),
-                      style: TextStyle(
-                        color: _selectedTime == null ? colors.onSurfaceAt(0.5) : colors.onSurface,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              icon: Icons.access_time,
+              placeholder: l10n.selectTime,
+              value: _selectedTime?.format(context),
             ),
             const SizedBox(height: 16),
             // Tattoo photo (optional)
-            InkWell(
+            PickerField(
               onTap: () async {
                 final bytes = await pickTattooPhoto(context);
                 if (bytes != null) setState(() => _photoBytes = bytes);
               },
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: colors.onSurfaceAt(0.05),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    if (_photoBytes != null)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.memory(_photoBytes!,
-                            width: 44, height: 44, fit: BoxFit.cover),
-                      )
-                    else
-                      Icon(Icons.add_a_photo_outlined,
-                          color: colors.onSurfaceAt(0.54)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        '${l10n.appointmentPhoto} (${l10n.photoOptional})',
-                        style: TextStyle(
-                          color: _photoBytes == null
-                              ? colors.onSurfaceAt(0.5)
-                              : colors.onSurface,
-                          fontSize: 15,
-                        ),
-                      ),
+              icon: Icons.add_a_photo_outlined,
+              placeholder: '${l10n.appointmentPhoto} (${l10n.photoOptional})',
+              value: _photoBytes == null
+                  ? null
+                  : '${l10n.appointmentPhoto} (${l10n.photoOptional})',
+              leading: _photoBytes == null
+                  ? null
+                  : ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      child: Image.memory(_photoBytes!,
+                          width: 36, height: 36, fit: BoxFit.cover),
                     ),
-                    if (_photoBytes != null)
-                      IconButton(
-                        icon: Icon(Icons.close_rounded,
-                            size: 20, color: colors.onSurfaceAt(0.54)),
-                        onPressed: () => setState(() => _photoBytes = null),
-                      ),
-                  ],
-                ),
-              ),
+              trailing: _photoBytes == null
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                      onPressed: () => setState(() => _photoBytes = null),
+                    ),
             ),
             const SizedBox(height: 16),
             // Hizmet seçimi fiyatı dolduruyor; kullanıcı yine de elle
@@ -1367,18 +1198,9 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                   child: DropdownButtonFormField<String?>(
                     initialValue: _selectedServiceId,
                     isExpanded: true,
-                    style: TextStyle(color: colors.onSurface),
                     decoration: InputDecoration(
                       labelText: l10n.appointmentService,
-                      labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                      prefixIcon: Icon(Icons.design_services_outlined,
-                          color: colors.onSurfaceAt(0.54)),
-                      filled: true,
-                      fillColor: colors.onSurfaceAt(0.05),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
+                      prefixIcon: Icon(Icons.design_services_outlined),
                     ),
                     items: [
                       DropdownMenuItem<String?>(
@@ -1424,18 +1246,9 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
               ],
-              style: TextStyle(color: colors.onSurface),
               decoration: InputDecoration(
                 labelText: l10n.appointmentPriceOptional,
-                labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                prefixIcon: Icon(Icons.payments_outlined,
-                    color: colors.onSurfaceAt(0.54)),
-                filled: true,
-                fillColor: colors.onSurfaceAt(0.05),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
+                prefixIcon: Icon(Icons.payments_outlined),
               ),
               validator: (value) {
                 final raw = value?.trim().replaceAll(',', '.') ?? '';
@@ -1452,17 +1265,9 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
             TextFormField(
               controller: _notesController,
               maxLines: 3,
-              style: TextStyle(color: colors.onSurface),
               decoration: InputDecoration(
                 labelText: l10n.notes,
-                labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                prefixIcon: Icon(Icons.note_alt_outlined, color: colors.onSurfaceAt(0.54)),
-                filled: true,
-                fillColor: colors.onSurfaceAt(0.05),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
+                prefixIcon: Icon(Icons.note_alt_outlined),
               ),
             ),
             const SizedBox(height: 32),
@@ -1471,19 +1276,14 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                 Expanded(
                   child: TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
+                    child: Text(l10n.cancel),
                   ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colors.primary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
                     onPressed: _submit,
-                    child: Text(l10n.save, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    child: Text(l10n.save),
                   ),
                 ),
               ],

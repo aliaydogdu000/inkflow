@@ -4,6 +4,7 @@ import 'package:signature/signature.dart';
 
 import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/section_label.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/models/consent_form_model.dart';
 import '../../../data/repositories/consent_form_repository.dart';
@@ -203,7 +204,7 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
       listener: (context, state) {
         if (state is ConsentFormSubmitted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.consentFormSaved), backgroundColor: colors.secondary),
+            SnackBar(content: Text(l10n.consentFormSaved)),
           );
           Navigator.of(context).pop(true); // Return true to indicate success
         } else if (state is ConsentFormError) {
@@ -214,15 +215,11 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Text(widget.template.title(l10n),
-              style: const TextStyle(fontWeight: FontWeight.bold)),
-          centerTitle: true,
+          title: Text(widget.template.title(l10n)),
         ),
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               for (final field in widget.template.fields)
                 switch (field.kind) {
@@ -240,47 +237,32 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
                       child: TextFormField(
                         controller: _textControllers[field.id],
                         enabled: !_isReadOnly,
-                        style: TextStyle(color: colors.onSurface),
                         decoration: InputDecoration(
                           labelText: field.label(l10n),
-                          labelStyle:
-                              TextStyle(color: colors.onSurfaceAt(0.5)),
-                          filled: true,
-                          fillColor: colors.onSurfaceAt(0.05),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none,
-                          ),
                         ),
                       ),
                     ),
                 },
               const SizedBox(height: 16),
-              Text(
-                l10n.dataPrivacyConsent,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colors.primary),
-              ),
-              const SizedBox(height: 16),
+              SectionLabel(l10n.dataPrivacyConsent),
+              const SizedBox(height: 8),
               _buildSwitchListTile(
                 colors: colors,
                 title: _regionConsentText(l10n, region),
                 value: _regionConsent,
                 onChanged: _isReadOnly ? null : (v) => setState(() => _regionConsent = v),
               ),
-              const SizedBox(height: 32),
-              Text(
-                l10n.signature,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colors.primary),
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
+              SectionLabel(l10n.signature),
+              const SizedBox(height: 8),
 
               if (_isReadOnly && widget.existingForm?.signaturePath != null)
                 Container(
                   height: 200,
                   decoration: BoxDecoration(
-                    color: colors.onSurfaceAt(0.05),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: colors.onSurfaceAt(0.1)),
+                    color: AppColors.of(context).card,
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    border: Border.all(color: AppColors.of(context).line),
                   ),
                   child: Center(
                     child: FutureBuilder<String>(
@@ -289,17 +271,14 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
                           .getSignatureUrl(widget.existingForm!.signaturePath!),
                       builder: (context, snapshot) {
                         if (!snapshot.hasData) {
-                          return CircularProgressIndicator(
-                            color: colors.primary,
-                            strokeWidth: 2,
-                          );
+                          return const CircularProgressIndicator(strokeWidth: 2);
                         }
                         return Image.network(
                           snapshot.data!,
                           fit: BoxFit.contain,
                           errorBuilder: (context, error, stackTrace) => Icon(
-                            Icons.broken_image,
-                            color: colors.onSurfaceAt(0.54),
+                            Icons.broken_image_outlined,
+                            color: AppColors.of(context).faint,
                           ),
                         );
                       },
@@ -312,12 +291,12 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
                   children: [
                     Container(
                       decoration: BoxDecoration(
-                        color: colors.onSurfaceAt(0.05),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: colors.onSurfaceAt(0.1)),
+                        color: AppColors.of(context).card,
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
+                        border: Border.all(color: AppColors.of(context).line),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
                         child: Signature(
                           controller: _signatureController,
                           height: 200,
@@ -330,8 +309,8 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
                       alignment: Alignment.centerRight,
                       child: TextButton.icon(
                         onPressed: () => _signatureController.clear(),
-                        icon: Icon(Icons.clear, color: colors.onSurfaceAt(0.54), size: 18),
-                        label: Text(l10n.clearSignature, style: TextStyle(color: colors.onSurfaceAt(0.54))),
+                        icon: const Icon(Icons.clear, size: 18),
+                        label: Text(l10n.clearSignature),
                       ),
                     ),
                   ],
@@ -342,22 +321,17 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
                 BlocBuilder<ConsentFormBloc, ConsentFormState>(
                   builder: (context, state) {
                     final isLoading = state is ConsentFormLoading || state is ConsentFormSignatureUploading;
-                    return ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: colors.primary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    return SizedBox(
+                      height: 52,
+                      child: ElevatedButton(
+                        onPressed: isLoading ? null : _submitForm,
+                        child: isLoading
+                            ? const SizedBox(
+                                width: 24, height: 24,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : Text(l10n.confirmAndSubmit),
                       ),
-                      onPressed: isLoading ? null : _submitForm,
-                      child: isLoading
-                          ? const SizedBox(
-                              width: 24, height: 24,
-                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                            )
-                          : Text(
-                              l10n.confirmAndSubmit,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-                            ),
                     );
                   },
                 ),
@@ -376,26 +350,23 @@ class _ConsentFormScreenState extends State<ConsentFormScreen> {
     required ValueChanged<bool>? onChanged,
   }) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: colors.onSurfaceAt(0.03),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.onSurfaceAt(0.05)),
+        color: AppColors.of(context).card,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.of(context).line),
       ),
       // Material(transparency) so SwitchListTile ink splashes paint above
       // the DecoratedBox background instead of being hidden behind it.
       child: Material(
         type: MaterialType.transparency,
         child: SwitchListTile(
-          title: Text(title, style: TextStyle(color: colors.onSurface, fontSize: 15)),
+          title: Text(title, style: Theme.of(context).textTheme.bodyMedium),
           subtitle: subtitle == null
               ? null
-              : Text(subtitle,
-                  style:
-                      TextStyle(color: colors.onSurfaceAt(0.5), fontSize: 12)),
+              : Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
           value: value,
           onChanged: onChanged,
-          activeThumbColor: colors.secondary,
         ),
       ),
     );

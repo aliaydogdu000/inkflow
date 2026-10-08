@@ -147,7 +147,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeTitle => 'Ana Ekran';
 
   @override
-  String get homeWelcome => 'Hoş geldiniz! 🎨';
+  String get homeWelcome => 'Hoş geldiniz';
 
   @override
   String get navCalendar => 'Takvim';

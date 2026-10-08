@@ -7,6 +7,7 @@ import '../../../core/enums/app_currency.dart';
 import '../../../core/enums/expense_category.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/stat_card.dart';
 import '../../../data/models/expense_model.dart';
 import '../../../l10n/app_localizations.dart';
@@ -50,24 +51,15 @@ class _ExpensesViewState extends State<ExpensesView> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      // Diğer sekmelerin FAB'larıyla aynı renk ve ağırlık; varsayılan M3
-      // renkleriyle bu tek düğme farklı görünüyordu.
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openAddSheet(context, l10n),
-        backgroundColor: colors.primary,
-        foregroundColor: colors.onPrimary,
         icon: const Icon(Icons.add),
-        label: Text(
-          l10n.addExpense,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
+        label: Text(l10n.addExpense),
       ),
       body: BlocBuilder<ExpenseBloc, ExpenseState>(
         builder: (context, state) {
           if (state is ExpenseLoading) {
-            return Center(
-              child: CircularProgressIndicator(color: colors.secondary),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
           if (state is ExpenseError) {
             return Center(
@@ -75,7 +67,7 @@ class _ExpensesViewState extends State<ExpensesView> {
                 padding: const EdgeInsets.all(24),
                 child: Text(
                   state.message,
-                  style: TextStyle(color: colors.error),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.error),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -104,7 +96,7 @@ class _ExpensesViewState extends State<ExpensesView> {
                     ? Center(
                         child: Text(
                           l10n.expensesEmpty,
-                          style: TextStyle(color: colors.onSurfaceAt(0.5)),
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.of(context).muted),
                         ),
                       )
                     : ListView.builder(
@@ -132,14 +124,11 @@ class _ExpensesViewState extends State<ExpensesView> {
     ColorScheme colors,
     NumberFormat formatter,
   ) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: colors.onSurfaceAt(0.04),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.onSurfaceAt(0.08)),
-      ),
+    final appColors = AppColors.of(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+      padding: const EdgeInsets.fromLTRB(14, 14, 4, 14),
       child: Row(
         children: [
           Expanded(
@@ -148,32 +137,16 @@ class _ExpensesViewState extends State<ExpensesView> {
               children: [
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.error.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        expense.category.localize(l10n),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: colors.error,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                    StatusPill(
+                      label: expense.category.localize(l10n),
+                      color: appColors.muted,
+                      outlined: true,
                     ),
                     const SizedBox(width: 8),
                     if (expense.expenseDate != null)
                       Text(
                         DateFormat('d MMM').format(expense.expenseDate!),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colors.onSurfaceAt(0.5),
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                   ],
                 ),
@@ -182,7 +155,7 @@ class _ExpensesViewState extends State<ExpensesView> {
                   const SizedBox(height: 6),
                   Text(
                     expense.description!,
-                    style: TextStyle(fontSize: 14, color: colors.onSurface),
+                    style: Theme.of(context).textTheme.bodyMedium,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -192,21 +165,18 @@ class _ExpensesViewState extends State<ExpensesView> {
           ),
           Text(
             '- ${formatter.format(expense.amount)}',
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: colors.error,
-              fontSize: 15,
-            ),
+            style: Theme.of(context).textTheme.titleSmall,
           ),
           IconButton(
             icon: Icon(
               Icons.delete_outline,
-              color: colors.onSurfaceAt(0.38),
+              color: appColors.faint,
               size: 20,
             ),
             onPressed: () => _confirmDelete(context, expense, l10n),
           ),
         ],
+      ),
       ),
     );
   }
@@ -323,7 +293,7 @@ class _AddExpenseSheetState extends State<_AddExpenseSheet> {
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: colors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
         ),
         // Klavye açıkken beş alan küçük ekranlarda taşıyordu; kaydırılabilir.
         child: SingleChildScrollView(
@@ -335,10 +305,7 @@ class _AddExpenseSheetState extends State<_AddExpenseSheet> {
               children: [
                 Text(
                   l10n.addExpense,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: Theme.of(context).textTheme.titleLarge,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 20),

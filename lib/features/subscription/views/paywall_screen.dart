@@ -1,10 +1,9 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/status_pill.dart';
 import '../../../data/models/subscription_info.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/bloc/auth_bloc.dart';
@@ -74,7 +73,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 padding: const EdgeInsets.all(24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 440),
-                  child: _GlassCard(
+                  child: Card(
+                    child: Padding(
+                    padding: const EdgeInsets.all(24),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -92,17 +93,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
                               : () => context
                                   .read<SubscriptionBloc>()
                                   .add(const SubscriptionRestoreRequested()),
-                          child: Text(
-                            l10n.paywallRestore,
-                            style: TextStyle(
-                              color: colors.onSurfaceAt(0.7),
-                            ),
-                          ),
+                          child: Text(l10n.paywallRestore),
                         ),
                         const SizedBox(height: 8),
                         _buildFooter(l10n, colors, isBusy),
                       ],
                     ),
+                  ),
                   ),
                 ),
               ),
@@ -117,38 +114,25 @@ class _PaywallScreenState extends State<PaywallScreen> {
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.all(20),
+          width: 64,
+          height: 64,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: colors.primary.withValues(alpha: 0.1),
-            boxShadow: [
-              BoxShadow(
-                color: colors.primary.withValues(alpha: 0.4),
-                blurRadius: 24,
-              ),
-            ],
+            color: colors.primary,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
           child: Icon(Icons.workspace_premium_rounded,
-              size: 48, color: colors.primary),
+              size: 32, color: colors.onPrimary),
         ),
         const SizedBox(height: 16),
         Text(
           l10n.paywallTitle,
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            color: colors.onSurface,
-            letterSpacing: 1.2,
-          ),
+          style: Theme.of(context).textTheme.headlineMedium,
         ),
         const SizedBox(height: 8),
         Text(
           l10n.paywallHeadline,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 15,
-            color: colors.onSurfaceAt(0.7),
-          ),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.of(context).muted),
         ),
       ],
     );
@@ -168,16 +152,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
               children: [
-                Icon(Icons.check_circle_rounded,
-                    size: 20, color: colors.secondary),
+                Icon(Icons.check_rounded,
+                    size: 20, color: colors.onSurface),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     feature,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: colors.onSurfaceAt(0.85),
-                    ),
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),
               ],
@@ -205,60 +186,30 @@ class _PaywallScreenState extends State<PaywallScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
             decoration: BoxDecoration(
-              color: selected
-                  ? colors.primary.withValues(alpha: 0.15)
-                  : colors.onSurfaceAt(0.04),
-              borderRadius: BorderRadius.circular(16),
+              color: selected ? AppColors.of(context).card : AppColors.of(context).tile,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(
-                color: selected
-                    ? colors.primary
-                    : colors.onSurfaceAt(0.08),
+                color: selected ? colors.onSurface : AppColors.of(context).line,
                 width: selected ? 1.5 : 1,
               ),
             ),
             child: Column(
               children: [
                 if (badge != null) ...[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: colors.secondary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      badge,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: colors.secondary,
-                      ),
-                    ),
-                  ),
+                  StatusPill(label: badge, color: AppColors.of(context).success),
                   const SizedBox(height: 8),
                 ],
                 Text(
                   label,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: selected
-                        ? colors.onSurface
-                        : colors.onSurfaceAt(0.8),
-                  ),
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 4),
                 Text(
                   offer?.priceString ?? l10n.paywallPriceAtCheckout,
-                  style: TextStyle(
-                    fontSize: offer?.priceString != null ? 16 : 11,
-                    fontWeight: offer?.priceString != null
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                    color: selected
-                        ? colors.primary
-                        : colors.onSurfaceAt(0.6),
-                  ),
+                  textAlign: TextAlign.center,
+                  style: offer?.priceString != null
+                      ? Theme.of(context).textTheme.titleMedium
+                      : Theme.of(context).textTheme.bodySmall,
                 ),
               ],
             ),
@@ -288,26 +239,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
       if (offer.plan == _selectedPlan) selectedOffer = offer;
     }
 
-    return Container(
+    return SizedBox(
       width: double.infinity,
       height: 52,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: colors.primary.withValues(alpha: 0.3),
-            blurRadius: 16,
-          ),
-        ],
-      ),
       child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: colors.primary,
-          foregroundColor: Colors.black,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
         onPressed: isBusy || selectedOffer == null
             ? null
             : () => context
@@ -319,24 +254,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 height: 24,
                 child: CircularProgressIndicator(strokeWidth: 2.5),
               )
-            : Text(
-                l10n.paywallSubscribe,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+            : Text(l10n.paywallSubscribe),
       ),
     );
   }
 
   Widget _buildFooter(AppLocalizations l10n, ColorScheme colors, bool isBusy) {
-    final linkStyle = TextStyle(
-      fontSize: 12,
-      color: colors.onSurfaceAt(0.5),
-      decoration: TextDecoration.underline,
-      decorationColor: colors.onSurfaceAt(0.3),
-    );
+    final linkStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
+          decoration: TextDecoration.underline,
+          decorationColor: AppColors.of(context).faint,
+        );
 
     return Column(
       children: [
@@ -367,42 +294,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
           icon: Icon(Icons.logout_rounded, size: 16, color: colors.error),
           label: Text(
             l10n.signOut,
-            style: TextStyle(fontSize: 13, color: colors.error),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.error),
           ),
         ),
       ],
-    );
-  }
-}
-
-class _GlassCard extends StatelessWidget {
-  final Widget child;
-
-  const _GlassCard({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.all(28),
-          decoration: BoxDecoration(
-            color: colors.onSurfaceAt(0.05),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: colors.onSurfaceAt(0.08)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.3),
-                blurRadius: 30,
-              ),
-            ],
-          ),
-          child: child,
-        ),
-      ),
     );
   }
 }

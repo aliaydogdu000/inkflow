@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/section_label.dart';
 import '../../../core/widgets/stat_card.dart';
 import '../../settings/bloc/studio_bloc.dart';
 import '../bloc/reports_bloc.dart';
@@ -48,7 +49,7 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
       builder: (context, state) {
         if (state is ReportsLoading || state is ReportsInitial) {
           return Center(
-              child: CircularProgressIndicator(color: colors.secondary));
+              child: CircularProgressIndicator());
         }
         if (state is ReportsError) {
           return Center(
@@ -57,7 +58,7 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
               children: [
                 Text(state.message,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: colors.error)),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.error)),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () =>
@@ -120,7 +121,7 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
               children: [
                 Expanded(
                   child: StatCard(
-                    accent: colors.primary,
+                    accent: colors.onSurface,
                     title: l10n.reportsOccupancy,
                     value: '%${(loaded.occupancyRate * 100).toStringAsFixed(0)}',
                     subtitle:
@@ -131,7 +132,7 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: StatCard(
-                    accent: const Color(0xFF9575CD),
+                    accent: AppColors.of(context).info,
                     title: l10n.reportsNoShowRate,
                     value: loaded.noShowRate == null
                         ? '—'
@@ -184,15 +185,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Text(
-      title,
-      style: TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
-        color: colors.onSurface,
-      ),
-    );
+    return SectionLabel(title);
   }
 }
 
@@ -213,9 +206,9 @@ class _RevenueTrendChart extends StatelessWidget {
       height: 200,
       padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
       decoration: BoxDecoration(
-        color: colors.onSurfaceAt(0.04),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.onSurfaceAt(0.06)),
+        color: AppColors.of(context).card,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.of(context).line),
       ),
       child: BarChart(
         BarChartData(
@@ -223,18 +216,18 @@ class _RevenueTrendChart extends StatelessWidget {
           maxY: maxTotal == 0 ? 1 : maxTotal * 1.2,
           barTouchData: BarTouchData(
             touchTooltipData: BarTouchTooltipData(
+              getTooltipColor: (_) => colors.primary,
               getTooltipItem: (group, groupIndex, rod, rodIndex) =>
                   BarTooltipItem(
                 compactFormatter.format(rod.toY),
-                TextStyle(
-                    color: colors.onSurface, fontWeight: FontWeight.bold),
+                Theme.of(context).textTheme.labelLarge!.copyWith(color: colors.onPrimary),
               ),
             ),
           ),
           gridData: FlGridData(
             drawVerticalLine: false,
             getDrawingHorizontalLine: (value) =>
-                FlLine(color: colors.onSurfaceAt(0.06), strokeWidth: 1),
+                FlLine(color: AppColors.of(context).line, strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
@@ -256,8 +249,7 @@ class _RevenueTrendChart extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
                       DateFormat.MMM(locale).format(data[index].month),
-                      style: TextStyle(
-                          fontSize: 11, color: colors.onSurfaceAt(0.5)),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   );
                 },
@@ -274,7 +266,7 @@ class _RevenueTrendChart extends StatelessWidget {
                     width: 22,
                     borderRadius:
                         const BorderRadius.vertical(top: Radius.circular(6)),
-                    color: colors.secondary,
+                    color: colors.onSurface,
                   ),
                 ],
               ),
@@ -303,9 +295,9 @@ class _DailyCountsChart extends StatelessWidget {
       height: 160,
       padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
       decoration: BoxDecoration(
-        color: colors.onSurfaceAt(0.04),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.onSurfaceAt(0.06)),
+        color: AppColors.of(context).card,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.of(context).line),
       ),
       child: BarChart(
         BarChartData(
@@ -313,18 +305,18 @@ class _DailyCountsChart extends StatelessWidget {
           maxY: (maxCount == 0 ? 1 : maxCount) * 1.2,
           barTouchData: BarTouchData(
             touchTooltipData: BarTouchTooltipData(
+              getTooltipColor: (_) => colors.primary,
               getTooltipItem: (group, groupIndex, rod, rodIndex) =>
                   BarTooltipItem(
                 rod.toY.toInt().toString(),
-                TextStyle(
-                    color: colors.onSurface, fontWeight: FontWeight.bold),
+                Theme.of(context).textTheme.labelLarge!.copyWith(color: colors.onPrimary),
               ),
             ),
           ),
           gridData: FlGridData(
             drawVerticalLine: false,
             getDrawingHorizontalLine: (value) =>
-                FlLine(color: colors.onSurfaceAt(0.06), strokeWidth: 1),
+                FlLine(color: AppColors.of(context).line, strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
@@ -355,8 +347,7 @@ class _DailyCountsChart extends StatelessWidget {
                       monthlyBuckets
                           ? DateFormat.MMM(locale).format(bucket)
                           : bucket.day.toString(),
-                      style: TextStyle(
-                          fontSize: 10, color: colors.onSurfaceAt(0.5)),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   );
                 },
@@ -373,7 +364,7 @@ class _DailyCountsChart extends StatelessWidget {
                     width: monthlyBuckets ? 22 : 8,
                     borderRadius:
                         const BorderRadius.vertical(top: Radius.circular(4)),
-                    color: colors.primary,
+                    color: AppColors.of(context).outlineStrong,
                   ),
                 ],
               ),
@@ -400,31 +391,30 @@ class _InkUsageRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
     final swatch = _parseHex(usage.ink.hexColor);
 
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: colors.onSurfaceAt(0.04),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.onSurfaceAt(0.06)),
+        color: AppColors.of(context).card,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.of(context).line),
       ),
       child: Row(
         children: [
           if (swatch != null)
             Container(
-              width: 20,
-              height: 20,
+              width: 28,
+              height: 28,
               decoration: BoxDecoration(
                 color: swatch,
-                shape: BoxShape.circle,
-                border: Border.all(color: colors.onSurfaceAt(0.2)),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                border: Border.all(color: AppColors.of(context).line),
               ),
             )
           else
             Icon(Icons.water_drop_outlined,
-                size: 20, color: colors.onSurfaceAt(0.4)),
+                size: 20, color: AppColors.of(context).muted),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -433,28 +423,19 @@ class _InkUsageRow extends StatelessWidget {
                 Text(
                   usage.ink.itemName,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
                 if (usage.ink.brand != null && usage.ink.brand!.isNotEmpty)
                   Text(
                     usage.ink.brand!,
-                    style: TextStyle(
-                        color: colors.onSurfaceAt(0.5), fontSize: 12),
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
               ],
             ),
           ),
           Text(
             l10n.reportsUsageCount(usage.count),
-            style: TextStyle(
-              color: colors.secondary,
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-            ),
+            style: Theme.of(context).textTheme.titleSmall,
           ),
         ],
       ),
@@ -469,17 +450,17 @@ class _EmptyHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final appColors = AppColors.of(context);
     return Container(
       padding: const EdgeInsets.all(24),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: colors.onSurfaceAt(0.03),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: appColors.line),
       ),
       child: Text(
         text,
-        style: TextStyle(color: colors.onSurfaceAt(0.4)),
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: appColors.muted),
       ),
     );
   }

@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
-
-/// Gradient stat card shared by the Reports Overview and Home Dashboard
-/// screens — same visual language (accent-tinted gradient, big number,
-/// optional subtitle).
+/// Stat card shared by the Reports Overview and Payments screens: hairline
+/// card, small label with an [accent] dot, big number, optional subtitle.
 class StatCard extends StatelessWidget {
   final Color accent;
   final String title;
@@ -23,56 +20,48 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: EdgeInsets.all(compact ? 16 : 24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            accent.withValues(alpha: 0.15),
-            accent.withValues(alpha: 0.05),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: accent.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        children: [
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: compact ? 12 : 14,
-              fontWeight: FontWeight.bold,
-              color: colors.onSurfaceAt(0.7),
-              letterSpacing: 1.1,
+    final textTheme = Theme.of(context).textTheme;
+    return Card(
+      child: Padding(
+        padding: EdgeInsets.all(compact ? 16 : 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall,
+                  ),
+                ),
+              ],
             ),
-          ),
-          SizedBox(height: compact ? 8 : 12),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              style: TextStyle(
-                fontSize: compact ? 26 : 36,
-                fontWeight: FontWeight.w900,
-                color: colors.onSurface,
-                letterSpacing: -0.5,
+            SizedBox(height: compact ? 10 : 14),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: compact ? textTheme.headlineSmall : textTheme.displaySmall,
               ),
             ),
-          ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              subtitle!,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11, color: colors.onSurfaceAt(0.5)),
-            ),
+            if (subtitle != null) ...[
+              const SizedBox(height: 4),
+              Text(subtitle!, style: textTheme.bodySmall),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 }
+

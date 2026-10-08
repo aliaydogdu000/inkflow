@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/picker_field.dart';
+import '../../../core/widgets/status_pill.dart';
 import '../../../data/models/inventory_model.dart';
 import '../bloc/inventory_bloc.dart';
 import '../../../l10n/app_localizations.dart';
@@ -53,24 +55,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Container(
-          height: 48,
-          decoration: BoxDecoration(
-            color: colors.onSurfaceAt(0.05),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: colors.onSurfaceAt(0.1)),
-          ),
+        title: SizedBox(
+          height: 46,
           child: TextField(
             controller: _searchController,
             onChanged: _onSearchChanged,
-            style: TextStyle(color: colors.onSurface),
             decoration: InputDecoration(
               hintText: l10n.searchInventory,
-              hintStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-              prefixIcon: Icon(Icons.search, color: colors.onSurfaceAt(0.54)),
-              border: InputBorder.none,
+              prefixIcon: const Icon(Icons.search),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             ),
           ),
@@ -80,14 +72,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
         builder: (context, state) {
           if (state is InventoryLoading) {
             return Center(
-              child: CircularProgressIndicator(color: colors.primary),
+              child: CircularProgressIndicator(),
             );
           } else if (state is InventoryError) {
             debugPrint('InventoryError: ${state.message}');
             return Center(
               child: Text(
                 state.message,
-                style: TextStyle(color: colors.error),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.error),
               ),
             );
           } else if (state is InventoryLoaded) {
@@ -96,7 +88,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
               return Center(
                 child: Text(
                   l10n.noInksInInventory,
-                  style: TextStyle(color: colors.onSurfaceAt(0.4)),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.of(context).muted),
                 ),
               );
             }
@@ -104,9 +96,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
             return ListView.separated(
               // Bottom inset clears the FAB so the last card isn't hidden
               // behind it.
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
               itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 return _InkCard(item: items[index]);
               },
@@ -118,12 +110,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'inventory_fab',
         onPressed: _showAddInkModal,
-        backgroundColor: colors.primary,
-        icon: Icon(Icons.add, color: colors.onPrimary),
-        label: Text(
-          l10n.addInk,
-          style: TextStyle(color: colors.onPrimary, fontWeight: FontWeight.bold),
-        ),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.addInk),
       ),
     );
   }
@@ -137,7 +125,6 @@ class _InkCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
 
     // Determine expiration status
     bool isExpired = false;
@@ -153,135 +140,102 @@ class _InkCard extends StatelessWidget {
       }
     }
 
-    Color hexColor = Colors.grey;
+    final appColors = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    Color? swatch;
     if (item.hexColor != null && item.hexColor!.length >= 6) {
       try {
-        hexColor = Color(int.parse(item.hexColor!.replaceAll('#', '0xFF')));
+        swatch = Color(int.parse(item.hexColor!.replaceAll('#', '0xFF')));
       } catch (_) {}
     }
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.onSurfaceAt(0.04),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.onSurfaceAt(0.06)),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 4, 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Mürekkebin rengi: kayıtlı değilse boş bir karo.
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: swatch ?? appColors.tile,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(color: appColors.line),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item.itemName, style: textTheme.titleMedium),
+                  if (item.brand != null && item.brand!.isNotEmpty)
+                    Text(item.brand!, style: textTheme.bodySmall),
+                  if (isExpired || isExpiringSoon) ...[
+                    const SizedBox(height: 8),
+                    StatusPill(
+                      label: isExpired ? l10n.inkExpiredBadge : l10n.inkExpiringBadge,
+                      color: isExpired ? appColors.danger : appColors.warning,
+                      icon: Icons.warning_amber_rounded,
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  // Satırlar kaydırılıyor, kesilmiyor: geri çağırmada aranan
+                  // şey lot numarasının ve tarihin tamamı.
+                  _InkFact(
+                    label: l10n.lotNumber,
+                    value: item.lotNumber ?? l10n.notSpecified,
+                  ),
+                  const SizedBox(height: 4),
+                  _InkFact(
+                    label: l10n.expirationDate,
+                    value: item.expirationDate != null
+                        ? DateFormat.yMMMd(Localizations.localeOf(context).toString())
+                            .format(item.expirationDate!)
+                        : l10n.notSpecified,
+                    valueColor: isExpired ? appColors.danger : null,
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              icon: Icon(Icons.delete_outline, size: 20, color: appColors.faint),
+              onPressed: () {
+                if (item.id != null) {
+                  context.read<InventoryBloc>().add(DeleteInventoryItem(item.id!));
+                }
+              },
+            ),
+          ],
+        ),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    );
+  }
+}
+
+/// "Etiket   değer" line on an ink card. Wraps instead of truncating.
+class _InkFact extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  const _InkFact({required this.label, required this.value, this.valueColor});
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Text.rich(
+      TextSpan(
         children: [
-          // Color Indicator
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: hexColor,
-              shape: BoxShape.circle,
-              border: Border.all(color: colors.onSurfaceAt(0.24), width: 2),
+          TextSpan(text: '$label  ', style: textTheme.bodySmall),
+          TextSpan(
+            text: value,
+            style: textTheme.bodySmall?.copyWith(
+              color: valueColor ?? Theme.of(context).colorScheme.onSurface,
+              fontWeight: FontWeight.w500,
             ),
-          ),
-          const SizedBox(width: 16),
-          // Info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        "${item.brand ?? ''} - ${item.itemName}",
-                        style: TextStyle(
-                          color: colors.onSurface,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                    if (isExpired || isExpiringSoon)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: isExpired
-                              ? colors.error.withValues(alpha: 0.15)
-                              : const Color(0xFFFFB74D).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: isExpired
-                                ? colors.error.withValues(alpha: 0.5)
-                                : const Color(0xFFFFB74D).withValues(alpha: 0.5),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.warning_amber_rounded,
-                              size: 14,
-                              color: isExpired ? colors.error : const Color(0xFFFFB74D),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              isExpired ? l10n.inkExpiredBadge : l10n.inkExpiringBadge,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: isExpired ? colors.error : const Color(0xFFFFB74D),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(Icons.numbers, size: 14, color: colors.onSurfaceAt(0.54)),
-                    const SizedBox(width: 4),
-                    // Esnek: lot numarası ve etiketi birlikte uzun ve sabit
-                    // genişlikteyken dar telefonda satırı taşırıyordu.
-                    // Kesilmiyor, kaydırılıyor: geri çağırmada aranan şey
-                    // lot numarasının tamamı.
-                    Expanded(
-                      child: Text(
-                        "${l10n.lotNumber}: ${item.lotNumber ?? l10n.notSpecified}",
-                        style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 13),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Icon(Icons.date_range, size: 14, color: colors.onSurfaceAt(0.54)),
-                    const SizedBox(width: 4),
-                    // Satır kaydırılıyor, kesilmiyor: dar ekranda "…" tam
-                    // da asıl bilgi olan tarihi yutuyordu.
-                    Expanded(
-                      child: Text(
-                        "${l10n.expirationDate}: ${item.expirationDate != null ? DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(item.expirationDate!) : l10n.notSpecified}",
-                        style: TextStyle(
-                          color: isExpired ? colors.error : colors.onSurfaceAt(0.7),
-                          fontSize: 13,
-                          fontWeight: isExpired ? FontWeight.bold : FontWeight.normal,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          // Delete button
-          IconButton(
-            icon: Icon(Icons.delete_outline, color: colors.onSurfaceAt(0.54)),
-            onPressed: () {
-              if (item.id != null) {
-                context.read<InventoryBloc>().add(DeleteInventoryItem(item.id!));
-              }
-            },
           ),
         ],
       ),
@@ -363,7 +317,7 @@ class _AddInkFormState extends State<_AddInkForm> {
     return Container(
       decoration: BoxDecoration(
         color: colors.surfaceContainerHighest,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + keyboardSpace),
       child: Form(
@@ -375,7 +329,7 @@ class _AddInkFormState extends State<_AddInkForm> {
             children: [
               Text(
                 l10n.addInk,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.onSurface),
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 24),
               // Brand & Name
@@ -384,13 +338,8 @@ class _AddInkFormState extends State<_AddInkForm> {
                   Expanded(
                     child: TextFormField(
                       controller: _brandController,
-                      style: TextStyle(color: colors.onSurface),
                       decoration: InputDecoration(
                         labelText: l10n.brand,
-                        labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                        filled: true,
-                        fillColor: colors.onSurfaceAt(0.05),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       ),
                       validator: (v) => v == null || v.isEmpty ? '*' : null,
                     ),
@@ -399,13 +348,8 @@ class _AddInkFormState extends State<_AddInkForm> {
                   Expanded(
                     child: TextFormField(
                       controller: _nameController,
-                      style: TextStyle(color: colors.onSurface),
                       decoration: InputDecoration(
                         labelText: l10n.itemName,
-                        labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                        filled: true,
-                        fillColor: colors.onSurfaceAt(0.05),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       ),
                       validator: (v) => v == null || v.isEmpty ? '*' : null,
                     ),
@@ -420,13 +364,8 @@ class _AddInkFormState extends State<_AddInkForm> {
                     flex: 2,
                     child: TextFormField(
                       controller: _lotController,
-                      style: TextStyle(color: colors.onSurface),
                       decoration: InputDecoration(
                         labelText: l10n.lotNumber,
-                        labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                        filled: true,
-                        fillColor: colors.onSurfaceAt(0.05),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       ),
                       validator: (v) => v == null || v.isEmpty ? '*' : null,
                     ),
@@ -436,13 +375,8 @@ class _AddInkFormState extends State<_AddInkForm> {
                     flex: 1,
                     child: TextFormField(
                       controller: _hexController,
-                      style: TextStyle(color: colors.onSurface),
                       decoration: InputDecoration(
                         labelText: l10n.hexColor,
-                        labelStyle: TextStyle(color: colors.onSurfaceAt(0.5)),
-                        filled: true,
-                        fillColor: colors.onSurfaceAt(0.05),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       ),
                     ),
                   ),
@@ -450,31 +384,14 @@ class _AddInkFormState extends State<_AddInkForm> {
               ),
               const SizedBox(height: 16),
               // Expiration Date
-              InkWell(
+              PickerField(
                 onTap: _pickDate,
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                  decoration: BoxDecoration(
-                    color: colors.onSurfaceAt(0.05),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.date_range, color: colors.onSurfaceAt(0.54)),
-                      const SizedBox(width: 12),
-                      Text(
-                        _selectedExpirationDate == null
-                            ? l10n.expirationDate
-                            : DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(_selectedExpirationDate!),
-                        style: TextStyle(
-                          color: _selectedExpirationDate == null ? colors.onSurfaceAt(0.5) : colors.onSurface,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                icon: Icons.date_range,
+                placeholder: l10n.expirationDate,
+                value: _selectedExpirationDate == null
+                    ? null
+                    : DateFormat.yMMMd(Localizations.localeOf(context).toString())
+                        .format(_selectedExpirationDate!),
               ),
               const SizedBox(height: 32),
               Row(
@@ -482,19 +399,14 @@ class _AddInkFormState extends State<_AddInkForm> {
                   Expanded(
                     child: TextButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l10n.cancel, style: TextStyle(color: colors.onSurfaceAt(0.7))),
+                      child: Text(l10n.cancel),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: colors.primary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
                       onPressed: _submit,
-                      child: Text(l10n.save, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      child: Text(l10n.save),
                     ),
                   ),
                 ],
