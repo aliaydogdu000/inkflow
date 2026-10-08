@@ -1186,4 +1186,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dayClosingDeleteConfirm =>
       'Delete this closing? You can close the day again afterwards.';
+
+  @override
+  String get appointmentEdit => 'Edit appointment';
+
+  @override
+  String get appointmentUpdated => 'Appointment updated';
+
+  @override
+  String get appointmentDate => 'Date';
 }

@@ -448,5 +448,8 @@
   "dayClosingAlreadyClosed": "This day was closed at {time}.",
   "@dayClosingAlreadyClosed": {"placeholders": {"time": {"type": "String"}}},
   "dayClosingDelete": "Delete closing",
-  "dayClosingDeleteConfirm": "Delete this closing? You can close the day again afterwards."
+  "dayClosingDeleteConfirm": "Delete this closing? You can close the day again afterwards.",
+  "appointmentEdit": "Edit appointment",
+  "appointmentUpdated": "Appointment updated",
+  "appointmentDate": "Date"
 }

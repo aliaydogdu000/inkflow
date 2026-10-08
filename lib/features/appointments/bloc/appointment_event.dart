@@ -54,6 +54,17 @@ class UpdateAppointmentStatus extends AppointmentEvent {
   List<Object?> get props => [id, status];
 }
 
+/// Saves an edited appointment (date, time, artist, customer, service,
+/// duration, price, notes). Status and photo have their own events.
+class UpdateAppointment extends AppointmentEvent {
+  final AppointmentModel appointment;
+
+  const UpdateAppointment(this.appointment);
+
+  @override
+  List<Object?> get props => [appointment];
+}
+
 class UpdateAppointmentDuration extends AppointmentEvent {
   final String id;
 

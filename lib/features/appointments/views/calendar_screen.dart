@@ -147,6 +147,28 @@ Future<bool> confirmAppointmentConflicts(
   return confirmed ?? false;
 }
 
+/// Randevu formunu açar: [initial] verilirse o randevuyu düzenler, yoksa
+/// [date] gününe yeni randevu ekler.
+void showAppointmentForm(
+  BuildContext context, {
+  required DateTime date,
+  AppointmentModel? initial,
+}) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: context.read<AppointmentBloc>()),
+        BlocProvider.value(value: context.read<CustomerBloc>()),
+        BlocProvider.value(value: context.read<StaffBloc>()),
+      ],
+      child: _AddAppointmentForm(selectedDate: date, initial: initial),
+    ),
+  );
+}
+
 /// Kayıtlı bir randevunun süresini değiştirir; yeni süre çakışma yaratıyorsa
 /// aynı uyarıyı gösterir.
 Future<void> changeAppointmentDuration(
@@ -243,21 +265,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     context.read<AppointmentBloc>().add(LoadAppointments(focusedDay));
   }
 
-  void _showAddAppointmentModal() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: context.read<AppointmentBloc>()),
-          BlocProvider.value(value: context.read<CustomerBloc>()),
-          BlocProvider.value(value: context.read<StaffBloc>()),
-        ],
-        child: _AddAppointmentForm(selectedDate: _selectedDay),
-      ),
-    );
-  }
+  void _showAddAppointmentModal() =>
+      showAppointmentForm(context, date: _selectedDay);
 
   @override
   Widget build(BuildContext context) {
@@ -1026,6 +1035,9 @@ class _AppointmentCard extends StatelessWidget {
                 }
               } else if (value == 'take_payment') {
                 _showTakePayment(context);
+              } else if (value == 'edit') {
+                showAppointmentForm(context,
+                    date: appointment.appointmentDate, initial: appointment);
               } else if (value == 'change_duration') {
                 changeAppointmentDuration(context, appointment);
               } else if (value == 'change_photo') {
@@ -1058,6 +1070,11 @@ class _AppointmentCard extends StatelessWidget {
               }
             },
             itemBuilder: (BuildContext context) => [
+              PopupMenuItem(
+                value: 'edit',
+                child: Text(l10n.appointmentEdit),
+              ),
+              const PopupMenuDivider(),
               PopupMenuItem(
                 value: 'confirmed',
                 child: _statusMenuLabel(context, l10n.statusConfirmed, 'confirmed'),
@@ -1136,7 +1153,10 @@ class _AppointmentCard extends StatelessWidget {
 class _AddAppointmentForm extends StatefulWidget {
   final DateTime selectedDate;
 
-  const _AddAppointmentForm({required this.selectedDate});
+  /// Düzenlenen randevu; null ise yeni randevu ekleniyor.
+  final AppointmentModel? initial;
+
+  const _AddAppointmentForm({required this.selectedDate, this.initial});
 
   @override
   State<_AddAppointmentForm> createState() => _AddAppointmentFormState();
@@ -1160,12 +1180,34 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   int? _durationMinutes;
   bool _durationTouched = false;
 
+  late DateTime _date;
   TimeOfDay? _selectedTime;
   Uint8List? _photoBytes;
+
+  bool get _isEdit => widget.initial != null;
 
   @override
   void initState() {
     super.initState();
+    final initial = widget.initial;
+    _date = initial?.appointmentDate ?? widget.selectedDate;
+    if (initial != null) {
+      _selectedCustomerId = initial.customerId;
+      _selectedArtistId = initial.artistId;
+      _selectedServiceId = initial.serviceId;
+      _selectedTime = TimeOfDay.fromDateTime(initial.appointmentDate);
+      _durationMinutes = initial.durationMinutes;
+      // Kayıtlı süre ve tutar kullanıcının kararıdır: düzenlemede hizmet
+      // değiştirilince ezilmemeli.
+      _durationTouched = initial.durationMinutes != null;
+      final price = initial.price;
+      if (price != null) {
+        _priceController.text = price == price.roundToDouble()
+            ? price.toStringAsFixed(0)
+            : price.toStringAsFixed(2);
+      }
+      _notesController.text = initial.notes ?? '';
+    }
     // Ensure customers are loaded
     context.read<CustomerBloc>().add(const LoadCustomers());
     context.read<ServiceBloc>().add(const LoadServices());
@@ -1184,13 +1226,23 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
     // light/dark preference instead of being locked to one mode.
     final picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.now(),
+      initialTime: _selectedTime ?? TimeOfDay.now(),
     );
     if (picked != null) {
       setState(() {
         _selectedTime = picked;
       });
     }
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(DateTime.now().year - 2),
+      lastDate: DateTime(DateTime.now().year + 2),
+    );
+    if (picked != null) setState(() => _date = picked);
   }
 
   Future<void> _submit() async {
@@ -1211,14 +1263,19 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
 
     if (_formKey.currentState?.validate() ?? false) {
       final appointmentDateTime = DateTime(
-        widget.selectedDate.year,
-        widget.selectedDate.month,
-        widget.selectedDate.day,
+        _date.year,
+        _date.month,
+        _date.day,
         _selectedTime!.hour,
         _selectedTime!.minute,
       );
 
+      final initial = widget.initial;
       final newAppointment = AppointmentModel(
+        // Düzenlemede kimlik, durum ve form dışı alanlar korunur.
+        id: initial?.id,
+        studioId: initial?.studioId,
+        photoPath: initial?.photoPath,
         customerId: _selectedCustomerId!,
         artistId: _selectedArtistId,
         appointmentDate: appointmentDateTime,
@@ -1230,7 +1287,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
         price: double.tryParse(
           _priceController.text.trim().replaceAll(',', '.'),
         ),
-        status: 'pending',
+        status: initial?.status ?? 'pending',
       );
 
       // Uyarı, engel değil: aynı sanatçıya bilerek üst üste kısa iş
@@ -1241,6 +1298,15 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
         return;
       }
       if (!mounted) return;
+
+      if (_isEdit) {
+        context.read<AppointmentBloc>().add(UpdateAppointment(newAppointment));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.appointmentUpdated), backgroundColor: colors.primary),
+        );
+        Navigator.of(context).pop();
+        return;
+      }
 
       context
           .read<AppointmentBloc>()
@@ -1280,7 +1346,10 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-            Text(l10n.addAppointment, style: Theme.of(context).textTheme.headlineSmall),
+            Text(
+              _isEdit ? l10n.appointmentEdit : l10n.addAppointment,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
             const SizedBox(height: 24),
             // Customer Dropdown
             BlocBuilder<CustomerBloc, CustomerState>(
@@ -1337,6 +1406,16 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
               },
             ),
             const SizedBox(height: 16),
+            // Tarih: düzenlemede erteleme bunun için; eklemede takvimde
+            // seçili gün gelir ama buradan da değiştirilebilir.
+            PickerField(
+              onTap: _pickDate,
+              icon: Icons.calendar_today_outlined,
+              placeholder: l10n.appointmentDate,
+              value: DateFormat.yMMMMEEEEd(Localizations.localeOf(context).toString())
+                  .format(_date),
+            ),
+            const SizedBox(height: 16),
             // Time Selector
             PickerField(
               onTap: _pickTime,
@@ -1376,8 +1455,9 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
               }),
             ),
             const SizedBox(height: 16),
-            // Tattoo photo (optional)
-            PickerField(
+            // Tattoo photo (optional) — yalnız eklerken; kayıtlı randevuda
+            // menüdeki "Fotoğrafı değiştir" var.
+            if (!_isEdit) PickerField(
               onTap: () async {
                 final bytes = await pickTattooPhoto(context);
                 if (bytes != null) setState(() => _photoBytes = bytes);

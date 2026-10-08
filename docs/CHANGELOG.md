@@ -5,6 +5,22 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Randevu düzenleme ve erteleme
+
+İkinci rakip listesinin ilk maddesi. Randevu kartı menüsünün başına
+"Randevuyu düzenle": ekleme formu aynı randevuyla dolu açılır (müşteri,
+sanatçı, tarih, saat, süre, hizmet, tutar, not). Forma **tarih** seçici
+eklendi — erteleme bunun için; eklemede takvimde seçili gün gelir.
+Düzenlemede fotoğraf alanı yok (menüdeki "Fotoğrafı değiştir" var);
+kayıtlı süre ve tutar hizmet değişiminde ezilmez. Çakışma uyarısı aynı
+kuralla çalışır, randevu kendisiyle çakışmaz.
+
+`AppointmentRepository.updateAppointment` boş alanları da gönderir:
+tutarı silmek veritabanında da siler (toJson null'ları atlıyordu).
+Kayıttan sonra ay yeniden yüklenir; erteleme randevuyu başka aya
+taşıyabilir. Saat değişince hatırlatma damgaları dünkü tetikleyiciyle
+sıfırlanır. DB değişikliği yok. Testler: form testine düzenleme grubu (2).
+
 ## 2026-10-09 — get_vault_secret yalnız service_role'e
 
 Supabase güvenlik denetimi dev'de `get_vault_secret`'ın (Vault'tan gizli

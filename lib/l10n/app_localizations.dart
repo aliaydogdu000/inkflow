@@ -2305,6 +2305,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this closing? You can close the day again afterwards.'**
   String get dayClosingDeleteConfirm;
+
+  /// No description provided for @appointmentEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit appointment'**
+  String get appointmentEdit;
+
+  /// No description provided for @appointmentUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment updated'**
+  String get appointmentUpdated;
+
+  /// No description provided for @appointmentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get appointmentDate;
 }
 
 class _AppLocalizationsDelegate

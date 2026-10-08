@@ -44,6 +44,13 @@ class _FakeAppointmentRepository extends AppointmentRepository {
 
   final List<AppointmentModel> appointments;
   final List<(String, int?)> durationUpdates = [];
+  final List<AppointmentModel> updates = [];
+
+  @override
+  Future<AppointmentModel> updateAppointment(AppointmentModel appointment) async {
+    updates.add(appointment);
+    return appointment;
+  }
 
   @override
   Future<List<AppointmentModel>> fetchAppointments(
@@ -296,6 +303,64 @@ void main() {
       await tester.tap(find.text('İptal'));
       await tester.pumpAndSettle();
       expect(repo.durationUpdates, isEmpty);
+    });
+  });
+
+  group('editing a saved appointment', () {
+    final now = DateTime.now();
+    final saved = AppointmentModel(
+      id: 'x',
+      customerId: 'c1',
+      appointmentDate: DateTime(now.year, now.month, now.day, 15, 30),
+      durationMinutes: 120,
+      status: 'confirmed',
+      price: 4000,
+      notes: 'Ön kol',
+      photoPath: 'appointments/p.jpg',
+      customer: const CustomerModel(id: 'c1', name: 'Ayşe Nur Karaahmetoğlu'),
+    );
+
+    Future<void> openEdit(WidgetTester tester) async {
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Randevuyu düzenle'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('opens prefilled', (tester) async {
+      await tester.pumpWidget(_wrap(_FakeAppointmentRepository([saved])));
+      await tester.pumpAndSettle();
+      await openEdit(tester);
+
+      expectNoOverflow(tester);
+      expect(find.text('Randevuyu düzenle'), findsWidgets);
+      expect(_priceText(tester), '4000');
+      expect(find.text('2 sa'), findsOneWidget);
+      expect(find.text('15:30'), findsWidgets);
+      // The photo is changed from the card menu, not here.
+      expect(find.byIcon(Icons.add_a_photo_outlined), findsNothing);
+    });
+
+    testWidgets('saves edits and keeps id, status and photo', (tester) async {
+      final repo = _FakeAppointmentRepository([saved]);
+      await tester.pumpWidget(_wrap(repo));
+      await tester.pumpAndSettle();
+      await openEdit(tester);
+
+      // Clearing the price must clear it, not leave the old 4000.
+      await tester.enterText(_priceField(), '');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(ElevatedButton).last);
+      await tester.tap(find.byType(ElevatedButton).last);
+      await tester.pumpAndSettle();
+
+      final u = repo.updates.single;
+      expect(u.id, 'x');
+      expect(u.status, 'confirmed');
+      expect(u.photoPath, 'appointments/p.jpg');
+      expect(u.price, isNull);
+      expect(u.durationMinutes, 120);
+      expect(u.appointmentDate, saved.appointmentDate);
     });
   });
 }

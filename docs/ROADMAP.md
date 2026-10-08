@@ -301,8 +301,10 @@ TestFlight 1.0.0 (12). Açık: prod geçmişinde yerelde karşılığı olmayan
 İlk beş madde bittikten sonra rakiplerde olup bizde olmayanlardan çıkan
 ikinci liste. Sıra Ali'nin kararı.
 
-1. [ ] **Randevu düzenleme / erteleme** — tarih, saat, sanatçı, müşteri,
-   hizmet, süre, tutar, not. Bugün yalnız durum/süre/fotoğraf değişiyor.
+1. [x] **Randevu düzenleme / erteleme** — kart menüsünde "Randevuyu
+   düzenle": ekleme formu dolu açılır; tarih, saat, sanatçı, müşteri,
+   hizmet, süre, tutar, not. Çakışma uyarısı aynı; saat değişince
+   hatırlatmalar DB'de sıfırlanır. DB değişikliği yok.
 2. [ ] **Stok adedi + minimum stok uyarısı** (Mia).
 3. [ ] **CSV dışa aktarma** — ödemeler, giderler, hakediş (Mia).
 4. [ ] **Hakediş tipleri: sabit / prim / komisyon** (tattooappy).

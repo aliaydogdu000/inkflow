@@ -416,5 +416,8 @@
   "dayClosingNote": "Not (isteğe bağlı)",
   "dayClosingAlreadyClosed": "Bu gün {time} saatinde kapatıldı.",
   "dayClosingDelete": "Kapanışı sil",
-  "dayClosingDeleteConfirm": "Bu kapanış silinsin mi? Günü sonra yeniden kapatabilirsiniz."
+  "dayClosingDeleteConfirm": "Bu kapanış silinsin mi? Günü sonra yeniden kapatabilirsiniz.",
+  "appointmentEdit": "Randevuyu düzenle",
+  "appointmentUpdated": "Randevu güncellendi",
+  "appointmentDate": "Tarih"
 }

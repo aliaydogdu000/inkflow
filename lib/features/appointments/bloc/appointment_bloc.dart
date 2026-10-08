@@ -19,6 +19,7 @@ class AppointmentBloc extends Bloc<AppointmentEvent, AppointmentState> {
     on<UpdateAppointmentPhoto>(_onUpdateAppointmentPhoto);
     on<UpdateAppointmentStatus>(_onUpdateAppointmentStatus);
     on<UpdateAppointmentDuration>(_onUpdateAppointmentDuration);
+    on<UpdateAppointment>(_onUpdateAppointment);
     on<DeleteAppointment>(_onDeleteAppointment);
     on<LinkInksToAppointment>(_onLinkInksToAppointment);
   }
@@ -84,6 +85,29 @@ class AppointmentBloc extends Bloc<AppointmentEvent, AppointmentState> {
           return a.id == event.id ? updated : a;
         }).toList();
         emit(AppointmentLoaded(updatedList, currentState.focusedDay));
+      } catch (e) {
+        emit(AppointmentError(e.toString()));
+        emit(currentState);
+      }
+    }
+  }
+
+  Future<void> _onUpdateAppointment(
+    UpdateAppointment event,
+    Emitter<AppointmentState> emit,
+  ) async {
+    final currentState = state;
+    if (currentState is AppointmentLoaded) {
+      emit(const AppointmentLoading());
+      try {
+        await _repository.updateAppointment(event.appointment);
+        // Reloaded rather than patched: a reschedule can move the
+        // appointment out of the loaded month.
+        final appointments = await _repository.fetchAppointments(
+          DateTime(currentState.focusedDay.year, currentState.focusedDay.month, 1),
+          DateTime(currentState.focusedDay.year, currentState.focusedDay.month + 1, 0, 23, 59, 59),
+        );
+        emit(AppointmentLoaded(appointments, currentState.focusedDay));
       } catch (e) {
         emit(AppointmentError(e.toString()));
         emit(currentState);

@@ -76,6 +76,28 @@ class AppointmentRepository {
     return AppointmentModel.fromJson(response);
   }
 
+  /// Saves the editable fields of an existing appointment. Unlike toJson,
+  /// nulls are sent: clearing the artist, service, price or duration in the
+  /// edit form has to clear it in the database too.
+  Future<AppointmentModel> updateAppointment(AppointmentModel appointment) async {
+    final response = await _client
+        .from('appointments')
+        .update({
+          'customer_id': appointment.customerId,
+          'artist_id': appointment.artistId,
+          'appointment_date': appointment.appointmentDate.toUtc().toIso8601String(),
+          'duration_minutes': appointment.durationMinutes,
+          'service_id': appointment.serviceId,
+          'price': appointment.price,
+          'notes': appointment.notes,
+        })
+        .eq('id', appointment.id!)
+        .select('*, customers(*), consent_forms(*), appointment_inks(inventory(*)), payments(*)')
+        .single();
+
+    return AppointmentModel.fromJson(response);
+  }
+
   /// Sets or clears the planned duration. Null means "not set".
   Future<AppointmentModel> updateAppointmentDuration(
     String id,

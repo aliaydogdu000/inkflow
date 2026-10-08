@@ -1185,4 +1185,13 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get dayClosingDeleteConfirm =>
       'Bu kapanış silinsin mi? Günü sonra yeniden kapatabilirsiniz.';
+
+  @override
+  String get appointmentEdit => 'Randevuyu düzenle';
+
+  @override
+  String get appointmentUpdated => 'Randevu güncellendi';
+
+  @override
+  String get appointmentDate => 'Tarih';
 }
