@@ -524,5 +524,20 @@
   "auditSystem": "System",
   "auditUnknownUser": "Former staff",
   "paymentDeleteConfirm": "Delete this payment? The deletion shows in the activity log.",
-  "paymentDeleted": "Payment deleted."
+  "paymentDeleted": "Payment deleted.",
+  "inventoryCategoryProduct": "Retail",
+  "inventorySalePrice": "Sale price",
+  "productSell": "Sell product",
+  "productSaleTitle": "Product sale",
+  "productSaleProduct": "Product",
+  "productSaleOther": "Other (type it)",
+  "productSaleName": "Product name",
+  "productSaleUnitPrice": "Unit price",
+  "productSaleTotal": "Total",
+  "productSaleSaved": "Sale recorded.",
+  "productSaleInStock": "{count} in stock",
+  "@productSaleInStock": {"placeholders": {"count": {"type": "int"}}},
+  "reportsProductSalesIncluded": "Includes {amount} of product sales",
+  "@reportsProductSalesIncluded": {"placeholders": {"amount": {"type": "String"}}},
+  "exportColumnProduct": "Product"
 }

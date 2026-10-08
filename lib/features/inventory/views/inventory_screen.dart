@@ -8,6 +8,7 @@ import '../../../core/widgets/picker_field.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../data/models/inventory_model.dart';
 import '../bloc/inventory_bloc.dart';
+import '../../finance/views/product_sale_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 
 class InventoryScreen extends StatefulWidget {
@@ -18,7 +19,7 @@ class InventoryScreen extends StatefulWidget {
 }
 
 /// List filter above the inventory: by category, or everything running low.
-enum _InventoryFilter { all, ink, supply, low }
+enum _InventoryFilter { all, ink, supply, product, low }
 
 class _InventoryScreenState extends State<InventoryScreen> {
   final _searchController = TextEditingController();
@@ -100,6 +101,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   return i.category == InventoryCategory.ink;
                 case _InventoryFilter.supply:
                   return i.category == InventoryCategory.supply;
+                case _InventoryFilter.product:
+                  return i.category == InventoryCategory.product;
                 case _InventoryFilter.low:
                   return isLow(i);
               }
@@ -125,6 +128,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       chip(_InventoryFilter.all, l10n.inventoryFilterAll),
                       chip(_InventoryFilter.ink, l10n.inventoryCategoryInk),
                       chip(_InventoryFilter.supply, l10n.inventoryCategorySupply),
+                      chip(_InventoryFilter.product, l10n.inventoryCategoryProduct),
                       chip(_InventoryFilter.low, l10n.inventoryFilterLow(lowCount)),
                     ],
                   ),
@@ -214,10 +218,13 @@ class _InkCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(color: appColors.line),
               ),
-              child: item.category == InventoryCategory.supply
-                  ? Icon(Icons.inventory_2_outlined,
-                      size: 20, color: appColors.muted)
-                  : null,
+              child: switch (item.category) {
+                InventoryCategory.supply => Icon(Icons.inventory_2_outlined,
+                    size: 20, color: appColors.muted),
+                InventoryCategory.product => Icon(Icons.shopping_bag_outlined,
+                    size: 20, color: appColors.muted),
+                InventoryCategory.ink => null,
+              },
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -279,6 +286,29 @@ class _InkCard extends StatelessWidget {
                           : l10n.notSpecified,
                       valueColor: isExpired ? appColors.danger : null,
                     ),
+                  if (item.category == InventoryCategory.product) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: item.salePrice == null
+                              ? const SizedBox.shrink()
+                              : _InkFact(
+                                  label: l10n.inventorySalePrice,
+                                  value: NumberFormat.currency(
+                                    locale: Localizations.localeOf(context).toString(),
+                                    symbol: '',
+                                  ).format(item.salePrice).trim(),
+                                ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => showProductSaleSheet(context, product: item),
+                          icon: const Icon(Icons.point_of_sale_outlined, size: 18),
+                          label: Text(l10n.productSell),
+                        ),
+                      ],
+                    ),
+                  ],
                   if (item.quantity != null) ...[
                     // Lot/SKT satırları gösterildiyse araya boşluk; sarf
                     // malzemede üstteki 10'luk boşluk yeterli.
@@ -414,6 +444,7 @@ class _AddInkFormState extends State<_AddInkForm> {
   final _hexController = TextEditingController(text: '#000000');
   final _quantityController = TextEditingController();
   final _minQuantityController = TextEditingController();
+  final _salePriceController = TextEditingController();
   InventoryCategory _category = InventoryCategory.ink;
   DateTime? _selectedExpirationDate;
 
@@ -427,6 +458,7 @@ class _AddInkFormState extends State<_AddInkForm> {
     _hexController.dispose();
     _quantityController.dispose();
     _minQuantityController.dispose();
+    _salePriceController.dispose();
     super.dispose();
   }
 
@@ -469,6 +501,10 @@ class _AddInkFormState extends State<_AddInkForm> {
         expirationDate: _selectedExpirationDate,
         quantity: int.tryParse(_quantityController.text.trim()),
         minQuantity: int.tryParse(_minQuantityController.text.trim()),
+        salePrice: _category == InventoryCategory.product
+            ? double.tryParse(
+                _salePriceController.text.trim().replaceAll(',', '.'))
+            : null,
       );
 
       context.read<InventoryBloc>().add(AddInventoryItem(newInk));
@@ -510,7 +546,11 @@ class _AddInkFormState extends State<_AddInkForm> {
                     ),
                     ButtonSegment(
                       value: InventoryCategory.supply,
-                      label: Text(l10n.inventoryCategorySupply),
+                      label: FittedBox(child: Text(l10n.inventoryCategorySupply)),
+                    ),
+                    ButtonSegment(
+                      value: InventoryCategory.product,
+                      label: FittedBox(child: Text(l10n.inventoryCategoryProduct)),
                     ),
                   ],
                   selected: {_category},
@@ -611,6 +651,18 @@ class _AddInkFormState extends State<_AddInkForm> {
                   ),
                 ],
               ),
+              if (_category == InventoryCategory.product) ...[
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _salePriceController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  decoration: InputDecoration(labelText: l10n.inventorySalePrice),
+                ),
+              ],
               const SizedBox(height: 6),
               Text(
                 l10n.inventoryStockHint,

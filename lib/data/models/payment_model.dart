@@ -11,6 +11,14 @@ class PaymentModel extends Equatable {
   final DateTime? paymentDate;
   final DateTime? createdAt;
 
+  /// Over-the-counter sale: what was sold and how many. A sale has no
+  /// appointment, so it never counts towards an artist's earnings.
+  final String? productId;
+  final String? productName;
+  final int? quantity;
+
+  bool get isProductSale => productName != null;
+
   const PaymentModel({
     this.id,
     this.studioId,
@@ -21,6 +29,9 @@ class PaymentModel extends Equatable {
     this.paymentMethod,
     this.paymentDate,
     this.createdAt,
+    this.productId,
+    this.productName,
+    this.quantity,
   });
 
   factory PaymentModel.fromJson(Map<String, dynamic> json) {
@@ -38,6 +49,9 @@ class PaymentModel extends Equatable {
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : null,
+      productId: json['product_id'] as String?,
+      productName: json['product_name'] as String?,
+      quantity: json['quantity'] as int?,
     );
   }
 
@@ -53,6 +67,9 @@ class PaymentModel extends Equatable {
     if (paymentMethod != null) data['payment_method'] = paymentMethod;
     if (paymentDate != null) data['payment_date'] = paymentDate!.toUtc().toIso8601String();
     if (createdAt != null) data['created_at'] = createdAt!.toUtc().toIso8601String();
+    if (productId != null) data['product_id'] = productId;
+    if (productName != null) data['product_name'] = productName;
+    if (quantity != null) data['quantity'] = quantity;
     return data;
   }
 
@@ -91,5 +108,8 @@ class PaymentModel extends Equatable {
         paymentMethod,
         paymentDate,
         createdAt,
+        productId,
+        productName,
+        quantity,
       ];
 }

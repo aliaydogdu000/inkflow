@@ -1413,4 +1413,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentDeleted => 'Payment deleted.';
+
+  @override
+  String get inventoryCategoryProduct => 'Retail';
+
+  @override
+  String get inventorySalePrice => 'Sale price';
+
+  @override
+  String get productSell => 'Sell product';
+
+  @override
+  String get productSaleTitle => 'Product sale';
+
+  @override
+  String get productSaleProduct => 'Product';
+
+  @override
+  String get productSaleOther => 'Other (type it)';
+
+  @override
+  String get productSaleName => 'Product name';
+
+  @override
+  String get productSaleUnitPrice => 'Unit price';
+
+  @override
+  String get productSaleTotal => 'Total';
+
+  @override
+  String get productSaleSaved => 'Sale recorded.';
+
+  @override
+  String productSaleInStock(int count) {
+    return '$count in stock';
+  }
+
+  @override
+  String reportsProductSalesIncluded(String amount) {
+    return 'Includes $amount of product sales';
+  }
+
+  @override
+  String get exportColumnProduct => 'Product';
 }

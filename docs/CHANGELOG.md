@@ -5,6 +5,27 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Ürün satışı (randevusuz satış ve cirosu)
+
+İkinci rakip listesinin yedinci maddesi.
+
+- **Envanter:** üçüncü kategori **Satış ürünü** (bakım kremi, film) ve
+  isteğe bağlı satış fiyatı; filtre çipi. Ürün kartında "Ürün sat".
+- **Satış formu** (Envanter kartından ya da Kasa → Ödemeler → "Ürün sat"):
+  ürün (stoktaki adetle) ya da "Diğer" ile serbest ad, birim fiyat (ürünün
+  fiyatı dolar), adet, ödeme yöntemi, canlı toplam.
+- **Veri modeli:** satış ayrı tablo değil, bir **ödeme satırı**
+  (`appointment_id` boş; `product_id`, `product_name`, `quantity`). Böylece
+  ciro, yöntem dökümü, gün sonu, CSV ve denetim izi satışları değişiklik
+  olmadan kapsıyor; randevusuz olduğu için hakedişe girmiyor.
+- **Stok:** `payments` üzerinde tetikleyici satış adedini envanterden
+  düşer, satış silinirse geri ekler; adedi takip edilmeyen ürüne dokunmaz.
+- Ödemeler listesinde satış "Bakım kremi ×2" olarak; Özet'te ciro kartının
+  altında "₺X ürün satışı dahil"; CSV ödemelerine "Ürün" sütunu.
+
+DB: `20261009140000_product_sales.sql`, yalnız dev'e uygulandı. Testler:
+`product_sale_test.dart` (4).
+
 ## 2026-10-09 — Değişmez denetim izi ve ödeme silme
 
 İkinci rakip listesinin altıncı maddesi. `payments_update` ve

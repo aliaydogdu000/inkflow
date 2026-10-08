@@ -111,6 +111,10 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
               accent: colors.secondary,
               title: l10n.reportsPeriodRevenue,
               value: formatter.format(loaded.periodRevenue),
+              subtitle: loaded.periodProductRevenue > 0
+                  ? l10n.reportsProductSalesIncluded(
+                      formatter.format(loaded.periodProductRevenue))
+                  : null,
             ),
             const SizedBox(height: 12),
             SizedBox(

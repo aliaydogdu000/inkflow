@@ -7,14 +7,21 @@ enum InventoryCategory {
   ink('ink'),
 
   /// Needles, gloves, film and the like: lot and expiry are optional.
-  supply('supply');
+  supply('supply'),
+
+  /// Sold to customers over the counter (aftercare cream, film); has a
+  /// sale price, and a sale takes it out of stock.
+  product('product');
 
   const InventoryCategory(this.dbValue);
 
   final String dbValue;
 
-  static InventoryCategory fromDbValue(String? value) =>
-      value == 'supply' ? supply : ink;
+  static InventoryCategory fromDbValue(String? value) => switch (value) {
+        'supply' => supply,
+        'product' => product,
+        _ => ink,
+      };
 }
 
 /// Stock level of an item whose quantity is tracked.
@@ -39,6 +46,9 @@ class InventoryModel extends Equatable {
   /// "Running low" threshold. Null = no warning.
   final int? minQuantity;
 
+  /// Default unit price when sold (products only).
+  final double? salePrice;
+
   const InventoryModel({
     this.id,
     this.studioId,
@@ -53,6 +63,7 @@ class InventoryModel extends Equatable {
     this.category = InventoryCategory.ink,
     this.quantity,
     this.minQuantity,
+    this.salePrice,
   });
 
   /// Null when the quantity is not tracked. Low means at or below the
@@ -87,6 +98,7 @@ class InventoryModel extends Equatable {
       category: InventoryCategory.fromDbValue(json['category'] as String?),
       quantity: json['quantity'] as int?,
       minQuantity: json['min_quantity'] as int?,
+      salePrice: (json['sale_price'] as num?)?.toDouble(),
     );
   }
 
@@ -98,6 +110,7 @@ class InventoryModel extends Equatable {
       // Sent even when null, so an edit can stop tracking the quantity.
       'quantity': quantity,
       'min_quantity': minQuantity,
+      'sale_price': salePrice,
     };
     if (id != null) data['id'] = id;
     if (studioId != null) data['studio_id'] = studioId;
@@ -131,6 +144,7 @@ class InventoryModel extends Equatable {
     InventoryCategory? category,
     int? quantity,
     int? minQuantity,
+    double? salePrice,
   }) {
     return InventoryModel(
       id: id ?? this.id,
@@ -146,6 +160,7 @@ class InventoryModel extends Equatable {
       category: category ?? this.category,
       quantity: quantity ?? this.quantity,
       minQuantity: minQuantity ?? this.minQuantity,
+      salePrice: salePrice ?? this.salePrice,
     );
   }
 
@@ -164,5 +179,6 @@ class InventoryModel extends Equatable {
         category,
         quantity,
         minQuantity,
+        salePrice,
       ];
 }

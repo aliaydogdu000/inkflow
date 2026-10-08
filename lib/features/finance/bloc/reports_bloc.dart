@@ -137,6 +137,9 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
     final periodExpenses = _expenses
         .where((e) => inPeriod(e.expenseDate))
         .fold<double>(0, (sum, e) => sum + e.amount);
+    final periodProductRevenue = _payments
+        .where((p) => p.isProductSale && inPeriod(p.paymentDate))
+        .fold<double>(0, (sum, p) => sum + p.amount);
     final periodPayouts = _payouts
         .where((p) => inPeriod(p.paidAt))
         .fold<double>(0, (sum, p) => sum + p.amount);
@@ -199,6 +202,7 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
       monthlyRevenue: monthlyRevenue,
       periodRevenue: periodRevenue,
       periodExpenses: periodExpenses,
+      periodProductRevenue: periodProductRevenue,
       periodPayouts: periodPayouts,
       busyDays: busyDayKeys.length,
       openDays: openDays,

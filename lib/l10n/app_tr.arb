@@ -485,5 +485,18 @@
   "auditSystem": "Sistem",
   "auditUnknownUser": "Eski personel",
   "paymentDeleteConfirm": "Bu ödeme silinsin mi? Silme işlemi kayıt geçmişinde görünür.",
-  "paymentDeleted": "Ödeme silindi."
+  "paymentDeleted": "Ödeme silindi.",
+  "inventoryCategoryProduct": "Satış ürünü",
+  "inventorySalePrice": "Satış fiyatı",
+  "productSell": "Ürün sat",
+  "productSaleTitle": "Ürün satışı",
+  "productSaleProduct": "Ürün",
+  "productSaleOther": "Diğer (elle yaz)",
+  "productSaleName": "Ürün adı",
+  "productSaleUnitPrice": "Birim fiyat",
+  "productSaleTotal": "Toplam",
+  "productSaleSaved": "Satış kaydedildi.",
+  "productSaleInStock": "Stokta {count}",
+  "reportsProductSalesIncluded": "{amount} ürün satışı dahil",
+  "exportColumnProduct": "Ürün"
 }

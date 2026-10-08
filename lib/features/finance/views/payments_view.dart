@@ -12,6 +12,7 @@ import '../../../data/models/payment_model.dart';
 import '../../settings/bloc/studio_bloc.dart';
 import '../bloc/payment_bloc.dart';
 import 'day_closing_widgets.dart';
+import 'product_sale_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// The original Finance body (monthly revenue card + payment history list),
@@ -88,12 +89,26 @@ class _PaymentsViewState extends State<PaymentsView> {
                 child: DayClosingCard(formatter: formatter),
               ),
               const SizedBox(height: 20),
-              // Payment History Title
+              // Payment History Title + over-the-counter sale
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: SectionLabel(l10n.paymentHistory),
+                padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
+                child: Row(
+                  children: [
+                    // Scales down rather than overflowing next to the
+                    // button on a narrow phone.
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: SectionLabel(l10n.paymentHistory),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => showProductSaleSheet(context),
+                      icon: const Icon(Icons.point_of_sale_outlined, size: 18),
+                      label: Text(l10n.productSell),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 4),
@@ -277,10 +292,19 @@ class _PaymentCard extends StatelessWidget {
                     runSpacing: 4,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      StatusPill(
-                        label: typeText,
-                        color: isDeposit ? appColors.warning : appColors.success,
-                      ),
+                      if (payment.isProductSale)
+                        StatusPill(
+                          label: payment.quantity != null && payment.quantity! > 1
+                              ? '${payment.productName} ×${payment.quantity}'
+                              : payment.productName!,
+                          color: appColors.info,
+                          icon: Icons.shopping_bag_outlined,
+                        )
+                      else
+                        StatusPill(
+                          label: typeText,
+                          color: isDeposit ? appColors.warning : appColors.success,
+                        ),
                       Text(methodText, style: textTheme.bodySmall),
                     ],
                   ),

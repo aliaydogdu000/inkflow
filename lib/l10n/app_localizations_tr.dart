@@ -1412,4 +1412,47 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paymentDeleted => 'Ödeme silindi.';
+
+  @override
+  String get inventoryCategoryProduct => 'Satış ürünü';
+
+  @override
+  String get inventorySalePrice => 'Satış fiyatı';
+
+  @override
+  String get productSell => 'Ürün sat';
+
+  @override
+  String get productSaleTitle => 'Ürün satışı';
+
+  @override
+  String get productSaleProduct => 'Ürün';
+
+  @override
+  String get productSaleOther => 'Diğer (elle yaz)';
+
+  @override
+  String get productSaleName => 'Ürün adı';
+
+  @override
+  String get productSaleUnitPrice => 'Birim fiyat';
+
+  @override
+  String get productSaleTotal => 'Toplam';
+
+  @override
+  String get productSaleSaved => 'Satış kaydedildi.';
+
+  @override
+  String productSaleInStock(int count) {
+    return 'Stokta $count';
+  }
+
+  @override
+  String reportsProductSalesIncluded(String amount) {
+    return '$amount ürün satışı dahil';
+  }
+
+  @override
+  String get exportColumnProduct => 'Ürün';
 }

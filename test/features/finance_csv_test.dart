@@ -43,9 +43,9 @@ void main() {
     ], {'c1': 'Ayşe Öztürk', 'c2': 'Çağrı Işık'});
 
     expect(lines(csv), [
-      'Tarih;Müşteri;Miktar;Ödeme Türü;Ödeme Yöntemi',
-      '2026-10-02;Ayşe Öztürk;1500,00;Tam Ödeme;Kredi Kartı',
-      '2026-10-09;Çağrı Işık;500,50;Kaparo;Havale / EFT',
+      'Tarih;Müşteri;Miktar;Ödeme Türü;Ödeme Yöntemi;Ürün',
+      '2026-10-02;Ayşe Öztürk;1500,00;Tam Ödeme;Kredi Kartı;',
+      '2026-10-09;Çağrı Işık;500,50;Kaparo;Havale / EFT;',
     ]);
   });
 

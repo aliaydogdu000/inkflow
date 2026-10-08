@@ -49,6 +49,9 @@ class ReportsLoaded extends ReportsState {
   // Period-scoped aggregates (recomputed on period change from cached raw data)
   final double periodRevenue;
   final double periodExpenses;
+
+  /// The part of [periodRevenue] that came from over-the-counter sales.
+  final double periodProductRevenue;
   final double periodPayouts;
   final int busyDays;
   final int openDays;
@@ -61,6 +64,7 @@ class ReportsLoaded extends ReportsState {
     required this.monthlyRevenue,
     required this.periodRevenue,
     this.periodExpenses = 0,
+    this.periodProductRevenue = 0,
     this.periodPayouts = 0,
     required this.busyDays,
     required this.openDays,
@@ -80,6 +84,7 @@ class ReportsLoaded extends ReportsState {
         monthlyRevenue,
         periodRevenue,
         periodExpenses,
+        periodProductRevenue,
         periodPayouts,
         busyDays,
         openDays,

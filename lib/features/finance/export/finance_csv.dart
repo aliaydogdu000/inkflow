@@ -67,6 +67,7 @@ class FinanceCsv {
         l10n.amount,
         l10n.paymentType,
         l10n.paymentMethod,
+        l10n.exportColumnProduct,
       ],
       for (final p in sorted)
         [
@@ -77,6 +78,11 @@ class FinanceCsv {
           PaymentMethod.fromDbValue(p.paymentMethod)?.localize(l10n) ??
               p.paymentMethod ??
               '',
+          p.isProductSale
+              ? (p.quantity != null && p.quantity! > 1
+                  ? '${p.productName} ×${p.quantity}'
+                  : p.productName!)
+              : '',
         ],
     ]);
   }

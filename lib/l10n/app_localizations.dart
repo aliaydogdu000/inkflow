@@ -2719,6 +2719,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment deleted.'**
   String get paymentDeleted;
+
+  /// No description provided for @inventoryCategoryProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail'**
+  String get inventoryCategoryProduct;
+
+  /// No description provided for @inventorySalePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale price'**
+  String get inventorySalePrice;
+
+  /// No description provided for @productSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell product'**
+  String get productSell;
+
+  /// No description provided for @productSaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product sale'**
+  String get productSaleTitle;
+
+  /// No description provided for @productSaleProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get productSaleProduct;
+
+  /// No description provided for @productSaleOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other (type it)'**
+  String get productSaleOther;
+
+  /// No description provided for @productSaleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name'**
+  String get productSaleName;
+
+  /// No description provided for @productSaleUnitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get productSaleUnitPrice;
+
+  /// No description provided for @productSaleTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get productSaleTotal;
+
+  /// No description provided for @productSaleSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale recorded.'**
+  String get productSaleSaved;
+
+  /// No description provided for @productSaleInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in stock'**
+  String productSaleInStock(int count);
+
+  /// No description provided for @reportsProductSalesIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {amount} of product sales'**
+  String reportsProductSalesIncluded(String amount);
+
+  /// No description provided for @exportColumnProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get exportColumnProduct;
 }
 
 class _AppLocalizationsDelegate

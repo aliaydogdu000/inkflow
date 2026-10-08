@@ -330,7 +330,12 @@ ikinci liste. Sıra Ali'nin kararı.
    değişiklik / silme tetikleyiciyle `audit_log`'a; API'den yazılamaz,
    yalnız sahip okur. Kasa → "Kayıt geçmişi"; ödeme kartında silme.
    Migration: `20261009130000_audit_log.sql`.
-7. [ ] **Ürün satışı** — randevusuz satış ve cirosu (tattooappy).
+7. [x] **Ürün satışı** (kod + dev DB; prod migration bekliyor). Envanterde
+   "Satış ürünü" kategorisi + satış fiyatı; Envanter kartında ve Kasa →
+   Ödemeler'de "Ürün sat". Satış bir ödeme satırı (randevusuz, hakedişe
+   girmez); stok tetikleyiciyle düşer, silinince geri gelir. Özet'te
+   ürün cirosu, CSV'de "Ürün" sütunu. Migration:
+   `20261009140000_product_sales.sql`.
 8. [ ] **Saat bloklu gün görünümü** — süreler artık var (Mia).
 9. [ ] **Piercing ve dövme silme modülleri** — 2026-10-08'de "peşine
    düşülmez" denmişti; Ali 2026-10-09'da listeye aldı.
