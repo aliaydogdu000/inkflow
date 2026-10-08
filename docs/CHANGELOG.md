@@ -5,6 +5,20 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — get_vault_secret yalnız service_role'e
+
+Supabase güvenlik denetimi dev'de `get_vault_secret`'ın (Vault'tan gizli
+anahtar döndüren SECURITY DEFINER fonksiyon) `anon` ve `authenticated`
+tarafından çağrılabildiğini gösterdi: publishable anahtarı olan herkes
+`/rest/v1/rpc/get_vault_secret` ile Vault'u okuyabilirdi. Neden: dev
+`supabase/baseline/schema.sql`'den kuruldu ve baseline yalnız PUBLIC'ten
+revoke ediyordu; prod'u kuran `20260703114220` ise anon/authenticated'dan
+da revoke etmişti. Dev Vault'u boş olduğu için sızan bir şey yok.
+
+`20261009090000_lock_get_vault_secret.sql` yetkiyi yeniden yalnız
+`service_role`'e bırakıyor (idempotent). Dev'e uygulandı ve doğrulandı;
+prod'a `supabase db push` ile gidecek.
+
 ## 2026-10-09 — Migration geçmişi prod ile eşlendi
 
 `supabase db push`'u tıkayan uyuşmazlık çözüldü: 24 Eylül'de MCP ile
