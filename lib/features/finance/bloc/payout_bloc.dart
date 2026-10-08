@@ -49,6 +49,7 @@ class PayoutBloc extends Bloc<PayoutEvent, PayoutState> {
           .where((r) =>
               !r.artist.isOwner ||
               r.earnings.collected != 0 ||
+              r.earnings.salary != 0 ||
               r.earnings.balance != 0)
           .toList();
       emit(PayoutLoaded(month: month, rows: rows));

@@ -25,7 +25,7 @@ class StaffBloc extends Bloc<StaffEvent, StaffState> {
     on<InviteArtist>(_onInviteArtist);
     on<UpdateWorkingHours>(_onUpdateWorkingHours);
     on<UpdateArtistRole>(_onUpdateArtistRole);
-    on<UpdateArtistCommission>(_onUpdateArtistCommission);
+    on<UpdateArtistPay>(_onUpdateArtistPay);
     on<RemoveArtist>(_onRemoveArtist);
   }
 
@@ -115,14 +115,23 @@ class StaffBloc extends Bloc<StaffEvent, StaffState> {
     }
   }
 
-  Future<void> _onUpdateArtistCommission(
-    UpdateArtistCommission event,
+  Future<void> _onUpdateArtistPay(
+    UpdateArtistPay event,
     Emitter<StaffState> emit,
   ) async {
     final currentState = state;
+    final before = _allArtists.where((a) => a.id == event.id).firstOrNull;
     emit(const StaffLoading());
     try {
-      await _repository.updateCommission(event.id, event.rate);
+      // Only what changed is written: a new salary row each save would
+      // clutter the history for nothing.
+      if (before == null || before.commissionRate != event.rate) {
+        await _repository.updateCommission(event.id, event.rate);
+      }
+      if (before == null || (before.monthlySalary ?? 0) != event.salary) {
+        // From this month, full month (decision 2026-10-09).
+        await _repository.setSalary(event.id, event.salary, DateTime.now());
+      }
       _allArtists = await _repository.fetchArtists();
       emit(_loadedState());
     } catch (e) {

@@ -46,14 +46,21 @@ class UpdateArtistRole extends StaffEvent {
   List<Object?> get props => [id, role];
 }
 
-class UpdateArtistCommission extends StaffEvent {
+/// Saves how an artist is paid: commission rate and monthly fixed pay. A
+/// fixed-only artist has rate 0; a commission-only one salary 0.
+class UpdateArtistPay extends StaffEvent {
   final String id;
   final double rate;
+  final double salary;
 
-  const UpdateArtistCommission({required this.id, required this.rate});
+  const UpdateArtistPay({
+    required this.id,
+    required this.rate,
+    required this.salary,
+  });
 
   @override
-  List<Object?> get props => [id, rate];
+  List<Object?> get props => [id, rate, salary];
 }
 
 class RemoveArtist extends StaffEvent {

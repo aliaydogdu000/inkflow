@@ -5,6 +5,32 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Hakediş tipleri: komisyon, sabit, sabit + prim
+
+İkinci rakip listesinin dördüncü maddesi. Kararlar (Ali): "primli" =
+aylık sabit + o ayın tahsilatından yüzde; sabit her ayın başında o ayın
+tamamı için yazılır (kıst yok).
+
+- **Tip ayrı tutulmuyor**, iki sayıdan çıkıyor: komisyon = yalnız yüzde,
+  sabit = yalnız aylık tutar (yüzde 0), sabit + prim = ikisi.
+- **Personel → Hakediş ayarı** (eski "Komisyon"): tip seçici, aylık sabit,
+  komisyon/prim oranı. Yalnız değişen yazılıyor; sabit "bu aydan
+  itibaren" geçerli.
+- **Sabit geçmişi** `artist_salaries`'te ay ay (geçerli olduğu ilk ay +
+  tutar); maaş değişince geçmiş aylar kaymıyor. Okuma yalnız sahip,
+  yazma yalnız `set_artist_salary` RPC'siyle (komisyondaki gibi, sanatçı
+  kendi maaşını yazamaz).
+- **`artist_earnings`** yeniden oluşturuldu: `salary` sütunu; `earned` ve
+  bakiye artık sabiti de içeriyor. Ay sınırı: istemci yerel gece yarısını
+  UTC olarak gönderiyor, fonksiyon +14 saatle yerel aya düşürüyor
+  (İstanbul, New York ve 6 aylık pencere dev'de saf sorguyla doğrulandı).
+- Hakediş kartında etiket ("Sabit ₺20.000 + %20") ve "Hakedişe ₺X sabit
+  dahil"; CSV'ye "Sabit" sütunu.
+
+DB: `20261009110000_artist_salaries.sql`, yalnız dev'e uygulandı. **Prod'a
+uygulanmadan bu kodla build çıkmamalı:** personel listesi
+`artist_salaries`'i birlikte çekiyor. Testler: `artist_pay_test.dart` (6).
+
 ## 2026-10-09 — CSV dışa aktarma (muhasebeci dökümü)
 
 İkinci rakip listesinin üçüncü maddesi. Kasa ekranının üst çubuğunda

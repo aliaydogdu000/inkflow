@@ -314,7 +314,10 @@ ikinci liste. Sıra Ali'nin kararı.
 3. [x] **CSV dışa aktarma** — Kasa üst çubuğunda "Dışa aktar": ay seçilir,
    ödemeler / giderler / hakediş sistem paylaşım sayfasıyla CSV olarak
    gönderilir. TR'de `;` + virgüllü ondalık + BOM (Türkçe Excel). DB yok.
-4. [ ] **Hakediş tipleri: sabit / prim / komisyon** (tattooappy).
+4. [x] **Hakediş tipleri: sabit / sabit + prim / komisyon** (kod + dev DB;
+   prod migration bekliyor). Personel → "Hakediş ayarı"; tip oran ve
+   aylık sabitten çıkıyor. Sabit her ayın başında tam ay yazılır, geçmişi
+   `artist_salaries`'te. Migration: `20261009110000_artist_salaries.sql`.
 5. [ ] **Değişiklik talebi akışı** — sanatçı ister, sahip onaylar (tattooappy).
 6. [ ] **Değişmez denetim izi** — ödemelerde kim neyi sildi/değiştirdi (Mia).
 7. [ ] **Ürün satışı** — randevusuz satış ve cirosu (tattooappy).

@@ -6,6 +6,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/grouped_tile.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/utils/turkish_case.dart';
+import '../../../core/utils/pay_label.dart';
+import '../../../core/enums/app_currency.dart';
+import '../../settings/bloc/studio_bloc.dart';
+import 'package:intl/intl.dart';
 import '../../../data/models/artist_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../bloc/staff_bloc.dart';
@@ -366,16 +370,16 @@ class _ArtistActionsSheet extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
 
-    final rate = await showDialog<double>(
+    final result = await showDialog<(double, double)>(
       context: context,
-      builder: (_) => _CommissionDialog(artist: artist),
+      builder: (_) => _PayDialog(artist: artist),
     );
 
-    if (rate == null || artist.id == null) return;
-    bloc.add(UpdateArtistCommission(id: artist.id!, rate: rate));
+    if (result == null || artist.id == null) return;
+    bloc.add(UpdateArtistPay(id: artist.id!, rate: result.$1, salary: result.$2));
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.staffCommissionUpdated)));
+      ..showSnackBar(SnackBar(content: Text(l10n.staffPayUpdated)));
   }
 
   Future<void> _changeRole(BuildContext context) async {
@@ -493,10 +497,10 @@ class _ArtistActionsSheet extends StatelessWidget {
             // kontrolü yapıyor, bu yalnızca arayüz tarafı.
             if (isOwner)
               ListTile(
-                leading: Icon(Icons.percent_rounded, color: colors.primary),
-                title: Text(l10n.staffSetCommission),
+                leading: Icon(Icons.handshake_outlined, color: colors.primary),
+                title: Text(l10n.staffSetPay),
                 subtitle: Text(
-                  '${l10n.staffCommission}: %${artist.commissionRate.toStringAsFixed(0)}',
+                  payLabel(artist, l10n, _wholeMoney(context)),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 onTap: () => _editCommission(context),
@@ -753,39 +757,59 @@ class _WorkingHoursDialogState extends State<_WorkingHoursDialog> {
   }
 }
 
-class _CommissionDialog extends StatefulWidget {
+/// Pay settings: type (commission / fixed / fixed + bonus), the rate and
+/// the monthly fixed amount. Pops with (rate, salary); a fixed-only artist
+/// gets rate 0, a commission-only one salary 0.
+class _PayDialog extends StatefulWidget {
   final ArtistModel artist;
 
-  const _CommissionDialog({required this.artist});
+  const _PayDialog({required this.artist});
 
   @override
-  State<_CommissionDialog> createState() => _CommissionDialogState();
+  State<_PayDialog> createState() => _PayDialogState();
 }
 
-class _CommissionDialogState extends State<_CommissionDialog> {
+class _PayDialogState extends State<_PayDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _controller;
+  late PayType _type;
+  late final TextEditingController _rate;
+  late final TextEditingController _salary;
 
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(
+    _type = widget.artist.payType;
+    _rate = TextEditingController(
       text: widget.artist.commissionRate.toStringAsFixed(0),
+    );
+    final salary = widget.artist.monthlySalary ?? 0;
+    _salary = TextEditingController(
+      text: salary == 0 ? '' : salary.toStringAsFixed(0),
     );
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _rate.dispose();
+    _salary.dispose();
     super.dispose();
   }
 
-  double? _parse() {
-    // Virgüllü giriş Türkçe klavyenin varsayılanı.
-    final raw = _controller.text.trim().replaceAll(',', '.');
-    final value = double.tryParse(raw);
-    if (value == null || value < 0 || value > 100) return null;
-    return value;
+  bool get _hasRate => _type != PayType.fixed;
+  bool get _hasSalary => _type != PayType.commission;
+
+  // Virgüllü giriş Türkçe klavyenin varsayılanı.
+  double? _parseRate() {
+    final v = double.tryParse(_rate.text.trim().replaceAll(',', '.'));
+    if (v == null || v < 0 || v > 100) return null;
+    return v;
+  }
+
+  double? _parseSalary() {
+    final v = double.tryParse(
+        _salary.text.trim().replaceAll('.', '').replaceAll(',', '.'));
+    if (v == null || v <= 0) return null;
+    return v;
   }
 
   @override
@@ -793,22 +817,75 @@ class _CommissionDialogState extends State<_CommissionDialog> {
     final l10n = AppLocalizations.of(context)!;
 
     return AlertDialog(
-      title: Text(l10n.staffSetCommission),
+      title: Text(l10n.staffSetPay),
       content: Form(
         key: _formKey,
-        child: TextFormField(
-          controller: _controller,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-          ],
-          decoration: InputDecoration(
-            labelText: l10n.staffCommissionRate,
-            suffixText: '%',
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SegmentedButton<PayType>(
+                segments: [
+                  ButtonSegment(
+                    value: PayType.commission,
+                    label: FittedBox(child: Text(l10n.payTypeCommission)),
+                  ),
+                  ButtonSegment(
+                    value: PayType.fixed,
+                    label: FittedBox(child: Text(l10n.payTypeFixed)),
+                  ),
+                  ButtonSegment(
+                    value: PayType.fixedPlusCommission,
+                    label: FittedBox(child: Text(l10n.payTypeFixedPlus)),
+                  ),
+                ],
+                selected: {_type},
+                showSelectedIcon: false,
+                onSelectionChanged: (s) => setState(() => _type = s.first),
+              ),
+              if (_hasSalary) ...[
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _salary,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  decoration: InputDecoration(labelText: l10n.staffMonthlySalary),
+                  validator: (_) =>
+                      _parseSalary() == null ? l10n.validationSalaryInvalid : null,
+                ),
+              ],
+              if (_hasRate) ...[
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _rate,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: _type == PayType.commission
+                        ? l10n.staffCommissionRate
+                        : l10n.staffBonusRate,
+                    suffixText: '%',
+                  ),
+                  validator: (_) =>
+                      _parseRate() == null ? l10n.validationCommissionInvalid : null,
+                ),
+              ],
+              if (_hasSalary) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.staffPayFromThisMonth,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ],
           ),
-          validator: (_) =>
-              _parse() == null ? l10n.validationCommissionInvalid : null,
         ),
       ),
       actions: [
@@ -819,11 +896,25 @@ class _CommissionDialogState extends State<_CommissionDialog> {
         TextButton(
           onPressed: () {
             if (!(_formKey.currentState?.validate() ?? false)) return;
-            Navigator.of(context).pop(_parse());
+            Navigator.of(context).pop((
+              _hasRate ? _parseRate()! : 0.0,
+              _hasSalary ? _parseSalary()! : 0.0,
+            ));
           },
           child: Text(l10n.save),
         ),
       ],
     );
   }
+}
+/// Studio currency without decimals, for pay labels ("Sabit ₺20.000").
+NumberFormat _wholeMoney(BuildContext context) {
+  final state = context.read<StudioBloc>().state;
+  final currency =
+      state is StudioLoaded ? state.studio.currency : AppCurrency.tryLira;
+  return NumberFormat.currency(
+    locale: currency.formatLocale,
+    symbol: currency.symbol,
+    decimalDigits: 0,
+  );
 }

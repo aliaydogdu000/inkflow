@@ -45,12 +45,14 @@ class PayoutModel extends Equatable {
 ///
 /// [collected], [earned] and [paid] cover the requested period; [balance] is
 /// all-time earned minus all-time paid — what the studio still owes.
+/// [earned] includes [salary], the fixed monthly part for the period.
 class ArtistEarnings extends Equatable {
   final String artistId;
   final double collected;
   final double earned;
   final double paid;
   final double balance;
+  final double salary;
 
   const ArtistEarnings({
     required this.artistId,
@@ -58,6 +60,7 @@ class ArtistEarnings extends Equatable {
     this.earned = 0,
     this.paid = 0,
     this.balance = 0,
+    this.salary = 0,
   });
 
   factory ArtistEarnings.fromJson(Map<String, dynamic> json) {
@@ -68,9 +71,10 @@ class ArtistEarnings extends Equatable {
       earned: n('earned'),
       paid: n('paid'),
       balance: n('balance'),
+      salary: n('salary'),
     );
   }
 
   @override
-  List<Object?> get props => [artistId, collected, earned, paid, balance];
+  List<Object?> get props => [artistId, collected, earned, paid, balance, salary];
 }

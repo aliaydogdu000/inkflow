@@ -2461,6 +2461,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export failed: {error}'**
   String exportFailed(String error);
+
+  /// No description provided for @staffSetPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay settings'**
+  String get staffSetPay;
+
+  /// No description provided for @payTypeCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get payTypeCommission;
+
+  /// No description provided for @payTypeFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get payTypeFixed;
+
+  /// No description provided for @payTypeFixedPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed + bonus'**
+  String get payTypeFixedPlus;
+
+  /// No description provided for @staffMonthlySalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly fixed'**
+  String get staffMonthlySalary;
+
+  /// No description provided for @staffBonusRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus rate (%)'**
+  String get staffBonusRate;
+
+  /// No description provided for @staffPayFromThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'The fixed amount applies from this month, added in full at the start of each month. Past months do not change.'**
+  String get staffPayFromThisMonth;
+
+  /// No description provided for @payLabelCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate}%'**
+  String payLabelCommission(String rate);
+
+  /// No description provided for @payLabelFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed {amount}'**
+  String payLabelFixed(String amount);
+
+  /// No description provided for @payLabelFixedPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed {amount} + {rate}%'**
+  String payLabelFixedPlus(String amount, String rate);
+
+  /// No description provided for @payoutsSalaryIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {amount} fixed'**
+  String payoutsSalaryIncluded(String amount);
+
+  /// No description provided for @staffPayUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay settings updated.'**
+  String get staffPayUpdated;
+
+  /// No description provided for @validationSalaryInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount'**
+  String get validationSalaryInvalid;
+
+  /// No description provided for @exportColumnSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get exportColumnSalary;
 }
 
 class _AppLocalizationsDelegate

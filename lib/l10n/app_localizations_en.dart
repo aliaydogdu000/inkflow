@@ -1269,4 +1269,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String exportFailed(String error) {
     return 'Export failed: $error';
   }
+
+  @override
+  String get staffSetPay => 'Pay settings';
+
+  @override
+  String get payTypeCommission => 'Commission';
+
+  @override
+  String get payTypeFixed => 'Fixed';
+
+  @override
+  String get payTypeFixedPlus => 'Fixed + bonus';
+
+  @override
+  String get staffMonthlySalary => 'Monthly fixed';
+
+  @override
+  String get staffBonusRate => 'Bonus rate (%)';
+
+  @override
+  String get staffPayFromThisMonth =>
+      'The fixed amount applies from this month, added in full at the start of each month. Past months do not change.';
+
+  @override
+  String payLabelCommission(String rate) {
+    return '$rate%';
+  }
+
+  @override
+  String payLabelFixed(String amount) {
+    return 'Fixed $amount';
+  }
+
+  @override
+  String payLabelFixedPlus(String amount, String rate) {
+    return 'Fixed $amount + $rate%';
+  }
+
+  @override
+  String payoutsSalaryIncluded(String amount) {
+    return 'Includes $amount fixed';
+  }
+
+  @override
+  String get staffPayUpdated => 'Pay settings updated.';
+
+  @override
+  String get validationSalaryInvalid => 'Enter a valid amount';
+
+  @override
+  String get exportColumnSalary => 'Fixed';
 }

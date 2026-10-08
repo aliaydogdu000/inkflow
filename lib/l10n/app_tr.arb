@@ -442,5 +442,19 @@
   "exportColumnDescription": "Açıklama",
   "exportColumnArtist": "Sanatçı",
   "exportColumnRate": "Komisyon %",
-  "exportFailed": "Dışa aktarılamadı: {error}"
+  "exportFailed": "Dışa aktarılamadı: {error}",
+  "staffSetPay": "Hakediş ayarı",
+  "payTypeCommission": "Komisyon",
+  "payTypeFixed": "Sabit",
+  "payTypeFixedPlus": "Sabit + prim",
+  "staffMonthlySalary": "Aylık sabit",
+  "staffBonusRate": "Prim oranı (%)",
+  "staffPayFromThisMonth": "Sabit tutar bu aydan itibaren, her ayın başında tam ay olarak hakedişe yazılır. Geçmiş aylar değişmez.",
+  "payLabelCommission": "%{rate}",
+  "payLabelFixed": "Sabit {amount}",
+  "payLabelFixedPlus": "Sabit {amount} + %{rate}",
+  "payoutsSalaryIncluded": "Hakedişe {amount} sabit dahil",
+  "staffPayUpdated": "Hakediş ayarı güncellendi.",
+  "validationSalaryInvalid": "Geçerli bir tutar girin",
+  "exportColumnSalary": "Sabit"
 }

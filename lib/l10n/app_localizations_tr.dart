@@ -1268,4 +1268,55 @@ class AppLocalizationsTr extends AppLocalizations {
   String exportFailed(String error) {
     return 'Dışa aktarılamadı: $error';
   }
+
+  @override
+  String get staffSetPay => 'Hakediş ayarı';
+
+  @override
+  String get payTypeCommission => 'Komisyon';
+
+  @override
+  String get payTypeFixed => 'Sabit';
+
+  @override
+  String get payTypeFixedPlus => 'Sabit + prim';
+
+  @override
+  String get staffMonthlySalary => 'Aylık sabit';
+
+  @override
+  String get staffBonusRate => 'Prim oranı (%)';
+
+  @override
+  String get staffPayFromThisMonth =>
+      'Sabit tutar bu aydan itibaren, her ayın başında tam ay olarak hakedişe yazılır. Geçmiş aylar değişmez.';
+
+  @override
+  String payLabelCommission(String rate) {
+    return '%$rate';
+  }
+
+  @override
+  String payLabelFixed(String amount) {
+    return 'Sabit $amount';
+  }
+
+  @override
+  String payLabelFixedPlus(String amount, String rate) {
+    return 'Sabit $amount + %$rate';
+  }
+
+  @override
+  String payoutsSalaryIncluded(String amount) {
+    return 'Hakedişe $amount sabit dahil';
+  }
+
+  @override
+  String get staffPayUpdated => 'Hakediş ayarı güncellendi.';
+
+  @override
+  String get validationSalaryInvalid => 'Geçerli bir tutar girin';
+
+  @override
+  String get exportColumnSalary => 'Sabit';
 }

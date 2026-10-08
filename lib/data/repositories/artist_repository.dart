@@ -13,7 +13,12 @@ class ArtistRepository {
   /// needed.
   Future<List<ArtistModel>> fetchArtists() async {
     final response =
-        await _client.from('artists').select().order('created_at');
+        // Salary history rides along: owner-only by RLS, so for an artist
+        // the nested list is simply empty.
+        await _client
+            .from('artists')
+            .select('*, artist_salaries(monthly_amount, effective_month)')
+            .order('created_at');
 
     return (response as List<dynamic>)
         .map((json) => ArtistModel.fromJson(json as Map<String, dynamic>))
@@ -81,6 +86,19 @@ class ArtistRepository {
     await _client.rpc('update_artist_commission', params: {
       'target_artist_id': id,
       'new_rate': rate,
+    });
+  }
+
+  /// Owner-only monthly fixed pay, from [fromMonth] (any day; the month is
+  /// what counts) until changed again. Enforced server-side by
+  /// set_artist_salary; 0 stops the fixed pay.
+  Future<void> setSalary(String id, double amount, DateTime fromMonth) async {
+    final m = DateTime(fromMonth.year, fromMonth.month);
+    await _client.rpc('set_artist_salary', params: {
+      'target_artist_id': id,
+      'new_amount': amount,
+      'from_month':
+          '${m.year.toString().padLeft(4, '0')}-${m.month.toString().padLeft(2, '0')}-01',
     });
   }
 

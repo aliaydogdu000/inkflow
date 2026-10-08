@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/pay_label.dart';
 import '../../../core/widgets/section_label.dart';
 import '../../../core/widgets/stat_card.dart';
 import '../../../core/widgets/status_pill.dart';
@@ -201,6 +202,11 @@ class _ArtistPayoutCard extends StatelessWidget {
     final appColors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final e = row.earnings;
+    final wholeMoney = NumberFormat.currency(
+      locale: formatter.locale,
+      symbol: formatter.currencySymbol,
+      decimalDigits: 0,
+    );
 
     Widget figure(String label, double value) => Expanded(
           child: Column(
@@ -231,23 +237,32 @@ class _ArtistPayoutCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      row.artist.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleMedium,
+              // The pill takes its own width up to 60% of the card; the name
+              // gives way first. A long "Sabit ₺20.000 + %20" only
+              // ellipsizes on a narrow phone.
+              LayoutBuilder(
+                builder: (context, constraints) => Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        row.artist.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.titleMedium,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  StatusPill(
-                    label: '%${row.artist.commissionRate.toStringAsFixed(0)}',
-                    color: appColors.muted,
-                    outlined: true,
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    ConstrainedBox(
+                      constraints:
+                          BoxConstraints(maxWidth: constraints.maxWidth * 0.6),
+                      child: StatusPill(
+                        label: payLabel(row.artist, l10n, wholeMoney),
+                        color: appColors.muted,
+                        outlined: true,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
               Row(
@@ -257,6 +272,13 @@ class _ArtistPayoutCard extends StatelessWidget {
                   figure(l10n.payoutsPaid, e.paid),
                 ],
               ),
+              if (e.salary > 0) ...[
+                const SizedBox(height: 6),
+                Text(
+                  l10n.payoutsSalaryIncluded(formatter.format(e.salary)),
+                  style: textTheme.bodySmall,
+                ),
+              ],
               const SizedBox(height: 12),
               Divider(height: 1, color: appColors.line),
               const SizedBox(height: 12),

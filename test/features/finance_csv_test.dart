@@ -77,13 +77,18 @@ void main() {
     final csv = FinanceCsv(tr, CsvDialect.turkish).payouts(
       const [
         ArtistEarnings(
-            artistId: 'a1', collected: 10000, earned: 6000, paid: 2000, balance: 4000),
+            artistId: 'a1',
+            collected: 10000,
+            earned: 7000,
+            paid: 2000,
+            balance: 5000,
+            salary: 5000),
       ],
-      const [ArtistModel(id: 'a1', name: 'Selin Koç', commissionRate: 60)],
+      const [ArtistModel(id: 'a1', name: 'Selin Koç', commissionRate: 20)],
     );
     expect(lines(csv), [
-      'Sanatçı;Komisyon %;Tahsilat;Hakediş;Ödenen;Bekleyen',
-      'Selin Koç;60;10000,00;6000,00;2000,00;4000,00',
+      'Sanatçı;Komisyon %;Tahsilat;Sabit;Hakediş;Ödenen;Bekleyen',
+      'Selin Koç;20;10000,00;5000,00;7000,00;2000,00;5000,00',
     ]);
   });
 }

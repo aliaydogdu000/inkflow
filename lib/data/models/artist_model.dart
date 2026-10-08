@@ -1,5 +1,9 @@
 import 'package:equatable/equatable.dart';
 
+/// How an artist is paid. Not stored: it follows from the commission rate
+/// and the monthly salary (`artist_salaries`).
+enum PayType { commission, fixed, fixedPlusCommission }
+
 class ArtistModel extends Equatable {
   final String? id;
   final String? userId;
@@ -15,6 +19,11 @@ class ArtistModel extends Equatable {
   /// update_artist_commission RPC'si üzerinden yapılabiliyor.
   final double commissionRate;
 
+  /// Monthly fixed pay in force this month, from `artist_salaries`. Null when
+  /// none was ever set — or when the reader is not the owner, since that
+  /// table is owner-only.
+  final double? monthlySalary;
+
   final DateTime? createdAt;
 
   const ArtistModel({
@@ -27,8 +36,32 @@ class ArtistModel extends Equatable {
     this.status = 'active',
     this.workingHours = const {},
     this.commissionRate = 0,
+    this.monthlySalary,
     this.createdAt,
   });
+
+  PayType get payType {
+    final hasSalary = (monthlySalary ?? 0) > 0;
+    if (!hasSalary) return PayType.commission;
+    return commissionRate > 0 ? PayType.fixedPlusCommission : PayType.fixed;
+  }
+
+  /// The salary term in force for [month] out of the joined history rows.
+  static double? salaryFor(List<dynamic>? terms, DateTime month) {
+    if (terms == null || terms.isEmpty) return null;
+    final first = DateTime(month.year, month.month);
+    Map<String, dynamic>? best;
+    DateTime? bestMonth;
+    for (final t in terms.cast<Map<String, dynamic>>()) {
+      final m = DateTime.parse(t['effective_month'] as String);
+      if (m.isAfter(first)) continue;
+      if (bestMonth == null || m.isAfter(bestMonth)) {
+        best = t;
+        bestMonth = m;
+      }
+    }
+    return (best?['monthly_amount'] as num?)?.toDouble();
+  }
 
   bool get isOwner => role == 'owner';
   bool get isInvited => status == 'invited';
@@ -44,6 +77,7 @@ class ArtistModel extends Equatable {
       status: json['status'] as String? ?? 'active',
       workingHours: (json['working_hours'] as Map<String, dynamic>?) ?? const {},
       commissionRate: (json['commission_rate'] as num?)?.toDouble() ?? 0,
+      monthlySalary: salaryFor(json['artist_salaries'] as List?, DateTime.now()),
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : null,
@@ -79,11 +113,24 @@ class ArtistModel extends Equatable {
       role: role ?? this.role,
       status: status ?? this.status,
       workingHours: workingHours ?? this.workingHours,
+      commissionRate: commissionRate,
+      monthlySalary: monthlySalary,
       createdAt: createdAt ?? this.createdAt,
     );
   }
 
   @override
-  List<Object?> get props =>
-      [id, userId, studioId, name, email, role, status, workingHours, createdAt];
+  List<Object?> get props => [
+        id,
+        userId,
+        studioId,
+        name,
+        email,
+        role,
+        status,
+        workingHours,
+        commissionRate,
+        monthlySalary,
+        createdAt,
+      ];
 }
