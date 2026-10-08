@@ -1133,4 +1133,56 @@ class AppLocalizationsTr extends AppLocalizations {
   String reportsNetBreakdown(String expenses, String payouts) {
     return 'Gider $expenses · Hakediş ödemesi $payouts';
   }
+
+  @override
+  String get dayClosingTitle => 'Gün sonu';
+
+  @override
+  String get dayClosingOpenToday => 'Bugün henüz kapatılmadı';
+
+  @override
+  String dayClosingClosedToday(String difference) {
+    return 'Bugün kapatıldı · fark $difference';
+  }
+
+  @override
+  String get dayClosingClose => 'Günü kapat';
+
+  @override
+  String get dayClosingHistory => 'Kapanış geçmişi';
+
+  @override
+  String get dayClosingHistoryEmpty => 'Henüz kapanış yok.';
+
+  @override
+  String dayClosingSystem(String amount) {
+    return 'Kayıtlı: $amount';
+  }
+
+  @override
+  String get dayClosingCounted => 'Sayılan';
+
+  @override
+  String get dayClosingCountedHint => 'Saymadıysanız boş bırakın';
+
+  @override
+  String get dayClosingMatch => 'Tutuyor';
+
+  @override
+  String get dayClosingTotalDifference => 'Toplam fark';
+
+  @override
+  String get dayClosingNote => 'Not (isteğe bağlı)';
+
+  @override
+  String dayClosingAlreadyClosed(String time) {
+    return 'Bu gün $time saatinde kapatıldı.';
+  }
+
+  @override
+  String get dayClosingDelete => 'Kapanışı sil';
+
+  @override
+  String get dayClosingDeleteConfirm =>
+      'Bu kapanış silinsin mi? Günü sonra yeniden kapatabilirsiniz.';
 }

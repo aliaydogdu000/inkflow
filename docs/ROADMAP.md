@@ -282,9 +282,15 @@ her madde bir öncekinin verisini kullanıyor.
    randevusunda "Yine de kaydet" uyarısı. Süresi bilinmeyen randevu
    çakışmada 1 saat sayılıyor. Kayıtlı randevuda menüden "Süreyi değiştir"
    (aynı çakışma uyarısıyla).
-5. [ ] **Gün sonu kapanışı.** Sayılan nakit / POS raporu / banka ile sistem
-   toplamlarının karşılaştırılması ve kapanış kaydı; 1. maddenin üstüne
-   kuruluyor.
+5. [x] **Gün sonu kapanışı** (kod + dev DB; **prod migration bekliyor**).
+   Kasa → Ödemeler'de "Gün sonu" kartı: günün kayıtlı nakit / kart /
+   havale toplamları ile sayılanlar, canlı fark, not; kapanış kaydı ve
+   geçmişi, yanlış kapanış silinip gün yeniden kapatılabilir. Sistem
+   toplamları kapanış anında saklanıyor. Migration:
+   `20261008150000_day_closings.sql`.
+
+**Prod'a çıkış sırası (beşi için):** dört migration (`20261008120000` →
+`…150000`) → `send-appointment-reminders` deploy → yeni TestFlight build'i.
 
 ## Rakip anlık görüntüsü — tattooappy.com (2026-09-23)
 

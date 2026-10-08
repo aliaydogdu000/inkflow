@@ -11,6 +11,7 @@ import '../../../core/widgets/stat_card.dart';
 import '../../../data/models/payment_model.dart';
 import '../../settings/bloc/studio_bloc.dart';
 import '../bloc/payment_bloc.dart';
+import 'day_closing_widgets.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// The original Finance body (monthly revenue card + payment history list),
@@ -82,6 +83,10 @@ class _PaymentsViewState extends State<PaymentsView> {
                     formatter: formatter,
                   ),
                 ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: DayClosingCard(formatter: formatter),
+              ),
               const SizedBox(height: 20),
               // Payment History Title
               Padding(

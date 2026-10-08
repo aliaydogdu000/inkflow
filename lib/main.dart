@@ -17,6 +17,7 @@ import 'data/repositories/consent_form_repository.dart';
 import 'data/repositories/device_token_repository.dart';
 import 'data/repositories/expense_repository.dart';
 import 'data/repositories/payout_repository.dart';
+import 'data/repositories/day_closing_repository.dart';
 import 'data/repositories/service_repository.dart';
 import 'data/repositories/inbox_repository.dart';
 import 'features/auth/bloc/auth_bloc.dart';
@@ -35,6 +36,7 @@ import 'features/finance/bloc/expense_bloc.dart';
 import 'features/settings/bloc/service_bloc.dart';
 import 'features/finance/bloc/payment_bloc.dart';
 import 'features/finance/bloc/payout_bloc.dart';
+import 'features/finance/bloc/day_closing_bloc.dart';
 import 'features/finance/bloc/reports_bloc.dart';
 import 'core/theme/app_theme.dart';
 import 'features/settings/bloc/locale_cubit.dart';
@@ -145,6 +147,9 @@ class InkFlowApp extends StatelessWidget {
         RepositoryProvider<PayoutRepository>(
           create: (_) => PayoutRepository(),
         ),
+        RepositoryProvider<DayClosingRepository>(
+          create: (_) => DayClosingRepository(),
+        ),
         RepositoryProvider<DeviceTokenRepository>(
           create: (_) => DeviceTokenRepository(),
         ),
@@ -210,6 +215,12 @@ class InkFlowApp extends StatelessWidget {
           BlocProvider(
             create: (context) => ExpenseBloc(
               expenseRepository: context.read<ExpenseRepository>(),
+            ),
+          ),
+          // Lazy: closings are fetched when the Payments view first builds.
+          BlocProvider(
+            create: (context) => DayClosingBloc(
+              repository: context.read<DayClosingRepository>(),
             ),
           ),
           // Lazy like the expense bloc: hakediş is fetched when the Finance

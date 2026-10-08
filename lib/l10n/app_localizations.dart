@@ -2215,6 +2215,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expenses {expenses} · Payouts {payouts}'**
   String reportsNetBreakdown(String expenses, String payouts);
+
+  /// No description provided for @dayClosingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End of day'**
+  String get dayClosingTitle;
+
+  /// No description provided for @dayClosingOpenToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is not closed yet'**
+  String get dayClosingOpenToday;
+
+  /// No description provided for @dayClosingClosedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed today · difference {difference}'**
+  String dayClosingClosedToday(String difference);
+
+  /// No description provided for @dayClosingClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close day'**
+  String get dayClosingClose;
+
+  /// No description provided for @dayClosingHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing history'**
+  String get dayClosingHistory;
+
+  /// No description provided for @dayClosingHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No closings yet.'**
+  String get dayClosingHistoryEmpty;
+
+  /// No description provided for @dayClosingSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded: {amount}'**
+  String dayClosingSystem(String amount);
+
+  /// No description provided for @dayClosingCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted'**
+  String get dayClosingCounted;
+
+  /// No description provided for @dayClosingCountedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank if not counted'**
+  String get dayClosingCountedHint;
+
+  /// No description provided for @dayClosingMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches'**
+  String get dayClosingMatch;
+
+  /// No description provided for @dayClosingTotalDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Total difference'**
+  String get dayClosingTotalDifference;
+
+  /// No description provided for @dayClosingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get dayClosingNote;
+
+  /// No description provided for @dayClosingAlreadyClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This day was closed at {time}.'**
+  String dayClosingAlreadyClosed(String time);
+
+  /// No description provided for @dayClosingDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete closing'**
+  String get dayClosingDelete;
+
+  /// No description provided for @dayClosingDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this closing? You can close the day again afterwards.'**
+  String get dayClosingDeleteConfirm;
 }
 
 class _AppLocalizationsDelegate

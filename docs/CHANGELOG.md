@@ -5,6 +5,27 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-08 — Gün sonu kapanışı
+
+Rakip iş sırasının son maddesi. Kasa → Ödemeler'de havale/bölünmüş ödeme
+kartının altında **Gün sonu** kartı: bugünün kapatılıp kapatılmadığı ve
+"Günü kapat". Form seçilen günün (varsayılan bugün, geçmiş gün de
+seçilebilir) kayıtlı toplamlarını yönteme göre gösterir; sahip sayılan
+nakdi, POS gün sonu tutarını ve banka havalelerini girer — boş bırakılan
+yöntem sayılmamış sayılır. Fark her satırda canlı ("Tutuyor" / eksik
+kırmızı / fazla turuncu), altta toplam fark. Kapatılmış gün yeniden
+açılınca kapanış özetini ve "Kapanışı sil"i gösterir. Karta dokununca
+son 60 kapanışın geçmişi.
+
+Sistem toplamları kapanış anında `expected_*` olarak saklanıyor; sonradan
+o güne ödeme eklense de kapanış değişmiyor. Yöntemi olmayan ödemeler
+toplamlara girmiyor (sayılacak karşılığı yok).
+
+DB: `20261008150000_day_closings.sql` — `day_closings`, gün başına tek
+kayıt, RLS yalnız sahip. **Yalnız dev'e uygulandı.**
+Flutter: `DayClosingModel`, `DayClosingRepository`, `DayClosingBloc`,
+`day_closing_widgets.dart`. Testler: `day_closing_test.dart` (7).
+
 ## 2026-10-08 — Özet'te Net kartı; kayıtlı randevunun süresini değiştirme
 
 İki açık uç kapandı.

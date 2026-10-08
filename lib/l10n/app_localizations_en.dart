@@ -1134,4 +1134,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String reportsNetBreakdown(String expenses, String payouts) {
     return 'Expenses $expenses · Payouts $payouts';
   }
+
+  @override
+  String get dayClosingTitle => 'End of day';
+
+  @override
+  String get dayClosingOpenToday => 'Today is not closed yet';
+
+  @override
+  String dayClosingClosedToday(String difference) {
+    return 'Closed today · difference $difference';
+  }
+
+  @override
+  String get dayClosingClose => 'Close day';
+
+  @override
+  String get dayClosingHistory => 'Closing history';
+
+  @override
+  String get dayClosingHistoryEmpty => 'No closings yet.';
+
+  @override
+  String dayClosingSystem(String amount) {
+    return 'Recorded: $amount';
+  }
+
+  @override
+  String get dayClosingCounted => 'Counted';
+
+  @override
+  String get dayClosingCountedHint => 'Leave blank if not counted';
+
+  @override
+  String get dayClosingMatch => 'Matches';
+
+  @override
+  String get dayClosingTotalDifference => 'Total difference';
+
+  @override
+  String get dayClosingNote => 'Note (optional)';
+
+  @override
+  String dayClosingAlreadyClosed(String time) {
+    return 'This day was closed at $time.';
+  }
+
+  @override
+  String get dayClosingDelete => 'Delete closing';
+
+  @override
+  String get dayClosingDeleteConfirm =>
+      'Delete this closing? You can close the day again afterwards.';
 }

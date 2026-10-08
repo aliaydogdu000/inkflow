@@ -401,5 +401,20 @@
   "appointmentConflictSaveAnyway": "Yine de kaydet",
   "appointmentChangeDuration": "Süreyi değiştir",
   "reportsNet": "Net (ciro − gider − hakediş)",
-  "reportsNetBreakdown": "Gider {expenses} · Hakediş ödemesi {payouts}"
+  "reportsNetBreakdown": "Gider {expenses} · Hakediş ödemesi {payouts}",
+  "dayClosingTitle": "Gün sonu",
+  "dayClosingOpenToday": "Bugün henüz kapatılmadı",
+  "dayClosingClosedToday": "Bugün kapatıldı · fark {difference}",
+  "dayClosingClose": "Günü kapat",
+  "dayClosingHistory": "Kapanış geçmişi",
+  "dayClosingHistoryEmpty": "Henüz kapanış yok.",
+  "dayClosingSystem": "Kayıtlı: {amount}",
+  "dayClosingCounted": "Sayılan",
+  "dayClosingCountedHint": "Saymadıysanız boş bırakın",
+  "dayClosingMatch": "Tutuyor",
+  "dayClosingTotalDifference": "Toplam fark",
+  "dayClosingNote": "Not (isteğe bağlı)",
+  "dayClosingAlreadyClosed": "Bu gün {time} saatinde kapatıldı.",
+  "dayClosingDelete": "Kapanışı sil",
+  "dayClosingDeleteConfirm": "Bu kapanış silinsin mi? Günü sonra yeniden kapatabilirsiniz."
 }

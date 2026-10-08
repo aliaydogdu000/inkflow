@@ -28,10 +28,13 @@ import 'package:inkflow/data/repositories/inbox_repository.dart';
 import 'package:inkflow/data/repositories/inventory_repository.dart';
 import 'package:inkflow/data/repositories/payment_repository.dart';
 import 'package:inkflow/data/repositories/payout_repository.dart';
+import 'package:inkflow/data/repositories/day_closing_repository.dart';
+import 'package:inkflow/data/models/day_closing_model.dart';
 import 'package:inkflow/data/repositories/studio_repository.dart';
 import 'package:inkflow/features/finance/bloc/payment_bloc.dart';
 import 'package:inkflow/features/finance/bloc/expense_bloc.dart';
 import 'package:inkflow/features/finance/bloc/payout_bloc.dart';
+import 'package:inkflow/features/finance/bloc/day_closing_bloc.dart';
 import 'package:inkflow/features/finance/bloc/reports_bloc.dart';
 import 'package:inkflow/features/finance/views/finance_screen.dart';
 import 'package:inkflow/features/finance/views/payments_view.dart';
@@ -60,6 +63,23 @@ class _FakeStudioRepository extends StudioRepository {
         slug: 'test-studyo',
       );
 }
+
+class _FakeDayClosingRepository extends DayClosingRepository {
+  _FakeDayClosingRepository() : super(client: stubSupabaseClient());
+
+  @override
+  Future<List<DayClosingModel>> fetchRecent({int limit = 60}) async => [
+        DayClosingModel(
+          closingDate: DateTime.now(),
+          expected: const {},
+          counted: const {},
+        ),
+      ];
+}
+
+BlocProvider<DayClosingBloc> _dayClosingProvider() => BlocProvider(
+      create: (_) => DayClosingBloc(repository: _FakeDayClosingRepository()),
+    );
 
 class _FakePayoutRepository extends PayoutRepository {
   _FakePayoutRepository() : super(client: stubSupabaseClient());
@@ -275,6 +295,7 @@ void main() {
               create: (_) => PaymentBloc(
                   paymentRepository: _FakePaymentRepository(_payments)),
             ),
+            _dayClosingProvider(),
           ],
           child: wrapWithApp(const PaymentsView()),
         );
@@ -521,6 +542,7 @@ void main() {
               create: (_) => AnalyticsService()),
           RepositoryProvider<PayoutRepository>(
               create: (_) => _FakePayoutRepository()),
+          _dayClosingProvider(),
           BlocProvider(
             create: (_) => PayoutBloc(
               payoutRepository: _FakePayoutRepository(),
