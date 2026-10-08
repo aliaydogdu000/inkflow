@@ -36,13 +36,25 @@ Nasıl yapıldı (Flutter):
 - `flutter_launcher_icons` ikonları yenilerken `project.pbxproj`'da ilgisiz
   bir ayarı (`ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`)
   bozdu; o dosya geri alındı. Android adaptive arka planı `#0E0E0E`.
-- Bilinen sınırlar: Geist'te ₺ yok, cihazda platform fontundan geliyor
-  (simülatörde doğrulanmalı). `public/*.html` (randevu sayfası, gizlilik,
-  koşullar) hâlâ eski mor paletinde — ayrı iş.
+- Takvim, 700pt'den kısa ekranlarda (iPhone SE) iki haftalık açılıyor ve
+  dikey kaydırmayla ay / iki hafta / hafta arasında geçiyor; satır yüksekliği
+  44. Aylık görünüm SE'de tek randevu kartına yer bırakıyor ve "Randevu Ekle"
+  düğmesi o kartın ⋮ menüsünü örtüyordu (sabahki turun notu).
+- `public/` sayfaları (randevu formu, açılış, gizlilik, koşullar) aynı dile
+  geçti: açık zemin, `prefers-color-scheme: dark` ile koyu, Geist (Google
+  Fonts), emoji ikonlar yerine çizgi SVG, mor vurgu yerine mürekkep.
+  Randevu formunun dil düğmeleri artık inline stil yerine `.active` sınıfı
+  kullanıyor; "InkFlow ile hazırlandı" satırı kartın yanına değil altına
+  düşüyor. Edge Function sözleşmesi ve form alanları değişmedi.
+- Bilinen sınır: Geist'te ₺ yok; cihazda platform fontundan geliyor
+  (simülatörde doğrulandı, SF Pro'dan çiziliyor).
 
 Test: 90 widget testi geçiyor. Ekranlar sahte veriyle açık + koyu temada
 PNG'ye çizilip gözle kontrol edildi (yerel önizleme düzeneği, repoda değil).
-Gerçek cihaz / simülatör turu yapılmadı.
+iPhone SE simülatöründe dev hesabıyla tüm sekmeler, randevu detayı ve tema
+geçişi gezildi. Web sayfaları yerel sunucuda masaüstü ve telefon
+genişliğinde kontrol edildi; koyu mod tarayıcı emülasyonunda doğrulanamadı
+(statik sayfa önizlemesi hep açık çiziyor).
 
 ## 2026-10-08 — Simülatörde uçtan uca test turu ve çıkan hatalar
 

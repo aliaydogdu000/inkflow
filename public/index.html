@@ -9,144 +9,104 @@
 <meta property="og:description" content="Randevu, müşteri, onam formu, gider ve komisyon takibi tek uygulamada." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://inkflowpro.studio" />
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖋️</text></svg>" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E0E0E'/%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M12 50c8-6 14-7 22-8s16-4 20-10'/%3E%3Cpath d='M40 14l10 10-16 16-10-10z' fill='%23FFFFFF'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0d0d0d;
-    --surface: #1e1e1e;
-    --primary: #bb86fc;
-    --secondary: #03dac6;
-    --error: #cf6679;
-    --text: #ffffff;
-    --text-dim: rgba(255, 255, 255, 0.6);
-    --line: rgba(255, 255, 255, 0.08);
+    --bg: #F4F4F2;
+    --card: #FFFFFF;
+    --tile: #F0F0EE;
+    --line: #E7E7E4;
+    --ink: #111111;
+    --on-ink: #FFFFFF;
+    --muted: #6B6B68;
+    --faint: #A3A39F;
+    --success: #2B7349;
+    --success-bg: #E8F4EC;
+    --danger: #C0362C;
+    --danger-bg: #FBEAE8;
+    --font: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0B0B0B;
+      --card: #161616;
+      --tile: #222222;
+      --line: #262626;
+      --ink: #F2F2F0;
+      --on-ink: #0B0B0B;
+      --muted: #9A9A96;
+      --faint: #5C5C59;
+      --success: #7FCB98;
+      --success-bg: #16301F;
+      --danger: #F08A80;
+      --danger-bg: #3A1A17;
+    }
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.6;
+    color: var(--ink);
+    font-family: var(--font);
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 16px; }
-
-  /* Ambient glow behind the hero — cheap, no images, no extra requests. */
-  .hero {
-    position: relative;
-    padding: 72px 0 56px;
-    text-align: center;
-    overflow: hidden;
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
-  /*
-    The glow's centre sits well inside the hero on purpose. With the centre
-    above the top edge, `overflow: hidden` clips the gradient while it is
-    still near full opacity and leaves a visible horizontal seam.
-  */
-  .hero::before {
-    content: "";
-    position: absolute;
-    top: -70px; left: 50%;
-    width: 640px; height: 440px;
-    transform: translateX(-50%);
-    background: radial-gradient(ellipse at center, rgba(187, 134, 252, 0.20), transparent 70%);
-    pointer-events: none;
-  }
-  .hero > * { position: relative; }
-
-  .langbar {
-    display: flex;
-    justify-content: flex-end;
-    gap: 4px;
-    padding-top: 16px;
-  }
+  .eyebrow::before { content: "// "; color: var(--faint); }
+  .langbar { display: flex; justify-content: flex-end; gap: 4px; }
   .langbar button {
     background: none;
     border: 1px solid transparent;
-    color: inherit;
-    opacity: 0.5;
+    color: var(--muted);
     cursor: pointer;
     font-size: 13px;
-    padding: 4px 10px;
+    font-weight: 500;
+    padding: 5px 10px;
     border-radius: 8px;
     font-family: inherit;
   }
-  .langbar button.active { opacity: 1; border-color: var(--line); }
-
-  .logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 15px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    margin-bottom: 26px;
-  }
-  .logo svg { display: block; }
-
-  h1 {
-    font-size: 38px;
-    line-height: 1.2;
-    margin: 0 0 16px;
-    letter-spacing: -0.02em;
-  }
-  .lede {
-    font-size: 17px;
-    color: var(--text-dim);
-    margin: 0 auto 32px;
-    max-width: 540px;
-  }
-
+  .langbar button.active { color: var(--ink); background: var(--card); border-color: var(--line); }
   .card {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 24px;
-    padding: 28px 24px;
+    border-radius: 20px;
   }
-
-  /* Waitlist form */
-  .signup { max-width: 480px; margin: 0 auto; text-align: left; }
-  .signup label {
-    display: block;
-    font-size: 13px;
-    color: var(--text-dim);
-    margin: 0 0 6px;
-  }
-  .signup label + label { margin-top: 16px; }
-  .signup input {
+  label { display: block; font-size: 13px; color: var(--muted); margin: 16px 0 6px; }
+  input, textarea {
     width: 100%;
-    padding: 12px 14px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 13px 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
     border-radius: 12px;
-    color: var(--text);
+    color: var(--ink);
     font-size: 15px;
     font-family: inherit;
   }
-  .signup input:focus { outline: none; border-color: var(--primary); }
+  input::placeholder, textarea::placeholder { color: var(--faint); }
+  input:focus, textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+  textarea { resize: vertical; min-height: 96px; }
   .honeypot { position: absolute; left: -9999px; top: -9999px; }
-  .signup button[type="submit"] {
+  .btn {
     width: 100%;
-    margin-top: 20px;
-    padding: 14px;
-    background: var(--primary);
-    color: #000;
+    padding: 15px;
+    background: var(--ink);
+    color: var(--on-ink);
     border: none;
     border-radius: 12px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
     font-family: inherit;
+    cursor: pointer;
   }
-  .signup button[type="submit"]:disabled { opacity: 0.6; cursor: default; }
-  .fineprint {
-    font-size: 12px;
-    color: var(--text-dim);
-    margin: 12px 0 0;
-    text-align: center;
-  }
+  .btn:disabled { opacity: 0.5; cursor: default; }
   .message {
     margin-top: 16px;
     padding: 12px 14px;
@@ -155,72 +115,45 @@
     text-align: center;
     display: none;
   }
-  .message.success { display: block; background: rgba(3, 218, 198, 0.15); color: var(--secondary); }
-  .message.error { display: block; background: rgba(207, 102, 121, 0.15); color: var(--error); }
+  .message.success { display: block; background: var(--success-bg); color: var(--success); }
+  .message.error { display: block; background: var(--danger-bg); color: var(--danger); }
+  a { color: var(--ink); }
 
-  section { padding: 48px 0; border-top: 1px solid var(--line); }
-  h2 {
-    font-size: 13px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    font-weight: 600;
-    margin: 0 0 28px;
+  body { line-height: 1.6; }
+  .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .langbar { padding-top: 16px; }
+  .hero { padding: 56px 0 48px; text-align: center; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 28px; }
+  .logo .mark {
+    width: 32px; height: 32px; border-radius: 9px; background: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center;
   }
-
-  .features {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 20px;
-    list-style: none;
-    padding: 0;
-    margin: 0;
+  .logo svg { display: block; }
+  h1 { font-size: 40px; line-height: 1.1; margin: 0 0 16px; letter-spacing: -0.03em; font-weight: 600; }
+  .lede { font-size: 17px; color: var(--muted); margin: 0 auto 32px; max-width: 540px; }
+  .hero .card { padding: 24px; text-align: left; max-width: 480px; margin: 0 auto; }
+  .signup label:first-child { margin-top: 0; }
+  .signup .btn { margin-top: 20px; }
+  .fineprint { font-size: 12px; color: var(--muted); margin: 12px 0 0; text-align: center; }
+  section { padding: 44px 0; border-top: 1px solid var(--line); }
+  h2 { margin: 0 0 20px; font-weight: 500; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0; }
+  .features li { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .features h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .features p { font-size: 14px; color: var(--muted); margin: 0; }
+  .features .ico {
+    width: 36px; height: 36px; border-radius: 10px; background: var(--tile);
+    display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; color: var(--ink);
   }
-  .features li {
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 20px;
-  }
-  .features h3 {
-    font-size: 15px;
-    margin: 0 0 6px;
-  }
-  .features p {
-    font-size: 14px;
-    color: var(--text-dim);
-    margin: 0;
-  }
-  .features .ico { font-size: 20px; display: block; margin-bottom: 10px; }
-
-  .status {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    font-size: 15px;
-    color: var(--text-dim);
-    background: rgba(3, 218, 198, 0.08);
-    border: 1px solid rgba(3, 218, 198, 0.2);
-    border-radius: 16px;
-    padding: 18px 20px;
-  }
-  .status strong { color: var(--text); font-weight: 600; }
-
-  footer {
-    border-top: 1px solid var(--line);
-    padding: 28px 0 44px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--text-dim);
-  }
+  .features .ico svg { width: 18px; height: 18px; }
+  .status { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+  .status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); flex-shrink: 0; margin-top: 8px; }
+  .status strong { color: var(--ink); font-weight: 600; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 44px; text-align: center; font-size: 13px; color: var(--muted); }
   footer a { color: inherit; }
   footer .links { margin-bottom: 10px; }
   footer .links a { margin: 0 8px; }
-
-  @media (max-width: 520px) {
-    h1 { font-size: 30px; }
-    .hero { padding: 48px 0 40px; }
-  }
+  @media (max-width: 520px) { h1 { font-size: 30px; } .hero { padding: 40px 0 36px; } }
 </style>
 </head>
 <body>
@@ -236,12 +169,12 @@
   <div class="wrap">
     <div class="logo">
       <!-- Tattoo machine mark, same silhouette as the app icon. -->
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M9 3h6v4H9z" fill="#bb86fc"/>
-        <path d="M12 7v6" stroke="#bb86fc" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M12 13l-1.6 6.4a1.6 1.6 0 0 0 3.2 0L12 13z" fill="#03dac6"/>
-        <path d="M6 5.5h3M15 5.5h3" stroke="#bb86fc" stroke-width="1.4" stroke-linecap="round"/>
-      </svg>
+      <span class="mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19c3-2.5 5.5-3 8.5-3.4S18.5 14 21 11.5"/>
+          <path d="M15 4l5 5-7 7-5-5z"/>
+        </svg>
+      </span>
       <span>InkFlow</span>
     </div>
 
@@ -263,7 +196,7 @@
         <label class="honeypot" for="website">Website</label>
         <input class="honeypot" type="text" id="website" tabindex="-1" autocomplete="off" />
 
-        <button type="submit" id="submitBtn">Erken erişime katıl</button>
+        <button type="submit" id="submitBtn" class="btn">Erken erişime katıl</button>
         <p class="fineprint" id="fineprint">Sadece açılışta haber veriyoruz. Spam yok, istediğiniz an çıkabilirsiniz.</p>
         <div class="message" id="message"></div>
       </form>
@@ -273,14 +206,14 @@
 
 <div class="wrap">
   <section>
-    <h2 id="featuresTitle">Neler var</h2>
+    <h2 class="eyebrow" id="featuresTitle">Neler var</h2>
     <ul class="features" id="featureList"><!-- rendered by script --></ul>
   </section>
 
   <section>
-    <h2 id="statusTitle">Nerede duruyoruz</h2>
+    <h2 class="eyebrow" id="statusTitle">Nerede duruyoruz</h2>
     <div class="status">
-      <span aria-hidden="true">●</span>
+      <span class="dot" aria-hidden="true"></span>
       <p style="margin:0" id="statusText">
         InkFlow şu anda <strong>kapalı beta</strong> aşamasında ve TestFlight üzerinden
         ilk stüdyolarla test ediliyor. Çalışan bir uygulama var; genel yayın
@@ -304,7 +237,16 @@
 (function () {
   var FUNCTIONS_BASE = 'https://qzchujgzsurrlgjwungd.supabase.co/functions/v1';
 
-  var FEATURE_ICONS = ['📅', '👤', '✍️', '💸', '📥', '🔔'];
+  // Line icons for the feature cards, in the same order as the translated
+  // feature list. Constants in this file, never server data.
+  var FEATURE_ICONS = [
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-1 5-4 6-8l4-4 3 3-4 4c-4 1-7 2-9 5z"/><path d="M14 8l3 3"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>'
+  ];
 
   var translations = {
     tr: {
@@ -397,7 +339,7 @@
       var ico = document.createElement('span');
       ico.className = 'ico';
       ico.setAttribute('aria-hidden', 'true');
-      ico.textContent = FEATURE_ICONS[i] || '•';
+      ico.innerHTML = FEATURE_ICONS[i] || '';
 
       var h3 = document.createElement('h3');
       h3.textContent = feature[0];

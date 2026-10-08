@@ -16,45 +16,131 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>InkFlow — Kullanım Şartları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0d0d0d;
-    --card: rgba(255, 255, 255, 0.05);
-    --primary: #bb86fc;
-    --text: #e8e8ea;
-    --muted: #9a9aa5;
-    --border: rgba(255, 255, 255, 0.08);
+    --bg: #F4F4F2;
+    --card: #FFFFFF;
+    --tile: #F0F0EE;
+    --line: #E7E7E4;
+    --ink: #111111;
+    --on-ink: #FFFFFF;
+    --muted: #6B6B68;
+    --faint: #A3A39F;
+    --success: #2B7349;
+    --success-bg: #E8F4EC;
+    --danger: #C0362C;
+    --danger-bg: #FBEAE8;
+    --font: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0B0B0B;
+      --card: #161616;
+      --tile: #222222;
+      --line: #262626;
+      --ink: #F2F2F0;
+      --on-ink: #0B0B0B;
+      --muted: #9A9A96;
+      --faint: #5C5C59;
+      --success: #7FCB98;
+      --success-bg: #16301F;
+      --danger: #F08A80;
+      --danger-bg: #3A1A17;
+    }
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.65;
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .eyebrow::before { content: "// "; color: var(--faint); }
+  .langbar { display: flex; justify-content: flex-end; gap: 4px; }
+  .langbar button {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-family: inherit;
+  }
+  .langbar button.active { color: var(--ink); background: var(--card); border-color: var(--line); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 16px 0 6px; }
+  input, textarea {
+    width: 100%;
+    padding: 13px 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
     font-size: 15px;
+    font-family: inherit;
   }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 72px; }
+  input::placeholder, textarea::placeholder { color: var(--faint); }
+  input:focus, textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+  textarea { resize: vertical; min-height: 96px; }
+  .honeypot { position: absolute; left: -9999px; top: -9999px; }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--ink);
+    color: var(--on-ink);
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .message {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    text-align: center;
+    display: none;
+  }
+  .message.success { display: block; background: var(--success-bg); color: var(--success); }
+  .message.error { display: block; background: var(--danger-bg); color: var(--danger); }
+  a { color: var(--ink); }
+
+  body { line-height: 1.65; font-size: 15px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 72px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
-  .brand { font-size: 20px; font-weight: 700; color: var(--primary); letter-spacing: 1px; }
-  .langs button {
-    background: none; border: 1px solid transparent; color: inherit; opacity: 0.5;
-    cursor: pointer; font-size: 13px; padding: 4px 10px; border-radius: 8px; font-family: inherit;
-  }
-  .langs button.active { opacity: 1; border-color: var(--border); background: var(--card); }
-  h1 { font-size: 26px; margin: 24px 0 4px; }
-  h2 { font-size: 18px; margin: 32px 0 8px; color: var(--primary); }
-  h3 { font-size: 15px; margin: 20px 0 4px; }
-  .updated { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
-  p, li { color: var(--text); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .brand .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+  .brand svg { display: block; }
+  h1 { font-size: 30px; letter-spacing: -0.03em; font-weight: 600; margin: 28px 0 4px; }
+  h2 { font-size: 18px; letter-spacing: -0.01em; font-weight: 600; margin: 36px 0 8px; }
+  h3 { font-size: 15px; font-weight: 600; margin: 20px 0 4px; }
+  .updated { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 8px; }
   ul { padding-left: 20px; }
   li { margin-bottom: 6px; }
-  .note {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 14px 16px; margin: 20px 0; color: var(--muted); font-size: 14px;
-  }
-  a { color: var(--primary); }
-  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  .note { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 20px 0; color: var(--muted); font-size: 14px; }
+  .note strong { color: var(--ink); }
+  a { text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 2px; }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
   [data-lang] { display: none; }
   [data-lang].show { display: block; }
 </style>
@@ -62,8 +148,16 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="brand">InkFlow</div>
-    <div class="langs">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19c3-2.5 5.5-3 8.5-3.4S18.5 14 21 11.5"/>
+          <path d="M15 4l5 5-7 7-5-5z"/>
+        </svg>
+      </span>
+      <span>InkFlow</span>
+    </div>
+    <div class="langbar">
       <button type="button" id="btnTr" class="active">TR</button>
       <button type="button" id="btnEn">EN</button>
     </div>

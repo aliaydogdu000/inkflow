@@ -87,6 +87,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
   DateTime _selectedDay = DateTime.now();
   String? _artistFilter;
 
+  /// Null until the user swipes the calendar: the default then depends on
+  /// the screen. A full month on a 667pt phone (iPhone SE) left room for a
+  /// single appointment card, half of it under the FAB.
+  CalendarFormat? _calendarFormat;
+
   @override
   void initState() {
     super.initState();
@@ -131,6 +136,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final appColors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context);
+    final shortScreen = MediaQuery.sizeOf(context).height < 700;
+    final calendarFormat = _calendarFormat ??
+        (shortScreen ? CalendarFormat.twoWeeks : CalendarFormat.month);
 
     return BlocListener<AppointmentBloc, AppointmentState>(
       listener: (context, state) {
@@ -181,7 +189,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
                     onDaySelected: _onDaySelected,
                     onPageChanged: _onPageChanged,
-                    calendarFormat: CalendarFormat.month,
+                    calendarFormat: calendarFormat,
+                    // Vertical swipe toggles month / two weeks / week; the
+                    // labels are blank because the format button is hidden.
+                    availableCalendarFormats: const {
+                      CalendarFormat.month: '',
+                      CalendarFormat.twoWeeks: '',
+                      CalendarFormat.week: '',
+                    },
+                    onFormatChanged: (format) =>
+                        setState(() => _calendarFormat = format),
+                    availableGestures: AvailableGestures.all,
+                    rowHeight: 44,
                     startingDayOfWeek: StartingDayOfWeek.monday,
                     headerStyle: HeaderStyle(
                       formatButtonVisible: false,
