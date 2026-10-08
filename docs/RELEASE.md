@@ -40,6 +40,26 @@ kaydı "reverted" işaretlemeyi önerir — bu, her migration'ın SQL'inin tek
 kopyasını siler. **O komutlar çalıştırılmamalı.** Dosyalar bunun yerine uzak
 `supabase_migrations.schema_migrations` tablosundan doğrudan yazıldı.
 
+### Migration'ı CLI dışından uygulamak: sürüm numarası tuzağı
+
+Supabase panelinin SQL Editor'ü ve MCP `apply_migration` migration'ı
+`schema_migrations`'a **uygulandığı anın saatiyle** yazar
+(`20260924020233` gibi); yereldeki dosyanın adındaki yuvarlak numara
+(`20260924120000`) değil. İkisi tutmayınca `supabase db push` "Remote
+migration versions not found" diyerek durur ve **`migration repair
+--status reverted` ile `db pull` önerir — bu projede ikisi de
+çalıştırılmamalı** (yukarıya bakın).
+
+2026-09-24'teki `guard_last_owner` tam olarak buna yol açtı; 2026-10-09'da
+yerel dosya prod'daki numaraya (`20260924020233`) göre yeniden adlandırıldı
+ve dev'in geçmişi de bu adlarla eşlendi.
+
+Kural: migration'ı panelden ya da MCP ile uyguladıysan ya yerel dosyayı
+yazılan sürüme göre yeniden adlandır, ya da SQL'in sonunda
+`schema_migrations`'a dosyanın kendi numarasını yaz (2026-10-08'deki dört
+migration bu yolla uygulandı). Doğrulama:
+`supabase migration list` — Local ve Remote sütunları satır satır aynı olmalı.
+
 ### Dev projesi kuruldu
 
 Migration takibi tablolar oluşturulduktan sonra başladığı için zincir boş bir

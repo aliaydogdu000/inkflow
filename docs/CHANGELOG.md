@@ -5,6 +5,16 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Migration geçmişi prod ile eşlendi
+
+`supabase db push`'u tıkayan uyuşmazlık çözüldü: 24 Eylül'de MCP ile
+uygulanan `guard_last_owner` prod geçmişinde `20260924020233` olarak
+duruyordu, yereldeki dosya `20260924120000` adını taşıyordu. Dosya prod
+numarasına göre yeniden adlandırıldı (içerik aynı). Dev'in geçmişi de
+eşlendi: aynı migration ve dün MCP ile uygulanan dört migration dev'de
+uygulama saatiyle yazılmıştı. Yalnız `schema_migrations` kayıtları
+değişti, şema değil. Tuzak ve kural: `docs/RELEASE.md`.
+
 ## 2026-10-08 — Prod'a çıkış: ödeme, hakediş, hatırlatma, süre, gün sonu
 
 Bugünkü dört migration prod'a (`qzchujgzsurrlgjwungd`) SQL Editor'den tek
