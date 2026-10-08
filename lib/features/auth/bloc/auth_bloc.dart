@@ -74,8 +74,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         password: event.password,
       );
       final user = response.user;
-      if (user != null) {
+      // With email confirmation on, signUp returns the user but no session.
+      // Treating that as signed-in leaves every RLS call failing behind the
+      // home screen, so send the user to their inbox instead.
+      if (user != null && response.session != null) {
         emit(Authenticated(userId: user.id, email: user.email));
+      } else if (user != null) {
+        emit(const AuthError(code: AuthErrorCode.emailNotConfirmed));
       } else {
         emit(const AuthError(code: AuthErrorCode.signInFailed));
       }
@@ -98,8 +103,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         password: event.password,
       );
       final user = response.user;
-      if (user != null) {
+      // With email confirmation on, signUp returns the user but no session.
+      // Treating that as signed-in leaves every RLS call failing behind the
+      // home screen, so send the user to their inbox instead.
+      if (user != null && response.session != null) {
         emit(Authenticated(userId: user.id, email: user.email));
+      } else if (user != null) {
+        emit(const AuthError(code: AuthErrorCode.emailNotConfirmed));
       } else {
         emit(const AuthError(code: AuthErrorCode.signUpFailed));
       }

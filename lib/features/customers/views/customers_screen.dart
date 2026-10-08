@@ -203,10 +203,10 @@ class _CustomersScreenState extends State<CustomersScreen> {
           heroTag: 'customers_fab',
           onPressed: _showAddCustomerModal,
           backgroundColor: colors.primary,
-          icon: const Icon(Icons.add, color: Colors.white),
+          icon: Icon(Icons.add, color: colors.onPrimary),
           label: Text(
             l10n.addCustomer,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: colors.onPrimary, fontWeight: FontWeight.bold),
           ),
         ),
       ),

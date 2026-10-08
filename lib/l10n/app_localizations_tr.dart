@@ -156,7 +156,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get navCustomers => 'Müşteriler';
 
   @override
-  String get navInbox => 'Gelen Kutusu';
+  String get navInbox => 'Talepler';
 
   @override
   String get navInventory => 'Envanter';
@@ -663,7 +663,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get staffEmptyState => 'Henüz personel yok.';
 
   @override
-  String get selectArtist => 'Atanan Sanatçı (opsiyonel)';
+  String get selectArtist => 'Atanan Sanatçı (isteğe bağlı)';
 
   @override
   String get filterAllArtists => 'Tümü';
@@ -675,7 +675,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get validationArtistEmailRequired => 'Email gerekli';
 
   @override
-  String get financeTabOverview => 'Genel Bakış';
+  String get financeTabOverview => 'Özet';
 
   @override
   String get financeTabPayments => 'Ödemeler';
@@ -818,7 +818,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appointmentServiceNone => 'Hizmet yok';
 
   @override
-  String get financeNoPayments => 'Henüz ödeme yok';
+  String get appointmentServiceLabel => 'Hizmet';
+
+  @override
+  String get financeNoPayments => 'Henüz ödeme yok.';
 
   @override
   String get reportsPeriodThisMonth => 'Bu Ay';
@@ -935,6 +938,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paymentStatusUnpaid => 'Ödenmedi';
+
+  @override
+  String get paymentStatusPartial => 'Kısmi ödendi';
 
   @override
   String get inkExpiredBadge => 'SKT GEÇMİŞ';

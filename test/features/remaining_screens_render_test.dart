@@ -479,7 +479,7 @@ void main() {
 
   group('FinanceScreen', () {
     // The shell itself: a three-segment SegmentedButton over an IndexedStack.
-    // SegmentedButton does not wrap, and "Genel Bakış / Ödemeler / Giderler"
+    // SegmentedButton does not wrap, and "Özet / Ödemeler / Giderler"
     // each carry an icon, so a narrow phone is the interesting case.
     Widget build() {
       final appointmentRepository = _FakeAppointmentRepository(_appointments);
@@ -515,7 +515,7 @@ void main() {
 
       // IndexedStack builds every child, so switching tabs cannot throw —
       // but it can overflow, so check each one after it is shown.
-      for (final tab in ['Ödemeler', 'Giderler', 'Genel Bakış']) {
+      for (final tab in ['Ödemeler', 'Giderler', 'Özet']) {
         await tester.tap(find.text(tab));
         await tester.pumpAndSettle();
         expectNoOverflow(tester);

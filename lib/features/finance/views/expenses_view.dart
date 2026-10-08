@@ -7,6 +7,7 @@ import '../../../core/enums/app_currency.dart';
 import '../../../core/enums/expense_category.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/stat_card.dart';
 import '../../../data/models/expense_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../settings/bloc/studio_bloc.dart';
@@ -49,10 +50,17 @@ class _ExpensesViewState extends State<ExpensesView> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
+      // Diğer sekmelerin FAB'larıyla aynı renk ve ağırlık; varsayılan M3
+      // renkleriyle bu tek düğme farklı görünüyordu.
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openAddSheet(context, l10n),
+        backgroundColor: colors.primary,
+        foregroundColor: colors.onPrimary,
         icon: const Icon(Icons.add),
-        label: Text(l10n.addExpense),
+        label: Text(
+          l10n.addExpense,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: BlocBuilder<ExpenseBloc, ExpenseState>(
         builder: (context, state) {
@@ -79,10 +87,17 @@ class _ExpensesViewState extends State<ExpensesView> {
 
           return Column(
             children: [
-              _TotalCard(
-                label: l10n.expensesTotalThisMonth,
-                value: formatter.format(state.totalExpenses),
-                colors: colors,
+              // Kasa'nın diğer sekmeleriyle aynı özet kartı.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: StatCard(
+                    accent: colors.error,
+                    title: l10n.expensesTotalThisMonth,
+                    value: formatter.format(state.totalExpenses),
+                  ),
+                ),
               ),
               Expanded(
                 child: state.expenses.isEmpty
@@ -252,49 +267,6 @@ class _ExpensesViewState extends State<ExpensesView> {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l10n.expenseAdded)));
-  }
-}
-
-class _TotalCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final ColorScheme colors;
-
-  const _TotalCard({
-    required this.label,
-    required this.value,
-    required this.colors,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: colors.error.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.error.withValues(alpha: 0.20)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(fontSize: 13, color: colors.onSurfaceAt(0.6)),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w700,
-              color: colors.error,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 

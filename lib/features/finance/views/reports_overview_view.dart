@@ -112,7 +112,11 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
               value: formatter.format(loaded.periodRevenue),
             ),
             const SizedBox(height: 12),
-            Row(
+            // Eşit boy: yalnız Doluluk'un alt satırı olduğu için iki kart
+            // farklı yükseklikte duruyordu.
+            IntrinsicHeight(
+              child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
                   child: StatCard(
@@ -136,6 +140,7 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
                   ),
                 ),
               ],
+              ),
             ),
             const SizedBox(height: 24),
             _SectionTitle(title: l10n.reportsRevenueTrend),

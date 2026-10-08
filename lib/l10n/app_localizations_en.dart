@@ -818,7 +818,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appointmentServiceNone => 'No service';
 
   @override
-  String get financeNoPayments => 'No payments yet';
+  String get appointmentServiceLabel => 'Service';
+
+  @override
+  String get financeNoPayments => 'No payments yet.';
 
   @override
   String get reportsPeriodThisMonth => 'This Month';
@@ -935,6 +938,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentStatusUnpaid => 'Unpaid';
+
+  @override
+  String get paymentStatusPartial => 'Partially paid';
 
   @override
   String get inkExpiredBadge => 'EXPIRED';

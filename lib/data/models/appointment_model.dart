@@ -47,14 +47,24 @@ class AppointmentModel extends Equatable {
     this.payments,
   });
 
-  /// Single payment badge for the calendar card: 'paid' when any full
-  /// payment exists, 'deposit' when only a deposit was taken, 'unpaid'
-  /// otherwise (also when payments weren't joined).
+  /// Single payment badge for the calendar card.
+  ///
+  /// When an agreed [price] exists the amounts decide: 'paid' once the
+  /// payments cover it, 'deposit' when only deposits were taken, 'partial'
+  /// otherwise. Payment types alone used to decide, so a 500 "full" payment
+  /// on a 4.000 job showed "Paid" while the customer still owed 3.500.
+  /// Without a price only the types are known: 'paid' when any non-deposit
+  /// payment exists. 'unpaid' when there are none (or they weren't joined).
   String get paymentStatus {
     final list = payments;
     if (list == null || list.isEmpty) return 'unpaid';
-    if (list.any((p) => p.paymentType != 'deposit')) return 'paid';
-    return 'deposit';
+    final onlyDeposits = list.every((p) => p.paymentType == 'deposit');
+    final total = price;
+    if (total != null && total > 0) {
+      if (paidTotal! >= total) return 'paid';
+      return onlyDeposits ? 'deposit' : 'partial';
+    }
+    return onlyDeposits ? 'deposit' : 'paid';
   }
 
   factory AppointmentModel.fromJson(Map<String, dynamic> json) {

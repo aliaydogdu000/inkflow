@@ -35,7 +35,7 @@ hangi ekran, ne yaptın, ne oldu, telefon modeli.
 
 Bu, veritabanına yanlış veri yazan tek hataydı.
 
-- [ ] Bir randevu aç → **Tahsilat Al**.
+- [ ] Bir randevu aç → **Ödeme Al**.
 - [ ] Tutara **`1500,50`** yaz (nokta değil, **virgül**). Kaydet.
 - [ ] **Beklenen:** ödeme **1.500,50** olarak kaydediliyor.
       *Eskiden: 0,00 TL kaydediliyor, hiçbir uyarı çıkmıyordu.*
@@ -54,7 +54,7 @@ Bu, veritabanına yanlış veri yazan tek hataydı.
 Dört ayrı yerde aynı hata vardı. Her birinde klavyeyi açık tut ve
 **aşağı kaydırabildiğini** kontrol et.
 
-- [ ] **Tahsilat Al** diyaloğu → tutara yazarken Kaydet görünüyor mu?
+- [ ] **Ödeme Al** diyaloğu → tutara yazarken Kaydet görünüyor mu?
 - [ ] **Ayarlar → Hizmetler ve Fiyatlar → + (hizmet ekle)** → üç alan da (ad, fiyat, süre)
       erişilebiliyor mu? *Eskiden süre alanı tamamen kayboluyordu.*
 - [ ] **Personel → + (sanatçı davet et)** → ad ve e-posta alanları + Kaydet.
@@ -182,9 +182,9 @@ Aboneliğin aktif olduğu için bu ekranı görmen zor olabilir; görebilirsen:
 
 ### B6. Finans
 
-- [ ] Üç sekme de açılıyor: **Genel Bakış / Ödemeler / Giderler**.
+- [ ] Üç sekme de açılıyor: **Özet / Ödemeler / Giderler**.
 - [ ] Gider ekle, sil.
-- [ ] Genel Bakış'taki rakamlar (no-show oranı, doluluk, ciro) makul mü?
+- [ ] Özet'teki rakamlar (no-show oranı, doluluk, ciro) makul mü?
 
 ### B7. Ayarlar
 

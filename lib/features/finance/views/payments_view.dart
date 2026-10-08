@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/stat_card.dart';
 import '../../../data/models/payment_model.dart';
 import '../../settings/bloc/studio_bloc.dart';
 import '../bloc/payment_bloc.dart';
@@ -57,47 +58,21 @@ class _PaymentsViewState extends State<PaymentsView> {
           return Column(
             children: [
               const SizedBox(height: 16),
-              // Monthly Revenue Dashboard Card
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16),
-                padding: const EdgeInsets.all(32),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      colors.secondary.withValues(alpha: 0.15),
-                      colors.secondary.withValues(alpha: 0.05),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+              // Diğer iki sekmeyle aynı özet kartı: her sekmede farklı boyda
+              // bir kart vardı. Column içinde içerik kadar daralmasın diye
+              // tam genişlik.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: StatCard(
+                    accent: colors.secondary,
+                    title: l10n.monthlyRevenue,
+                    value: formatter.format(state.totalRevenue),
                   ),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: colors.secondary.withValues(alpha: 0.2)),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      l10n.monthlyRevenue,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: colors.onSurfaceAt(0.7),
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      formatter.format(state.totalRevenue),
-                      style: TextStyle(
-                        fontSize: 48,
-                        fontWeight: FontWeight.w900,
-                        color: colors.onSurface,
-                        letterSpacing: -1,
-                      ),
-                    ),
-                  ],
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
               // Payment History Title
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),

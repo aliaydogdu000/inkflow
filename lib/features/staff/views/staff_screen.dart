@@ -169,11 +169,11 @@ class _StaffScreenState extends State<StaffScreen> {
               heroTag: 'staff_fab',
               onPressed: () => _showInviteDialog(context),
               backgroundColor: colors.primary,
-              icon: const Icon(Icons.person_add_alt_rounded, color: Colors.white),
+              icon: Icon(Icons.person_add_alt_rounded, color: colors.onPrimary),
               label: Text(
                 l10n.staffInviteArtist,
                 style:
-                    const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    TextStyle(color: colors.onPrimary, fontWeight: FontWeight.bold),
               ),
             );
           },

@@ -1634,10 +1634,16 @@ abstract class AppLocalizations {
   /// **'No service'**
   String get appointmentServiceNone;
 
+  /// No description provided for @appointmentServiceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get appointmentServiceLabel;
+
   /// No description provided for @financeNoPayments.
   ///
   /// In en, this message translates to:
-  /// **'No payments yet'**
+  /// **'No payments yet.'**
   String get financeNoPayments;
 
   /// No description provided for @reportsPeriodThisMonth.
@@ -1861,6 +1867,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unpaid'**
   String get paymentStatusUnpaid;
+
+  /// No description provided for @paymentStatusPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially paid'**
+  String get paymentStatusPartial;
 
   /// No description provided for @inkExpiredBadge.
   ///

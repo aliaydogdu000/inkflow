@@ -119,10 +119,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
         heroTag: 'inventory_fab',
         onPressed: _showAddInkModal,
         backgroundColor: colors.primary,
-        icon: const Icon(Icons.add, color: Colors.white),
+        icon: Icon(Icons.add, color: colors.onPrimary),
         label: Text(
           l10n.addInk,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: colors.onPrimary, fontWeight: FontWeight.bold),
         ),
       ),
     );
@@ -242,11 +242,11 @@ class _InkCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     // Esnek: lot numarası ve etiketi birlikte uzun ve sabit
                     // genişlikteyken dar telefonda satırı taşırıyordu.
+                    // Kesilmiyor, kaydırılıyor: geri çağırmada aranan şey
+                    // lot numarasının tamamı.
                     Expanded(
                       child: Text(
                         "${l10n.lotNumber}: ${item.lotNumber ?? l10n.notSpecified}",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: colors.onSurfaceAt(0.7), fontSize: 13),
                       ),
                     ),
@@ -257,11 +257,11 @@ class _InkCard extends StatelessWidget {
                   children: [
                     Icon(Icons.date_range, size: 14, color: colors.onSurfaceAt(0.54)),
                     const SizedBox(width: 4),
+                    // Satır kaydırılıyor, kesilmiyor: dar ekranda "…" tam
+                    // da asıl bilgi olan tarihi yutuyordu.
                     Expanded(
                       child: Text(
                         "${l10n.expirationDate}: ${item.expirationDate != null ? DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(item.expirationDate!) : l10n.notSpecified}",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: isExpired ? colors.error : colors.onSurfaceAt(0.7),
                           fontSize: 13,

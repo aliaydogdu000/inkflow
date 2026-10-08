@@ -25,6 +25,8 @@ import 'take_payment_dialog.dart';
 import 'select_inks_sheet.dart';
 import '../../inventory/bloc/inventory_bloc.dart';
 import '../../finance/bloc/payment_bloc.dart';
+import '../../settings/bloc/studio_bloc.dart';
+import '../../../core/enums/app_currency.dart';
 
 /// Camera/gallery chooser + pick, shared by the add-appointment form and the
 /// card menu. Returns resized JPEG bytes (longest edge 1600px, quality 80 —
@@ -183,6 +185,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     border: Border.all(color: colors.onSurfaceAt(0.05)),
                   ),
                   child: TableCalendar(
+                    // Without it the header and weekday row stay English
+                    // ("October 2026", "Mon") whatever the app language.
+                    locale: Localizations.localeOf(context).toString(),
                     focusedDay: _focusedDay,
                     firstDay: DateTime.utc(2020, 1, 1),
                     lastDay: DateTime.utc(2030, 12, 31),
@@ -358,10 +363,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
           heroTag: 'calendar_fab',
           onPressed: _showAddAppointmentModal,
           backgroundColor: colors.primary,
-          icon: const Icon(Icons.add, color: Colors.white),
+          icon: Icon(Icons.add, color: colors.onPrimary),
           label: Text(
             l10n.addAppointment,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: colors.onPrimary, fontWeight: FontWeight.bold),
           ),
         ),
       ),
@@ -469,6 +474,7 @@ class _AppointmentCard extends StatelessWidget {
     final (label, color) = switch (appointment.paymentStatus) {
       'paid' => (l10n.paymentStatusPaid, colors.secondary),
       'deposit' => (l10n.deposit, const Color(0xFFFFB74D)),
+      'partial' => (l10n.paymentStatusPartial, const Color(0xFFFFB74D)),
       _ => (l10n.paymentStatusUnpaid, colors.onSurfaceAt(0.4)),
     };
 
@@ -656,6 +662,7 @@ class _AppointmentCard extends StatelessWidget {
     final paymentSuffix = switch (appointment.paymentStatus) {
       'paid' => ' · ${l10n.paymentStatusPaid}',
       'deposit' => ' · ${l10n.deposit}',
+      'partial' => ' · ${l10n.paymentStatusPartial}',
       _ => '',
     };
 
@@ -689,11 +696,82 @@ class _AppointmentCard extends StatelessWidget {
     };
   }
 
+  void _showTakePayment(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) => BlocProvider.value(
+        value: context.read<PaymentBloc>(),
+        child: TakePaymentDialog(appointment: appointment),
+      ),
+    );
+  }
+
+  /// Hizmet, anlaşılan tutar, ödenen ve kalan. Fiyat girilmemişse tutar
+  /// satırları hiç gösterilmez — sıfırlar "borç yok" gibi okunurdu.
+  List<Widget> _buildMoneySection(
+      BuildContext context, AppLocalizations l10n, ColorScheme colors) {
+    final studioState = context.watch<StudioBloc>().state;
+    final currency = studioState is StudioLoaded
+        ? studioState.studio.currency
+        : AppCurrency.tryLira;
+    final formatter = NumberFormat.currency(
+      locale: currency.formatLocale,
+      symbol: currency.symbol,
+    );
+
+    final serviceState = context.watch<ServiceBloc>().state;
+    final serviceName = serviceState is ServiceLoaded
+        ? serviceState.services
+            .where((service) => service.id == appointment.serviceId)
+            .firstOrNull
+            ?.name
+        : null;
+
+    Widget row(String label, String value, {Color? color}) => Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(label,
+                    style: TextStyle(color: colors.onSurfaceAt(0.6), fontSize: 14)),
+              ),
+              const SizedBox(width: 12),
+              Text(value,
+                  style: TextStyle(
+                      color: color ?? colors.onSurface,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600)),
+            ],
+          ),
+        );
+
+    final price = appointment.price;
+    final paid = appointment.paidTotal;
+    final due = appointment.balanceDue;
+    if (serviceName == null && price == null) return const [];
+
+    return [
+      const SizedBox(height: 16),
+      if (serviceName != null) row(l10n.appointmentServiceLabel, serviceName),
+      if (price != null) row(l10n.balanceTotalAgreed, formatter.format(price)),
+      if (price != null && paid != null)
+        row(l10n.balanceTotalPaid, formatter.format(paid)),
+      if (due != null)
+        due > 0
+            ? row(l10n.balanceDue, formatter.format(due), color: colors.error)
+            : row(l10n.balanceSettled, '', color: colors.secondary),
+    ];
+  }
+
   /// Full detail: contact, complete notes, all badges, photo (tap →
   /// fullscreen), forms progress — mirrors the Inbox/Customer detail sheet
   /// skeleton (Material(transparency) per guideline checklist item 9).
   void _showDetail(BuildContext context) {
     final customer = appointment.customer;
+    final services = context.read<ServiceBloc>();
+    if (appointment.serviceId != null && services.state is! ServiceLoaded) {
+      services.add(const LoadServices());
+    }
 
     showModalBottomSheet<void>(
       context: context,
@@ -778,6 +856,22 @@ class _AppointmentCard extends StatelessWidget {
                       _buildPaymentBadge(l10n, colors),
                       _buildFormsButton(sheetContext, l10n, colors),
                     ],
+                  ),
+                  ..._buildMoneySection(sheetContext, l10n, colors),
+                  const SizedBox(height: 16),
+                  // Ödeme Al'ın kartın ⋮ menüsü dışındaki yolu: küçük
+                  // ekranda tek randevunun ⋮ simgesi "Randevu Ekle"
+                  // düğmesinin altında kalıyordu.
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        _showTakePayment(context);
+                      },
+                      icon: const Icon(Icons.payments_outlined),
+                      label: Text(l10n.takePayment),
+                    ),
                   ),
                   if (appointment.notes != null && appointment.notes!.isNotEmpty) ...[
                     const SizedBox(height: 16),
@@ -890,13 +984,7 @@ class _AppointmentCard extends StatelessWidget {
                   context.read<AppointmentBloc>().add(DeleteAppointment(appointment.id!));
                 }
               } else if (value == 'take_payment') {
-                showDialog(
-                  context: context,
-                  builder: (_) => BlocProvider.value(
-                    value: context.read<PaymentBloc>(),
-                    child: TakePaymentDialog(appointment: appointment),
-                  ),
-                );
+                _showTakePayment(context);
               } else if (value == 'change_photo') {
                 () async {
                   final bloc = context.read<AppointmentBloc>();
@@ -997,6 +1085,11 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   String? _selectedCustomerId;
   String? _selectedArtistId;
   String? _selectedServiceId;
+
+  /// Fiyat alanına en son hizmet seçiminin yazdığı metin. Alan hâlâ bunu
+  /// gösteriyorsa kullanıcı dokunmamış demektir; başka hizmet seçilince
+  /// güncellenebilir.
+  String? _autofilledPrice;
   TimeOfDay? _selectedTime;
   Uint8List? _photoBytes;
 
@@ -1305,12 +1398,19 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                       final picked = services
                           .where((service) => service.id == value)
                           .firstOrNull;
-                      // Yalnızca alan boşken dolduruluyor: kullanıcının elle
-                      // girdiği tutarı hizmet değişiminde ezmek istemiyoruz.
-                      if (picked?.price != null &&
-                          _priceController.text.trim().isEmpty) {
-                        _priceController.text =
-                            picked!.price!.toStringAsFixed(0);
+                      // Alan boşsa ya da içindeki tutarı bir önceki hizmet
+                      // doldurduysa yeni hizmetin fiyatı yazılır. Kullanıcının
+                      // elle girdiği tutar hizmet değişiminde ezilmez.
+                      final current = _priceController.text.trim();
+                      if (current.isEmpty || current == _autofilledPrice) {
+                        final price = picked?.price;
+                        final next = price == null
+                            ? ''
+                            : price == price.roundToDouble()
+                                ? price.toStringAsFixed(0)
+                                : price.toStringAsFixed(2);
+                        _priceController.text = next;
+                        _autofilledPrice = next.isEmpty ? null : next;
                       }
                     },
                   ),

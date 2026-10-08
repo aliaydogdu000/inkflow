@@ -5,6 +5,54 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-08 — Simülatörde uçtan uca test turu ve çıkan hatalar
+
+`docs/TEST_PLAN.md`'deki A ve B listesi iPhone SE simülatöründe (375 pt,
+Türkçe, dev) baştan sona koşuldu. Geçenler: A1, A2, A4–A10, B1, B3, B6–B8.
+Burada sınanamayanlar (yazılım klavyesi yok, dev'de Edge Function yok, e-posta
+yok): A3, A11, B4, B5, B9 — gerçek telefonda prod'a karşı yapılmalı.
+
+Turda çıkan ve düzeltilenler (Flutter):
+
+- **Kayıt, oturum olmadan "giriş yapıldı" sayıyordu.** E-posta doğrulaması
+  açıkken `signUp` kullanıcıyı döndürüyor ama oturum döndürmüyor; uygulama
+  ana ekrana geçip her RLS çağrısında düşüyor, "Aboneliğiniz doğrulanamadı"da
+  takılıyordu. Artık oturum yoksa "e-postanızı doğrulayın" hatası gösteriliyor.
+  Prod'da autoconfirm açık olduğu için orada görünmüyordu.
+- **Ödeme durumu tutara bakmıyordu.** 5.000'lik işte 1.500,50 "tam ödeme"
+  alınınca takvim "Ödendi" diyor, müşteri kartı 3.499,50 borç gösteriyordu.
+  Anlaşılan tutar varsa artık tutarlar karar veriyor; yeni durum
+  "Kısmi ödendi".
+- **Randevu detayında tutar ve ödeme yolu yoktu.** Detay sayfası artık hizmeti,
+  anlaşılan/ödenen/kalan tutarı ve bir "Ödeme Al" düğmesi gösteriyor. SE'de
+  tek randevunun ⋮ menüsü (Ödeme Al'ın tek yolu) "Randevu Ekle" düğmesinin
+  altında kalıyordu.
+- **Hizmet değişince eski fiyat kalıyordu.** Fiyat yalnız alan boşken
+  dolduruluyordu; ikinci hizmet seçiminde ilkinin fiyatı duruyordu. Alanı
+  hizmet doldurduysa artık güncelleniyor, elle girilen tutar korunuyor.
+  Kuruşlu fiyat da artık yuvarlanmıyor.
+- **Takvim İngilizceydi** ("October 2026", "Mon") — `TableCalendar`'a locale
+  verilmemişti.
+- **Envanterde SKT tarihi ve LOT numarası "…" ile kesiliyordu.** Artık alt
+  satıra kayıyor.
+- **Açık tema:** durum çubuğu simgeleri beyaz kalıyordu (görünmüyordu);
+  pastel mor/turkuaz açık zeminde ~2:1 kontrasttaydı. Açık temaya koyu
+  varyantlar (#7C3AED, #018786, #B00020) ve tema başına durum çubuğu stili.
+- **Görsel tutarlılık:** FAB yazıları `onPrimary` (Gider Ekle tek farklı
+  düğmeydi; koyu temada beyaz yazı mor üstünde 2,6:1'di), Kasa'nın üç
+  sekmesinde aynı özet kartı, Doluluk/Gelmeme kartları eşit boy.
+- **Metin:** "Gelen Kutusu" → "Talepler" ve "Genel Bakış" → "Özet" (SE'de iki
+  satıra taşıyordu), "(opsiyonel)" → "(isteğe bağlı)", "Henüz ödeme yok."
+
+Dev ortamı hakkında yanlış bir varsayım da düzeldi: kayıt tetikleyicisi
+(`on_auth_user_created`) dev'de hiç yoktu — baseline yalnız `public` şemasını
+kapsıyor. Elle eklendi; `supabase/baseline/README.md` ve `docs/RELEASE.md`'ye
+yazıldı. "Dev ve prod eşit" iddiası yalnız migration'lar için doğruydu.
+
+Katmanlar: Flutter (auth, takvim, envanter, kasa, tema, l10n), doküman. DB
+şemasında değişiklik yok.
+
+
 ## 2026-09-24 — Build 2'den 8'e kadar hiçbiri TestFlight'a düşmemiş
 
 Ali build 8'i TestFlight'ta göremediğini söyledi. `fastlane beta` yedi kez

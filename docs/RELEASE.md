@@ -57,6 +57,22 @@ doğruluyor.
 geldiği için, düzeltilmeseydi dev'de tamamlanan bir test randevusu gerçek
 müşteriye bakım e-postası gönderecekti.
 
+### Dev'in bilinen tuzakları
+
+2026-10-08'deki uçtan uca test turunda çıktılar:
+
+- **Ücretsiz plan 7 gün hareketsizlikte duraklatılıyor.** Uygulama o zaman
+  sessizce bağlanamıyor; Supabase panosundan veya `restore_project` ile geri
+  açılır.
+- **`auth.users` kayıt tetikleyicisi dev'de hiç yoktu.** Baseline yalnız
+  `public` şemasını kapsadığı için girmemişti; elle eklendi. Ayrıntı ve
+  kontrol sorgusu: `supabase/baseline/README.md`.
+- **E-posta doğrulaması dev'de açık, prod'da kapalı** (autoconfirm). Dev'de
+  kayıt olan kullanıcı önce e-postasını doğrulamalı; prod'da kayıt hemen
+  oturum açar. Kayıt akışını sınarken hangi ortamda olduğunuzu bilin.
+- Migration geçmişinin eşleşmesi ortamların eşit olduğu anlamına gelmiyor:
+  tetikleyici, Edge Function'lar ve auth ayarları migration'la taşınmıyor.
+
 ### Dev projesinde ayrıca elle yapılması gerekenler
 
 Migration'lar şemayı taşır ama şunları taşımaz:
@@ -64,11 +80,11 @@ Migration'lar şemayı taşır ama şunları taşımaz:
 - **Vault secret'ı** `fcm_service_account_json` (push için). Dev'de push
   denenmeyecekse gerekmez; Edge Function bu secret yokken sessizce push'suz
   çalışır.
-- **Edge Function'lar.** Dört fonksiyon (`create-booking-request`,
-  `get-studio-info`, `send-appointment-reminders`, `send-aftercare`) da yalnızca
-  prod'da deploy edilmiş durumda ve **kaynakları repoda değil**. İndirmek için:
-  `supabase functions download <ad>` — indirildikten sonra `supabase/functions/`
-  altında versiyonlanmalı.
+- **Edge Function'lar.** Kaynakların altısı da `supabase/functions/` altında,
+  ama dev'de yalnız `join-waitlist` deploy edilmiş. `create-booking-request`,
+  `get-studio-info`, `send-appointment-reminders`, `invite-artist` ve
+  `send-aftercare` dev'de yok; bu yüzden randevu talebi (Inbox), sanatçı daveti
+  ve bakım e-postası dev'de sınanamıyor, prod'da sınanmalı.
 - **Auth ayarları:** SMTP yapılandırması, e-posta şablonları, OTP uzunluğu.
 - **Prod URL'i gömülü iki migration.** `schedule_appointment_reminders` ve
   `auto_aftercare_setup`, Edge Function adresi olarak prod projesinin URL'ini
