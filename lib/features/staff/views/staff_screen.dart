@@ -132,8 +132,11 @@ class _StaffScreenState extends State<StaffScreen> {
                   // Bottom inset clears the FAB (owner-only, but the same
                   // gap existed) so the last card isn't hidden behind it.
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                  itemCount: state.artists.length,
-                  itemBuilder: (context, index) {
+                  // Owner: the approval setting sits above the list.
+                  itemCount: state.artists.length + (state.isOwner ? 1 : 0),
+                  itemBuilder: (context, i) {
+                    if (state.isOwner && i == 0) return const _ApprovalSetting();
+                    final index = state.isOwner ? i - 1 : i;
                     final artist = state.artists[index];
                     return _ArtistCard(
                       first: index == 0,
@@ -907,6 +910,32 @@ class _PayDialogState extends State<_PayDialog> {
     );
   }
 }
+/// Owner-only switch: whether staff need approval to change an
+/// appointment's date, duration and price.
+class _ApprovalSetting extends StatelessWidget {
+  const _ApprovalSetting();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final studio = context.watch<StudioBloc>().state;
+    if (studio is! StudioLoaded) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        child: SwitchListTile(
+          value: studio.studio.requireChangeApproval,
+          onChanged: (v) => context.read<StudioBloc>().add(SetChangeApproval(v)),
+          title: Text(l10n.staffRequireApproval,
+              style: Theme.of(context).textTheme.titleSmall),
+          subtitle: Text(l10n.staffRequireApprovalHint,
+              style: Theme.of(context).textTheme.bodySmall),
+        ),
+      ),
+    );
+  }
+}
+
 /// Studio currency without decimals, for pay labels ("Sabit ₺20.000").
 NumberFormat _wholeMoney(BuildContext context) {
   final state = context.read<StudioBloc>().state;

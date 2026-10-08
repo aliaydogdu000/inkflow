@@ -17,6 +17,23 @@ class StudioBloc extends Bloc<StudioEvent, StudioState> {
     on<LoadStudio>(_onLoadStudio);
     on<UpdateStudioName>(_onUpdateStudioName);
     on<UpdateStudioCurrency>(_onUpdateStudioCurrency);
+    on<SetChangeApproval>(_onSetChangeApproval);
+  }
+
+  /// Optimistic: the switch moves at once and moves back if the RPC fails.
+  Future<void> _onSetChangeApproval(
+    SetChangeApproval event,
+    Emitter<StudioState> emit,
+  ) async {
+    final current = state;
+    if (current is! StudioLoaded) return;
+    emit(StudioLoaded(
+        current.studio.copyWith(requireChangeApproval: event.enabled)));
+    try {
+      await _repository.setChangeApproval(event.enabled);
+    } catch (_) {
+      emit(StudioLoaded(current.studio, saveFailed: true));
+    }
   }
 
   Future<void> _onLoadStudio(

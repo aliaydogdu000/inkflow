@@ -18,6 +18,7 @@ import 'package:inkflow/data/repositories/customer_repository.dart';
 import 'package:inkflow/data/repositories/service_repository.dart';
 import 'package:inkflow/data/repositories/studio_repository.dart';
 import 'package:inkflow/features/appointments/bloc/appointment_bloc.dart';
+import 'package:inkflow/features/appointments/bloc/change_request_bloc.dart';
 import 'package:inkflow/features/appointments/views/calendar_screen.dart';
 import 'package:inkflow/features/customers/bloc/customer_bloc.dart';
 import 'package:inkflow/features/settings/bloc/service_bloc.dart';
@@ -27,14 +28,18 @@ import 'package:inkflow/features/staff/bloc/staff_bloc.dart';
 import '../helpers/test_harness.dart';
 
 class _FakeStudioRepository extends StudioRepository {
-  _FakeStudioRepository() : super(client: stubSupabaseClient());
+  _FakeStudioRepository({this.requireApproval = true})
+      : super(client: stubSupabaseClient());
+
+  final bool requireApproval;
 
   @override
-  Future<StudioModel> fetchMyStudio() async => const StudioModel(
+  Future<StudioModel> fetchMyStudio() async => StudioModel(
         id: 'studio-1',
         name: 'Test Stüdyo',
         currency: AppCurrency.tryLira,
         slug: 'test-studyo',
+        requireChangeApproval: requireApproval,
       );
 }
 
@@ -80,10 +85,17 @@ class _FakeCustomerRepository extends CustomerRepository {
 }
 
 class _FakeArtistRepository extends ArtistRepository {
-  _FakeArtistRepository() : super(client: stubSupabaseClient());
+  _FakeArtistRepository([this.artists = const [], this.me])
+      : super(client: stubSupabaseClient());
+
+  final List<ArtistModel> artists;
+  final ArtistModel? me;
 
   @override
-  Future<List<ArtistModel>> fetchArtists() async => [];
+  Future<List<ArtistModel>> fetchArtists() async => List.of(artists);
+
+  @override
+  ArtistModel? findCurrentArtist(List<ArtistModel> artists) => me;
 }
 
 class _FakeServiceRepository extends ServiceRepository {
@@ -98,7 +110,12 @@ class _FakeServiceRepository extends ServiceRepository {
       ];
 }
 
-Widget _wrap([_FakeAppointmentRepository? appointments]) {
+Widget _wrap([
+  _FakeAppointmentRepository? appointments,
+  FakeChangeRequestRepository? changeRequests,
+  _FakeArtistRepository? artists,
+  bool requireApproval = true,
+]) {
   final appointmentRepository = appointments ?? _FakeAppointmentRepository();
   final customerRepository = _FakeCustomerRepository();
   return MultiBlocProvider(
@@ -107,17 +124,32 @@ Widget _wrap([_FakeAppointmentRepository? appointments]) {
       RepositoryProvider<AppointmentRepository>.value(
           value: appointmentRepository),
       RepositoryProvider<CustomerRepository>.value(value: customerRepository),
+      // Not lazy: the app loads the studio at sign-in, before any form opens.
       BlocProvider(
+        lazy: false,
         create: (_) =>
-            StudioBloc(repository: _FakeStudioRepository())..add(LoadStudio()),
+            StudioBloc(repository: _FakeStudioRepository(requireApproval: requireApproval))
+              ..add(LoadStudio()),
       ),
       BlocProvider(
         create: (_) => AppointmentBloc(repository: appointmentRepository),
       ),
       BlocProvider(create: (_) => CustomerBloc(repository: customerRepository)),
-      BlocProvider(create: (_) => StaffBloc(repository: _FakeArtistRepository())),
+      // Loaded only when a test passes staff: an unloaded StaffBloc means
+      // "role unknown", which keeps edits direct as before.
+      BlocProvider(
+        create: (_) {
+          final bloc = StaffBloc(repository: artists ?? _FakeArtistRepository());
+          if (artists != null) bloc.add(const LoadArtists());
+          return bloc;
+        },
+      ),
       BlocProvider(
         create: (_) => ServiceBloc(repository: _FakeServiceRepository()),
+      ),
+      BlocProvider(
+        create: (_) =>
+            ChangeRequestBloc(repository: changeRequests ?? FakeChangeRequestRepository()),
       ),
     ],
     child: wrapWithApp(const CalendarScreen()),
@@ -361,6 +393,127 @@ void main() {
       expect(u.price, isNull);
       expect(u.durationMinutes, 120);
       expect(u.appointmentDate, saved.appointmentDate);
+    });
+  });
+
+  group('change approval', () {
+    final now = DateTime.now();
+    const owner = ArtistModel(id: 'o', userId: 'u-o', name: 'Ali', role: 'owner');
+    const selin = ArtistModel(id: 's', userId: 'u-s', name: 'Selin', role: 'artist');
+    final saved = AppointmentModel(
+      id: 'x',
+      customerId: 'c1',
+      artistId: 's',
+      appointmentDate: DateTime(now.year, now.month, now.day, 15, 30),
+      durationMinutes: 120,
+      status: 'confirmed',
+      price: 4000,
+      notes: 'Ön kol',
+      customer: const CustomerModel(id: 'c1', name: 'Ayşe Nur Karaahmetoğlu'),
+    );
+
+    Future<void> openEdit(WidgetTester tester) async {
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Randevuyu düzenle'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      await tester.ensureVisible(find.byType(ElevatedButton).last);
+      await tester.tap(find.byType(ElevatedButton).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('an artist\'s price change becomes a request', (tester) async {
+      final repo = _FakeAppointmentRepository([saved]);
+      final requests = FakeChangeRequestRepository();
+      await tester.pumpWidget(
+          _wrap(repo, requests, _FakeArtistRepository(const [owner, selin], selin)));
+      await tester.pumpAndSettle();
+      await openEdit(tester);
+
+      await tester.enterText(_priceField(), '4500');
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      expect(repo.updates, isEmpty, reason: 'nothing else changed');
+      final r = requests.created.single;
+      expect(r.appointmentId, 'x');
+      expect(r.changes, {'price': 4500.0});
+      expect(r.previous, {'price': 4000.0});
+      expect(find.text('Onay bekliyor'), findsOneWidget);
+    });
+
+    testWidgets('free fields still save directly alongside a request',
+        (tester) async {
+      final repo = _FakeAppointmentRepository([saved]);
+      final requests = FakeChangeRequestRepository();
+      await tester.pumpWidget(
+          _wrap(repo, requests, _FakeArtistRepository(const [owner, selin], selin)));
+      await tester.pumpAndSettle();
+      await openEdit(tester);
+
+      await tester.enterText(find.widgetWithText(TextFormField, 'Açıklama / Notlar'), 'Üst kol');
+      await tester.enterText(_priceField(), '');
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      final u = repo.updates.single;
+      expect(u.notes, 'Üst kol');
+      expect(u.price, 4000, reason: 'protected field kept until approved');
+      expect(requests.created.single.changes, {'price': null});
+    });
+
+    testWidgets('the owner edits directly', (tester) async {
+      final repo = _FakeAppointmentRepository([saved]);
+      final requests = FakeChangeRequestRepository();
+      await tester.pumpWidget(
+          _wrap(repo, requests, _FakeArtistRepository(const [owner, selin], owner)));
+      await tester.pumpAndSettle();
+      await openEdit(tester);
+
+      await tester.enterText(_priceField(), '4500');
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      expect(requests.created, isEmpty);
+      expect(repo.updates.single.price, 4500);
+    });
+
+    testWidgets('with approval off, an artist edits directly', (tester) async {
+      final repo = _FakeAppointmentRepository([saved]);
+      final requests = FakeChangeRequestRepository();
+      await tester.pumpWidget(_wrap(repo, requests,
+          _FakeArtistRepository(const [owner, selin], selin), false));
+      await tester.pumpAndSettle();
+      await openEdit(tester);
+
+      await tester.enterText(_priceField(), '4500');
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      expect(requests.created, isEmpty);
+      expect(repo.updates.single.price, 4500);
+    });
+
+    testWidgets('an artist\'s duration change becomes a request', (tester) async {
+      final repo = _FakeAppointmentRepository([saved]);
+      final requests = FakeChangeRequestRepository();
+      await tester.pumpWidget(
+          _wrap(repo, requests, _FakeArtistRepository(const [owner, selin], selin)));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Süreyi değiştir'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('3 sa'));
+      await tester.pumpAndSettle();
+
+      expect(repo.durationUpdates, isEmpty);
+      expect(requests.created.single.changes, {'duration_minutes': 180});
+      expect(requests.created.single.previous, {'duration_minutes': 120});
     });
   });
 }

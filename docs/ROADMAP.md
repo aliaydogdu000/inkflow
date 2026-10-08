@@ -318,7 +318,13 @@ ikinci liste. Sıra Ali'nin kararı.
    prod migration bekliyor). Personel → "Hakediş ayarı"; tip oran ve
    aylık sabitten çıkıyor. Sabit her ayın başında tam ay yazılır, geçmişi
    `artist_salaries`'te. Migration: `20261009110000_artist_salaries.sql`.
-5. [ ] **Değişiklik talebi akışı** — sanatçı ister, sahip onaylar (tattooappy).
+5. [x] **Değişiklik talebi akışı** (kod + dev DB; prod migration bekliyor).
+   Stüdyo ayarı, varsayılan açık (Personel ekranında). Açıkken sahip
+   olmayan personelin tarih/saat, süre ve ücret değişikliği talebe döner
+   (sunucuda tetikleyiciyle de zorlanır); Talepler ekranında sahip onaylar
+   ya da reddeder, talep eden geri çekebilir. Takvim kartında "Onay
+   bekliyor". Migration: `20261009120000_appointment_change_requests.sql`.
+   Açık: sahibe anlık push bildirimi yok.
 6. [ ] **Değişmez denetim izi** — ödemelerde kim neyi sildi/değiştirdi (Mia).
 7. [ ] **Ürün satışı** — randevusuz satış ve cirosu (tattooappy).
 8. [ ] **Saat bloklu gün görünümü** — süreler artık var (Mia).

@@ -16,6 +16,12 @@ class StudioModel extends Equatable {
   final DateTime? subscriptionExpiresAt;
   final DateTime? createdAt;
 
+  /// When true, staff who are not owners request changes to an
+  /// appointment's date, duration and price instead of making them; the
+  /// owner approves. Enforced server-side; changed only through the
+  /// owner-only set_change_approval RPC, never through toJson.
+  final bool requireChangeApproval;
+
   const StudioModel({
     required this.id,
     required this.name,
@@ -27,6 +33,7 @@ class StudioModel extends Equatable {
     this.trialEndsAt,
     this.subscriptionExpiresAt,
     this.createdAt,
+    this.requireChangeApproval = true,
   });
 
   factory StudioModel.fromJson(Map<String, dynamic> json) {
@@ -47,6 +54,7 @@ class StudioModel extends Equatable {
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String).toLocal()
           : null,
+      requireChangeApproval: json['require_change_approval'] as bool? ?? true,
     );
   }
 
@@ -72,6 +80,7 @@ class StudioModel extends Equatable {
     DateTime? trialEndsAt,
     DateTime? subscriptionExpiresAt,
     DateTime? createdAt,
+    bool? requireChangeApproval,
   }) {
     return StudioModel(
       id: id ?? this.id,
@@ -84,6 +93,7 @@ class StudioModel extends Equatable {
       trialEndsAt: trialEndsAt ?? this.trialEndsAt,
       subscriptionExpiresAt: subscriptionExpiresAt ?? this.subscriptionExpiresAt,
       createdAt: createdAt ?? this.createdAt,
+      requireChangeApproval: requireChangeApproval ?? this.requireChangeApproval,
     );
   }
 
@@ -99,5 +109,6 @@ class StudioModel extends Equatable {
         trialEndsAt,
         subscriptionExpiresAt,
         createdAt,
+        requireChangeApproval,
       ];
 }

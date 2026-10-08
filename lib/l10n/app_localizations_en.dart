@@ -1320,4 +1320,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportColumnSalary => 'Fixed';
+
+  @override
+  String get changeRequestSent =>
+      'Date, duration and price changes were sent to the owner for approval.';
+
+  @override
+  String get changeRequestPendingPill => 'Awaiting approval';
+
+  @override
+  String get changeRequestsTitle => 'Change requests';
+
+  @override
+  String get changeRequestApprove => 'Approve';
+
+  @override
+  String get changeRequestReject => 'Reject';
+
+  @override
+  String changeRequestBy(String name) {
+    return 'Requested by $name';
+  }
+
+  @override
+  String get changeRequestWithdraw => 'Withdraw request';
+
+  @override
+  String get changeRequestApproved => 'Change applied.';
+
+  @override
+  String get changeRequestRejected => 'Request rejected.';
+
+  @override
+  String get changeRequestDate => 'Date/time';
+
+  @override
+  String get changeRequestDuration => 'Duration';
+
+  @override
+  String get changeRequestPrice => 'Price';
+
+  @override
+  String get changeRequestNone => '—';
+
+  @override
+  String get staffRequireApproval => 'Time and price changes need approval';
+
+  @override
+  String get staffRequireApprovalHint =>
+      'When on, staff request changes to an appointment\'s date, duration and price; they apply once you approve.';
 }

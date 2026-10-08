@@ -26,4 +26,9 @@ class StudioRepository {
         .single();
     return StudioModel.fromJson(response);
   }
+
+  /// Owner-only, enforced server-side by set_change_approval.
+  Future<void> setChangeApproval(bool enabled) async {
+    await _client.rpc('set_change_approval', params: {'enabled': enabled});
+  }
 }

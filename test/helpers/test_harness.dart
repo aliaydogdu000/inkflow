@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inkflow/core/theme/app_theme.dart';
+import 'package:inkflow/data/models/change_request_model.dart';
+import 'package:inkflow/data/repositories/change_request_repository.dart';
 import 'package:inkflow/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -61,4 +63,37 @@ void expectNoOverflow(WidgetTester tester) {
     isNull,
     reason: 'Widget tree threw during build/layout: $exception',
   );
+}
+
+/// Change requests in memory: what was created, decided and withdrawn.
+class FakeChangeRequestRepository extends ChangeRequestRepository {
+  FakeChangeRequestRepository([List<ChangeRequestModel>? pending])
+      : pending = List.of(pending ?? const []),
+        super(client: stubSupabaseClient());
+
+  final List<ChangeRequestModel> pending;
+  final List<ChangeRequestModel> created = [];
+  final List<(String, bool)> decided = [];
+  final List<String> withdrawn = [];
+
+  @override
+  Future<List<ChangeRequestModel>> fetchPending() async => List.of(pending);
+
+  @override
+  Future<void> create(ChangeRequestModel request) async {
+    created.add(request);
+    pending.add(request);
+  }
+
+  @override
+  Future<void> decide(String id, {required bool approve}) async {
+    decided.add((id, approve));
+    pending.removeWhere((r) => r.id == id);
+  }
+
+  @override
+  Future<void> withdraw(String id) async {
+    withdrawn.add(id);
+    pending.removeWhere((r) => r.id == id);
+  }
 }

@@ -15,6 +15,7 @@ import 'package:inkflow/features/inbox/bloc/inbox_bloc.dart';
 // settings blocs, so the events have to be imported separately.
 import 'package:inkflow/features/inbox/bloc/inbox_event.dart';
 import 'package:inkflow/features/inbox/views/inbox_screen.dart';
+import 'package:inkflow/features/appointments/bloc/change_request_bloc.dart';
 
 import '../helpers/test_harness.dart';
 
@@ -40,12 +41,20 @@ Widget _wrap(List<AppointmentRequestModel> requests) {
   final appointmentRepository = _FakeAppointmentRepository();
   return RepositoryProvider<AppointmentRepository>.value(
     value: appointmentRepository,
-    child: BlocProvider(
-      create: (_) => InboxBloc(
-        inboxRepository: _FakeInboxRepository(requests),
-        customerRepository: _FakeCustomerRepository(),
-        appointmentRepository: appointmentRepository,
-      )..add(const LoadRequests()),
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => InboxBloc(
+            inboxRepository: _FakeInboxRepository(requests),
+            customerRepository: _FakeCustomerRepository(),
+            appointmentRepository: appointmentRepository,
+          )..add(const LoadRequests()),
+        ),
+        BlocProvider(
+          create: (_) =>
+              ChangeRequestBloc(repository: FakeChangeRequestRepository()),
+        ),
+      ],
       child: wrapWithApp(const InboxScreen()),
     ),
   );

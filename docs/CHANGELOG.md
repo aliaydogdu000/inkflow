@@ -5,6 +5,34 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Değişiklik talebi akışı (personel ister, sahip onaylar)
+
+İkinci rakip listesinin beşinci maddesi. Karar (Ali): stüdyo ayarı,
+varsayılan açık.
+
+- **Ayar:** Personel ekranının başında, yalnız sahibe görünen "Saat ve
+  ücret değişiklikleri onaya bağlı". Sütun yetkisi yok;
+  `set_change_approval` RPC'siyle yalnız sahip değiştirir
+  (`studio_update_own` her personele açık olduğu için).
+- **Kural:** açıkken sahip olmayan kullanıcı randevunun tarih/saatini,
+  süresini ve ücretini doğrudan değiştiremez — `appointments` üzerinde
+  BEFORE UPDATE tetikleyicisi `change_requires_approval` hatası verir
+  (service_role muaf). Diğer alanlar serbest.
+- **Uygulamada:** düzenleme formu ve "Süreyi değiştir" korunan alanlar için
+  `appointment_change_requests` satırı açar (yalnız değişen alanlar +
+  önceki değerler); serbest alanlar hemen kaydedilir. Stüdyo bilgisi
+  henüz yüklenmemişse ayar açık sayılır, rol bilinmiyorsa doğrudan
+  denenir (sunucu karar verir). Kartta "Onay bekliyor".
+- **Talepler ekranı:** üstte "Değişiklik talepleri" — sahip eski → yeni
+  değerleri görür, Onayla / Reddet; onay `decide_change_request` RPC'siyle
+  değişikliği aynı işlemde uygular, takvim yeniden yüklenir. Talep eden
+  yalnız kendi talebini görür ve geri çekebilir (RLS).
+
+DB: `20261009120000_appointment_change_requests.sql`, yalnız dev'e
+uygulandı. **Prod'a uygulanmadan bu kodla build çıkmamalı.** Açık:
+sahibe anlık push yok (talepler ekranı açılınca/oturumda yükleniyor).
+Testler: form testine onay grubu (5), `change_requests_section_test.dart` (6).
+
 ## 2026-10-09 — Hakediş tipleri: komisyon, sabit, sabit + prim
 
 İkinci rakip listesinin dördüncü maddesi. Kararlar (Ali): "primli" =

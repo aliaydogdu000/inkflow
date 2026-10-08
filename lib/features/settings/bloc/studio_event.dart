@@ -22,6 +22,15 @@ class UpdateStudioName extends StudioEvent {
   List<Object?> get props => [name];
 }
 
+class SetChangeApproval extends StudioEvent {
+  final bool enabled;
+
+  const SetChangeApproval(this.enabled);
+
+  @override
+  List<Object?> get props => [enabled];
+}
+
 class UpdateStudioCurrency extends StudioEvent {
   final AppCurrency currency;
 

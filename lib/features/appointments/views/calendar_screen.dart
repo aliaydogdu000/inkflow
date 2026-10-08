@@ -20,6 +20,8 @@ import '../../../data/repositories/appointment_repository.dart';
 import '../../customers/bloc/customer_bloc.dart';
 import '../../staff/bloc/staff_bloc.dart';
 import '../bloc/appointment_bloc.dart';
+import '../bloc/change_request_bloc.dart';
+import '../../../data/models/change_request_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/models/consent_form_model.dart';
 import '../../consent_forms/templates/form_templates.dart';
@@ -147,6 +149,47 @@ Future<bool> confirmAppointmentConflicts(
   return confirmed ?? false;
 }
 
+/// Sahip olmayan personel tarih/süre/ücreti doğrudan değiştiremiyor mu?
+/// Stüdyo ayarı açık ve kullanıcının sahip olmadığı biliniyorsa evet.
+/// Stüdyo henüz yüklenmemişse ayar açık sayılır (veritabanı varsayılanı);
+/// personel listesi yüklenmemişse hayır — rol bilinmiyor, sunucu karar verir.
+bool changeNeedsApproval(BuildContext context) {
+  final studio = context.read<StudioBloc>().state;
+  final staff = context.read<StaffBloc>().state;
+  final flag =
+      studio is StudioLoaded ? studio.studio.requireChangeApproval : true;
+  return flag && staff is StaffLoaded && !staff.isOwner;
+}
+
+/// [before] → [after] farkından korunan alanlar için talep; yoksa null.
+ChangeRequestModel? protectedChangeRequest(
+  AppointmentModel before,
+  AppointmentModel after,
+) {
+  final changes = <String, dynamic>{};
+  final previous = <String, dynamic>{};
+  if (after.appointmentDate != before.appointmentDate) {
+    changes[ChangeRequestModel.dateKey] =
+        after.appointmentDate.toUtc().toIso8601String();
+    previous[ChangeRequestModel.dateKey] =
+        before.appointmentDate.toUtc().toIso8601String();
+  }
+  if (after.durationMinutes != before.durationMinutes) {
+    changes[ChangeRequestModel.durationKey] = after.durationMinutes;
+    previous[ChangeRequestModel.durationKey] = before.durationMinutes;
+  }
+  if (after.price != before.price) {
+    changes[ChangeRequestModel.priceKey] = after.price;
+    previous[ChangeRequestModel.priceKey] = before.price;
+  }
+  if (changes.isEmpty || before.id == null) return null;
+  return ChangeRequestModel(
+    appointmentId: before.id!,
+    changes: changes,
+    previous: previous,
+  );
+}
+
 /// Randevu formunu açar: [initial] verilirse o randevuyu düzenler, yoksa
 /// [date] gününe yeni randevu ekler.
 void showAppointmentForm(
@@ -224,6 +267,18 @@ Future<void> changeAppointmentDuration(
       return;
     }
   }
+  if (!context.mounted) return;
+  if (changeNeedsApproval(context)) {
+    context.read<ChangeRequestBloc>().add(CreateChangeRequest(ChangeRequestModel(
+          appointmentId: appointment.id!,
+          changes: {ChangeRequestModel.durationKey: minutes},
+          previous: {ChangeRequestModel.durationKey: current},
+        )));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.changeRequestSent)),
+    );
+    return;
+  }
   bloc.add(UpdateAppointmentDuration(id: appointment.id!, minutes: minutes));
 }
 
@@ -249,6 +304,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     super.initState();
     // Ensure we trigger a load for the initial month on init
     context.read<AppointmentBloc>().add(LoadAppointments(_focusedDay));
+    context.read<ChangeRequestBloc>().add(const LoadChangeRequests());
   }
 
   void _onDaySelected(DateTime selectedDay, DateTime focusedDay) {
@@ -1022,6 +1078,15 @@ class _AppointmentCard extends StatelessWidget {
                 ],
                 const SizedBox(height: 8),
                 _buildCompactStatusChip(context, l10n),
+                if (context.select<ChangeRequestBloc, bool>(
+                    (b) => b.state.pendingFor(appointment.id) != null)) ...[
+                  const SizedBox(height: 6),
+                  StatusPill(
+                    label: l10n.changeRequestPendingPill,
+                    color: appColors.info,
+                    icon: Icons.hourglass_top_rounded,
+                  ),
+                ],
               ],
             ),
           ),
@@ -1300,6 +1365,40 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
       if (!mounted) return;
 
       if (_isEdit) {
+        final before = widget.initial!;
+        final request = changeNeedsApproval(context)
+            ? protectedChangeRequest(before, newAppointment)
+            : null;
+        if (request != null) {
+          // Korunan alanlar talebe gider; serbest alanlar (müşteri,
+          // sanatçı, hizmet, not) hemen kaydedilir.
+          final free = AppointmentModel(
+            id: before.id,
+            studioId: before.studioId,
+            photoPath: before.photoPath,
+            customerId: newAppointment.customerId,
+            artistId: newAppointment.artistId,
+            serviceId: newAppointment.serviceId,
+            notes: newAppointment.notes,
+            appointmentDate: before.appointmentDate,
+            durationMinutes: before.durationMinutes,
+            price: before.price,
+            status: before.status,
+          );
+          final freeChanged = free.customerId != before.customerId ||
+              free.artistId != before.artistId ||
+              free.serviceId != before.serviceId ||
+              (free.notes ?? '') != (before.notes ?? '');
+          if (freeChanged) {
+            context.read<AppointmentBloc>().add(UpdateAppointment(free));
+          }
+          context.read<ChangeRequestBloc>().add(CreateChangeRequest(request));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.changeRequestSent)),
+          );
+          Navigator.of(context).pop();
+          return;
+        }
         context.read<AppointmentBloc>().add(UpdateAppointment(newAppointment));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.appointmentUpdated), backgroundColor: colors.primary),

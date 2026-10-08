@@ -1319,4 +1319,53 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get exportColumnSalary => 'Sabit';
+
+  @override
+  String get changeRequestSent =>
+      'Tarih, süre ve ücret değişikliği sahibin onayına gönderildi.';
+
+  @override
+  String get changeRequestPendingPill => 'Onay bekliyor';
+
+  @override
+  String get changeRequestsTitle => 'Değişiklik talepleri';
+
+  @override
+  String get changeRequestApprove => 'Onayla';
+
+  @override
+  String get changeRequestReject => 'Reddet';
+
+  @override
+  String changeRequestBy(String name) {
+    return '$name istiyor';
+  }
+
+  @override
+  String get changeRequestWithdraw => 'Talebi geri çek';
+
+  @override
+  String get changeRequestApproved => 'Değişiklik uygulandı.';
+
+  @override
+  String get changeRequestRejected => 'Talep reddedildi.';
+
+  @override
+  String get changeRequestDate => 'Tarih/saat';
+
+  @override
+  String get changeRequestDuration => 'Süre';
+
+  @override
+  String get changeRequestPrice => 'Ücret';
+
+  @override
+  String get changeRequestNone => '—';
+
+  @override
+  String get staffRequireApproval => 'Saat ve ücret değişiklikleri onaya bağlı';
+
+  @override
+  String get staffRequireApprovalHint =>
+      'Açıkken personel randevunun tarih, süre ve ücret değişikliklerini talep eder; siz onaylayınca uygulanır.';
 }

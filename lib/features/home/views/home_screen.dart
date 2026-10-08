@@ -7,6 +7,7 @@ import '../../customers/bloc/customer_bloc.dart';
 import '../../customers/views/customers_screen.dart';
 import '../../appointments/views/calendar_screen.dart';
 import '../../finance/bloc/payment_bloc.dart';
+import '../../appointments/bloc/change_request_bloc.dart';
 import '../../finance/bloc/reports_bloc.dart';
 import '../../inbox/bloc/inbox_bloc.dart';
 import '../../inbox/bloc/inbox_event.dart';
@@ -51,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
         context.read<CustomerBloc>().add(const LoadCustomers());
       case 3:
         context.read<InboxBloc>().add(const LoadRequests());
+        context.read<ChangeRequestBloc>().add(const LoadChangeRequests());
       case 4:
         context.read<InventoryBloc>().add(const LoadInventory());
       case 5:

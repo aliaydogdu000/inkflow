@@ -8,6 +8,7 @@ import '../../../core/widgets/status_pill.dart';
 import '../../../data/models/appointment_request_model.dart';
 import '../../../data/repositories/appointment_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../appointments/views/change_requests_section.dart';
 import '../bloc/inbox_bloc.dart';
 import '../bloc/inbox_event.dart';
 import '../bloc/inbox_state.dart';
@@ -176,7 +177,21 @@ class InboxScreen extends StatelessWidget {
         title: Text(
           l10n.navInbox),
       ),
-      body: BlocConsumer<InboxBloc, InboxState>(
+      body: Column(
+        children: [
+          const ChangeRequestsSection(),
+          Expanded(child: _buildRequests(context, l10n, colors)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRequests(
+    BuildContext context,
+    AppLocalizations l10n,
+    ColorScheme colors,
+  ) {
+    return BlocConsumer<InboxBloc, InboxState>(
       listener: (context, state) {
         if (state is InboxActionSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -370,7 +385,6 @@ class InboxScreen extends StatelessWidget {
 
         return const SizedBox.shrink();
       },
-      ),
     );
   }
 }

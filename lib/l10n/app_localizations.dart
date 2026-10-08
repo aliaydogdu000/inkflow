@@ -2545,6 +2545,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fixed'**
   String get exportColumnSalary;
+
+  /// No description provided for @changeRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Date, duration and price changes were sent to the owner for approval.'**
+  String get changeRequestSent;
+
+  /// No description provided for @changeRequestPendingPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting approval'**
+  String get changeRequestPendingPill;
+
+  /// No description provided for @changeRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change requests'**
+  String get changeRequestsTitle;
+
+  /// No description provided for @changeRequestApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get changeRequestApprove;
+
+  /// No description provided for @changeRequestReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get changeRequestReject;
+
+  /// No description provided for @changeRequestBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested by {name}'**
+  String changeRequestBy(String name);
+
+  /// No description provided for @changeRequestWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw request'**
+  String get changeRequestWithdraw;
+
+  /// No description provided for @changeRequestApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Change applied.'**
+  String get changeRequestApproved;
+
+  /// No description provided for @changeRequestRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Request rejected.'**
+  String get changeRequestRejected;
+
+  /// No description provided for @changeRequestDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date/time'**
+  String get changeRequestDate;
+
+  /// No description provided for @changeRequestDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get changeRequestDuration;
+
+  /// No description provided for @changeRequestPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get changeRequestPrice;
+
+  /// No description provided for @changeRequestNone.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get changeRequestNone;
+
+  /// No description provided for @staffRequireApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Time and price changes need approval'**
+  String get staffRequireApproval;
+
+  /// No description provided for @staffRequireApprovalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, staff request changes to an appointment\'s date, duration and price; they apply once you approve.'**
+  String get staffRequireApprovalHint;
 }
 
 class _AppLocalizationsDelegate

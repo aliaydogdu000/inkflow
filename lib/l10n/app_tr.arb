@@ -456,5 +456,20 @@
   "payoutsSalaryIncluded": "Hakedişe {amount} sabit dahil",
   "staffPayUpdated": "Hakediş ayarı güncellendi.",
   "validationSalaryInvalid": "Geçerli bir tutar girin",
-  "exportColumnSalary": "Sabit"
+  "exportColumnSalary": "Sabit",
+  "changeRequestSent": "Tarih, süre ve ücret değişikliği sahibin onayına gönderildi.",
+  "changeRequestPendingPill": "Onay bekliyor",
+  "changeRequestsTitle": "Değişiklik talepleri",
+  "changeRequestApprove": "Onayla",
+  "changeRequestReject": "Reddet",
+  "changeRequestBy": "{name} istiyor",
+  "changeRequestWithdraw": "Talebi geri çek",
+  "changeRequestApproved": "Değişiklik uygulandı.",
+  "changeRequestRejected": "Talep reddedildi.",
+  "changeRequestDate": "Tarih/saat",
+  "changeRequestDuration": "Süre",
+  "changeRequestPrice": "Ücret",
+  "changeRequestNone": "—",
+  "staffRequireApproval": "Saat ve ücret değişiklikleri onaya bağlı",
+  "staffRequireApprovalHint": "Açıkken personel randevunun tarih, süre ve ücret değişikliklerini talep eder; siz onaylayınca uygulanır."
 }
