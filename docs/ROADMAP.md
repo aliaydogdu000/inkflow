@@ -311,7 +311,9 @@ ikinci liste. Sıra Ali'nin kararı.
    malzemede lot/SKT isteğe bağlı; randevuya yalnız mürekkep bağlanır.
    Migration: `20261009100000_inventory_stock.sql`. Sarf reçetesi
    (randevu başına otomatik düşüm) yapılmadı.
-3. [ ] **CSV dışa aktarma** — ödemeler, giderler, hakediş (Mia).
+3. [x] **CSV dışa aktarma** — Kasa üst çubuğunda "Dışa aktar": ay seçilir,
+   ödemeler / giderler / hakediş sistem paylaşım sayfasıyla CSV olarak
+   gönderilir. TR'de `;` + virgüllü ondalık + BOM (Türkçe Excel). DB yok.
 4. [ ] **Hakediş tipleri: sabit / prim / komisyon** (tattooappy).
 5. [ ] **Değişiklik talebi akışı** — sanatçı ister, sahip onaylar (tattooappy).
 6. [ ] **Değişmez denetim izi** — ödemelerde kim neyi sildi/değiştirdi (Mia).

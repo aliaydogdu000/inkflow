@@ -2395,6 +2395,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove one'**
   String get inventoryDecrease;
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportTitle;
+
+  /// No description provided for @exportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected month is shared as CSV; Excel and Numbers open it.'**
+  String get exportHint;
+
+  /// No description provided for @exportPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get exportPayments;
+
+  /// No description provided for @exportExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get exportExpenses;
+
+  /// No description provided for @exportPayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts'**
+  String get exportPayouts;
+
+  /// No description provided for @exportColumnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get exportColumnDate;
+
+  /// No description provided for @exportColumnCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get exportColumnCustomer;
+
+  /// No description provided for @exportColumnDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get exportColumnDescription;
+
+  /// No description provided for @exportColumnArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get exportColumnArtist;
+
+  /// No description provided for @exportColumnRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission %'**
+  String get exportColumnRate;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String exportFailed(String error);
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../export/export_sheet.dart';
 import 'expenses_view.dart';
 import 'payments_view.dart';
 import 'payouts_view.dart';
@@ -29,6 +30,13 @@ class _FinanceScreenState extends State<FinanceScreen> {
       appBar: AppBar(
         title: Text(
           l10n.finance),
+        actions: [
+          IconButton(
+            tooltip: l10n.exportTitle,
+            icon: const Icon(Icons.ios_share),
+            onPressed: () => showFinanceExportSheet(context),
+          ),
+        ],
       ),
       body: Column(
         children: [

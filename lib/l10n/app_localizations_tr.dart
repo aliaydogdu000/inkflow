@@ -1232,4 +1232,40 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get inventoryDecrease => 'Bir azalt';
+
+  @override
+  String get exportTitle => 'Dışa aktar';
+
+  @override
+  String get exportHint =>
+      'Seçilen ayın dökümü CSV olarak paylaşılır; Excel ve Numbers açar.';
+
+  @override
+  String get exportPayments => 'Ödemeler';
+
+  @override
+  String get exportExpenses => 'Giderler';
+
+  @override
+  String get exportPayouts => 'Hakediş';
+
+  @override
+  String get exportColumnDate => 'Tarih';
+
+  @override
+  String get exportColumnCustomer => 'Müşteri';
+
+  @override
+  String get exportColumnDescription => 'Açıklama';
+
+  @override
+  String get exportColumnArtist => 'Sanatçı';
+
+  @override
+  String get exportColumnRate => 'Komisyon %';
+
+  @override
+  String exportFailed(String error) {
+    return 'Dışa aktarılamadı: $error';
+  }
 }

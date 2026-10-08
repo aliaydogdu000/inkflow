@@ -5,6 +5,25 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — CSV dışa aktarma (muhasebeci dökümü)
+
+İkinci rakip listesinin üçüncü maddesi. Kasa ekranının üst çubuğunda
+**Dışa aktar**: ay seçilir (varsayılan bu ay, geriye gidilebilir), sonra
+Ödemeler, Giderler ya da Hakediş sistem paylaşım sayfasıyla CSV dosyası
+olarak gönderilir (Mail, WhatsApp, Dosyalar). Dosya adı
+`inkflow-payments-2026-10.csv` biçiminde.
+
+Excel CSV'yi makinenin bölge ayarıyla okur: Türkçe arayüzde `;` ayraç ve
+virgüllü ondalık (Türkçe Excel'de tutarlar toplanabilir sayı olarak
+açılır), İngilizcede `,` ve nokta. Başta UTF-8 BOM var; olmadan Windows
+Excel Türkçe harfleri bozuyor. Ayraç, tırnak ya da satır sonu içeren
+alanlar tırnaklanır.
+
+Ödemelerde müşteri adı, giderlerde kategori ve açıklama, hakedişte
+sanatçı başına oran, tahsilat, hakediş, ödenen ve bekleyen bakiye.
+`FinanceCsv` saf fonksiyon (test edilebilir), `export_sheet.dart` veri
+çekip paylaşıyor. DB değişikliği yok. Testler: `finance_csv_test.dart` (4).
+
 ## 2026-10-09 — Envanter: stok adedi, uyarı adedi, sarf malzeme
 
 İkinci rakip listesinin ikinci maddesi. Envanter yalnız mürekkep, lot ve

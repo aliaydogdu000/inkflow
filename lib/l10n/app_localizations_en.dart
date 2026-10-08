@@ -1233,4 +1233,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventoryDecrease => 'Remove one';
+
+  @override
+  String get exportTitle => 'Export';
+
+  @override
+  String get exportHint =>
+      'The selected month is shared as CSV; Excel and Numbers open it.';
+
+  @override
+  String get exportPayments => 'Payments';
+
+  @override
+  String get exportExpenses => 'Expenses';
+
+  @override
+  String get exportPayouts => 'Payouts';
+
+  @override
+  String get exportColumnDate => 'Date';
+
+  @override
+  String get exportColumnCustomer => 'Customer';
+
+  @override
+  String get exportColumnDescription => 'Description';
+
+  @override
+  String get exportColumnArtist => 'Artist';
+
+  @override
+  String get exportColumnRate => 'Commission %';
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
 }

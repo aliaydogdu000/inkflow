@@ -464,5 +464,17 @@
   "inventoryStockOut": "Out",
   "inventoryStockHint": "Leave blank not to track the quantity",
   "inventoryIncrease": "Add one",
-  "inventoryDecrease": "Remove one"
+  "inventoryDecrease": "Remove one",
+  "exportTitle": "Export",
+  "exportHint": "The selected month is shared as CSV; Excel and Numbers open it.",
+  "exportPayments": "Payments",
+  "exportExpenses": "Expenses",
+  "exportPayouts": "Payouts",
+  "exportColumnDate": "Date",
+  "exportColumnCustomer": "Customer",
+  "exportColumnDescription": "Description",
+  "exportColumnArtist": "Artist",
+  "exportColumnRate": "Commission %",
+  "exportFailed": "Export failed: {error}",
+  "@exportFailed": {"placeholders": {"error": {"type": "String"}}}
 }

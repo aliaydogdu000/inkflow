@@ -431,5 +431,16 @@
   "inventoryStockOut": "Tükendi",
   "inventoryStockHint": "Boş bırakılırsa adet takip edilmez",
   "inventoryIncrease": "Bir artır",
-  "inventoryDecrease": "Bir azalt"
+  "inventoryDecrease": "Bir azalt",
+  "exportTitle": "Dışa aktar",
+  "exportHint": "Seçilen ayın dökümü CSV olarak paylaşılır; Excel ve Numbers açar.",
+  "exportPayments": "Ödemeler",
+  "exportExpenses": "Giderler",
+  "exportPayouts": "Hakediş",
+  "exportColumnDate": "Tarih",
+  "exportColumnCustomer": "Müşteri",
+  "exportColumnDescription": "Açıklama",
+  "exportColumnArtist": "Sanatçı",
+  "exportColumnRate": "Komisyon %",
+  "exportFailed": "Dışa aktarılamadı: {error}"
 }
