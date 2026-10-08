@@ -1456,4 +1456,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportColumnProduct => 'Product';
+
+  @override
+  String get calendarTimelineView => 'Timeline';
+
+  @override
+  String get calendarListView => 'List';
 }

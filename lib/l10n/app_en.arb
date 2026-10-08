@@ -539,5 +539,7 @@
   "@productSaleInStock": {"placeholders": {"count": {"type": "int"}}},
   "reportsProductSalesIncluded": "Includes {amount} of product sales",
   "@reportsProductSalesIncluded": {"placeholders": {"amount": {"type": "String"}}},
-  "exportColumnProduct": "Product"
+  "exportColumnProduct": "Product",
+  "calendarTimelineView": "Timeline",
+  "calendarListView": "List"
 }

@@ -1455,4 +1455,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get exportColumnProduct => 'Ürün';
+
+  @override
+  String get calendarTimelineView => 'Saat çizelgesi';
+
+  @override
+  String get calendarListView => 'Liste';
 }

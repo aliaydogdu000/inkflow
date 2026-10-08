@@ -5,6 +5,19 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Saat bloklu gün görünümü
+
+İkinci rakip listesinin sekizinci maddesi. Takvimde seçili günün başlığına
+**liste ↔ saat çizelgesi** düğmesi. Çizelge 09:00–21:00 arası (dışında
+randevu varsa genişler), saat başına 64 pt; randevular başlangıç ve
+süreye göre blok (süresiz = 1 saat, çakışma kontrolüyle aynı kural).
+Çakışanlar yan yana sütunlara bölünür; boşalan sütun tekrar kullanılır ve
+çakışma grubu bitince sonraki blok yine tam genişlik alır (`layoutDay`,
+saf fonksiyon). İptal / gelmedi soluk; bugünse kırmızı şimdiki saat
+çizgisi; açılışta ilk randevuya kayar; bloğa dokununca randevu detayı.
+Sanatçı filtresi çizelgede de geçerli. DB değişikliği yok. Testler:
+`day_timeline_test.dart` (6), takvimde geçiş testi.
+
 ## 2026-10-09 — Ürün satışı (randevusuz satış ve cirosu)
 
 İkinci rakip listesinin yedinci maddesi.

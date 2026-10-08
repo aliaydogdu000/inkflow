@@ -516,4 +516,30 @@ void main() {
       expect(requests.created.single.previous, {'duration_minutes': 120});
     });
   });
+
+  testWidgets('the day switches to an hour timeline and back', (tester) async {
+    final now = DateTime.now();
+    final repo = _FakeAppointmentRepository([
+      AppointmentModel(
+        id: 'x',
+        customerId: 'c1',
+        appointmentDate: DateTime(now.year, now.month, now.day, 15),
+        durationMinutes: 90,
+        status: 'confirmed',
+        customer: const CustomerModel(id: 'c1', name: 'Ayşe Nur Karaahmetoğlu'),
+      ),
+    ]);
+    await tester.pumpWidget(_wrap(repo));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.view_timeline_outlined));
+    await tester.pumpAndSettle();
+    expectNoOverflow(tester);
+    expect(find.byIcon(Icons.more_vert), findsNothing, reason: 'no cards in timeline');
+    expect(find.text('15:00–16:30'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.view_agenda_outlined));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.more_vert), findsOneWidget);
+  });
 }

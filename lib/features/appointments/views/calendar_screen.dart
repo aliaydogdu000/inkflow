@@ -28,6 +28,7 @@ import '../../consent_forms/templates/form_templates.dart';
 import '../../consent_forms/views/consent_form_screen.dart';
 import '../../consent_forms/bloc/consent_form_bloc.dart';
 import 'take_payment_dialog.dart';
+import 'day_timeline.dart';
 import 'select_inks_sheet.dart';
 import '../../inventory/bloc/inventory_bloc.dart';
 import '../../finance/bloc/payment_bloc.dart';
@@ -294,6 +295,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   DateTime _selectedDay = DateTime.now();
   String? _artistFilter;
 
+  /// Selected day as a card list or as an hour grid.
+  bool _timeline = false;
+
   /// Null until the user swipes the calendar: the default then depends on
   /// the screen. A full month on a 667pt phone (iPhone SE) left room for a
   /// single appointment card, half of it under the FAB.
@@ -452,13 +456,33 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      SectionLabel(DateFormat.yMMMMEEEEd(locale.toString()).format(_selectedDay)),
-                      if (isLoading)
-                        const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: SectionLabel(DateFormat.yMMMMEEEEd(locale.toString())
+                              .format(_selectedDay)),
                         ),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (isLoading)
+                            const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            tooltip: _timeline ? l10n.calendarListView : l10n.calendarTimelineView,
+                            icon: Icon(_timeline
+                                ? Icons.view_agenda_outlined
+                                : Icons.view_timeline_outlined),
+                            onPressed: () => setState(() => _timeline = !_timeline),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -512,7 +536,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       await bloc.stream.firstWhere(
                           (s) => s is AppointmentLoaded || s is AppointmentError);
                     },
-                    child: dayAppointments.isEmpty
+                    child: _timeline
+                        ? DayTimeline(
+                            key: ValueKey(_selectedDay),
+                            day: _selectedDay,
+                            appointments: dayAppointments,
+                            titleFor: (a) => a.customer?.name ?? '',
+                            onTap: (a) =>
+                                _AppointmentCard(appointment: a)._showDetail(context),
+                          )
+                        : dayAppointments.isEmpty
                         ? LayoutBuilder(
                             builder: (context, constraints) => ListView(
                               physics: const AlwaysScrollableScrollPhysics(),

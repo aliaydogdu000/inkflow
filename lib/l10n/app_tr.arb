@@ -498,5 +498,7 @@
   "productSaleSaved": "Satış kaydedildi.",
   "productSaleInStock": "Stokta {count}",
   "reportsProductSalesIncluded": "{amount} ürün satışı dahil",
-  "exportColumnProduct": "Ürün"
+  "exportColumnProduct": "Ürün",
+  "calendarTimelineView": "Saat çizelgesi",
+  "calendarListView": "Liste"
 }

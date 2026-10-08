@@ -2797,6 +2797,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Product'**
   String get exportColumnProduct;
+
+  /// No description provided for @calendarTimelineView.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get calendarTimelineView;
+
+  /// No description provided for @calendarListView.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get calendarListView;
 }
 
 class _AppLocalizationsDelegate

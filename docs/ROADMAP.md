@@ -336,7 +336,9 @@ ikinci liste. Sıra Ali'nin kararı.
    girmez); stok tetikleyiciyle düşer, silinince geri gelir. Özet'te
    ürün cirosu, CSV'de "Ürün" sütunu. Migration:
    `20261009140000_product_sales.sql`.
-8. [ ] **Saat bloklu gün görünümü** — süreler artık var (Mia).
+8. [x] **Saat bloklu gün görünümü** — takvimde seçili gün için liste ↔
+   saat çizelgesi düğmesi; süreye göre bloklar, çakışanlar yan yana,
+   bugünse şimdiki saat çizgisi, bloğa dokununca detay. DB yok.
 9. [ ] **Piercing ve dövme silme modülleri** — 2026-10-08'de "peşine
    düşülmez" denmişti; Ali 2026-10-09'da listeye aldı.
 10. [ ] **Çoklu şube** — yine en sonda (bkz. madde 8, "bilerek en sona").
