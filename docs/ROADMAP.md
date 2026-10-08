@@ -210,6 +210,49 @@ yeniden kullanılabilir.
 
 ---
 
+## Rakip güncellemesi — 2026-10-08
+
+**tattooappy.com artık bir ürün.** Aşağıdaki 23 Eylül notu eskidi: uygulama
+App Store'da (id6778047372, v1.7.1, 7 Ekim; 5 puan / 5 oy) ve Google Play'de,
+yayıncı Nuri Çetin ("Bir Aveny işi"). Site baştan yazılmış; şablon artıkları
+gitmiş. Vaat ettiklerinin çoğunu teslim etmiş görünüyorlar:
+
+- Fiyat açıklandı, KDV dahil aylık: Artist ₺990 (1 kullanıcı), Studio Basic
+  ₺1.390 (6), Studio Plus ₺1.890 (12, "en çok seçilen"), Studio Pro ₺2.190
+  (2 şube, 25), Studio Ultra ₺2.990 (4 şube, 50). Yıllıkta 2 ay bedava.
+  7 gün ücretsiz deneme. **P5'teki "pazarı biz çıpalarız" fırsatı kapandı;**
+  artık referans fiyat var.
+- SMS hatırlatma (24 ve 2 saat kala) her planda ücretsiz — pazarlamanın
+  merkezinde.
+- Hakediş: sabit / primli / komisyonlu, ödenen-bekleyen ayrı; hakediş
+  hesaplayıcı aracı.
+- Sanatçıdan patrona **değişiklik talebi** akışı (saat/ücret değişikliğini
+  patron onaylıyor), tamamlanan seans bildirimi.
+- Referans görselden **transfer/stencil üretimi** (yapay zekâ, kredili).
+- Müşteri onay formu (sağlık beyanı, tasarım/kalıcılık, fotoğraf izni),
+  parmakla imza. Tek form, bölge uyumu belirtilmemiş.
+- Çoklu şube, gün/hafta/ay filtreli genel bakış, ürün satışı cirosu.
+
+Hâlâ listelerinde olmayanlar: müşteriye dönük **public randevu sayfası**
+(indir-kullan modeli; randevu stüdyo içinden giriliyor), envanter/mürekkep
+lot ve SKT, KVKK/GDPR bölge uyumu, anonimleştirme, aftercare e-postası,
+İngilizce arayüz (mağaza metni İngilizce ama ürün Türkçe).
+
+**Mia Porfiria Studio** (id6806224229, v1.1.1, 15 Eyl): Aydın'daki Mia
+Porfiria Ink stüdyosunun (3 sanatçı, piercing + lazer silme + franchise)
+kendi iç aracı; ücretsiz, davetle giriş. Onlarda olup bizde olmayanlar:
+hakediş hesabı + ödenmemiş bakiye, gün sonu kapanışı ve nakit/POS/havale
+mutabakatı, bölünmüş ödeme, stok adedi + min. stok + sarf reçetesi, randevu
+süresi + çakışma engeli, piercing/silme/kına işlem tipleri, CSV, değişmez
+denetim izi. Bizde olup onlarda olmayanlar: booking linki + Inbox, onam
+şablonları, KVKK/GDPR/CCPA, SaaS (deneme + abonelik), TR/EN, açık tema.
+
+**Ne değişiyor:** iki rakip de aynı şeyi söylüyor — Türk stüdyo sahibinin
+günlük sorusu "kim ne kazandı". **Hakediş hesabı ve havale/bölünmüş ödeme
+Faz 3'ün (loyalty, kupon, gift card) önüne alınmalı.** 1 saat önce ikinci
+hatırlatma ucuz (cron saatlik). Randevu süresi + çakışma uyarısı orta.
+Stencil üretimi ve piercing modülleri peşine düşülmez.
+
 ## Rakip anlık görüntüsü — tattooappy.com (2026-09-23)
 
 **Ürün yok.** Tek eylem bekleme listesi; giriş, uygulama, App Store/Play

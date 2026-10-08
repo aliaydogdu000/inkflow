@@ -5,6 +5,27 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-08 — Açılış sayfası yeniden kuruldu; rakip notları güncellendi
+
+`public/index.html` tattooappy.com'un sayfa akışı örnek alınarak (kahraman
+→ eskiden elle tutulanlar → özellik bölümleri → onam → kasa → envanter/ekip
+→ uyum → fiyat + erken erişim → SSS) ama bizim monokrom dilimizle ve
+yalnız gerçekten var olan özelliklerle yazıldı. Ekran görüntüleri yerel
+önizleme düzeneğinden çıkan gerçek uygulama ekranları (`public/img/screens/
+*.webp`, 10 dosya, toplam ~290 KB). Kopya iki dilli: Türkçe metin
+elemanın içinde, İngilizcesi `data-en`'de; dil düğmesi ikisini takas
+ediyor. Bekleme listesi formu ve `join-waitlist` çağrısı aynen korundu.
+Fiyat bölümü dürüst: 14 gün deneme, fiyat genel yayında. Uydurma sayı,
+puan, yorum yok. İletişim e-postası konmadı — `hello@` kutusu yok, yalnız
+`no-reply@` var. Masaüstü, 800 ve 390 genişlikte yatay taşma yok.
+
+Sayfa hâlâ **yayınlanmadı**: kök alan adının nereye bakacağı kararı
+bekliyor (`public/README.md`).
+
+Rakip notları (`docs/ROADMAP.md`): 23 Eylül'de "ürün yok" dediğimiz
+tattooappy artık App Store + Google Play'de, fiyatlı ve SMS'li;
+Mia Porfiria Studio incelemesi eklendi.
+
 ## 2026-10-08 — Monokrom yeniden tasarım (branch `redesign/monochrome`)
 
 Uygulamanın görünümü baştan değişti. Referans Ali'nin seçtiği ASCII Studio
