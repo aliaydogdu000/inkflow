@@ -562,5 +562,19 @@
   "formPiercingStatementNotPregnant": "I am not pregnant or breastfeeding.",
   "formRemovalStatementSessions": "I understand full removal takes several sessions and the result is not guaranteed.",
   "formRemovalStatementSun": "I have not exposed the area to sun or tanning products in the last 4 weeks.",
-  "formRemovalStatementRisks": "I understand blistering, scabbing, colour change and scarring can occur."
+  "formRemovalStatementRisks": "I understand blistering, scabbing, colour change and scarring can occur.",
+  "locationsTitle": "Locations",
+  "locationsSubtitle": "Add them if you have more than one",
+  "locationsEmpty": "No locations yet. A single-location studio doesn't need them; once you add a second, appointments and finances split by location.",
+  "locationAdd": "Add location",
+  "locationEdit": "Edit location",
+  "locationName": "Location name",
+  "locationAddress": "Address (optional)",
+  "locationNameRequired": "Location name is required",
+  "locationDeactivate": "Deactivate",
+  "locationActivate": "Activate",
+  "locationInactive": "Inactive",
+  "locationLabel": "Location",
+  "locationAll": "All locations",
+  "locationNone": "Not set"
 }

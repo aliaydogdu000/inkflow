@@ -15,6 +15,7 @@ import 'package:inkflow/features/finance/bloc/payment_bloc.dart';
 import 'package:inkflow/features/finance/views/product_sale_sheet.dart';
 import 'package:inkflow/features/inventory/bloc/inventory_bloc.dart';
 import 'package:inkflow/features/settings/bloc/studio_bloc.dart';
+import 'package:inkflow/features/settings/bloc/location_cubit.dart';
 
 import '../helpers/test_harness.dart';
 
@@ -65,6 +66,7 @@ Widget _wrap(_Inventory inv, _Payments pay, {InventoryModel? preselect}) {
           lazy: false,
           create: (_) => InventoryBloc(inventoryRepository: inv)..add(const LoadInventory())),
       BlocProvider(create: (_) => PaymentBloc(paymentRepository: pay)),
+      BlocProvider(create: (_) => LocationCubit(repository: FakeLocationRepository())),
     ],
     child: wrapWithApp(Scaffold(
       body: Builder(

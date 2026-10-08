@@ -2923,6 +2923,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I understand blistering, scabbing, colour change and scarring can occur.'**
   String get formRemovalStatementRisks;
+
+  /// No description provided for @locationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Locations'**
+  String get locationsTitle;
+
+  /// No description provided for @locationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add them if you have more than one'**
+  String get locationsSubtitle;
+
+  /// No description provided for @locationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No locations yet. A single-location studio doesn\'t need them; once you add a second, appointments and finances split by location.'**
+  String get locationsEmpty;
+
+  /// No description provided for @locationAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add location'**
+  String get locationAdd;
+
+  /// No description provided for @locationEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit location'**
+  String get locationEdit;
+
+  /// No description provided for @locationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Location name'**
+  String get locationName;
+
+  /// No description provided for @locationAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address (optional)'**
+  String get locationAddress;
+
+  /// No description provided for @locationNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Location name is required'**
+  String get locationNameRequired;
+
+  /// No description provided for @locationDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get locationDeactivate;
+
+  /// No description provided for @locationActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get locationActivate;
+
+  /// No description provided for @locationInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get locationInactive;
+
+  /// No description provided for @locationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get locationLabel;
+
+  /// No description provided for @locationAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All locations'**
+  String get locationAll;
+
+  /// No description provided for @locationNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get locationNone;
 }
 
 class _AppLocalizationsDelegate

@@ -35,6 +35,7 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
   List<ArtistModel> _artists = [];
   List<ExpenseModel> _expenses = [];
   List<PayoutModel> _payouts = [];
+  String? _locationId;
 
   ReportsBloc({
     required PaymentRepository paymentRepository,
@@ -50,6 +51,7 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
         super(const ReportsInitial()) {
     on<LoadReports>(_onLoadReports);
     on<ChangeReportPeriod>(_onChangeReportPeriod);
+    on<ChangeReportLocation>(_onChangeReportLocation);
   }
 
   Future<void> _onLoadReports(
@@ -86,6 +88,15 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
     }
   }
 
+  void _onChangeReportLocation(
+    ChangeReportLocation event,
+    Emitter<ReportsState> emit,
+  ) {
+    _locationId = event.locationId;
+    final current = state;
+    if (current is ReportsLoaded) emit(_compute(current.period));
+  }
+
   void _onChangeReportPeriod(
     ChangeReportPeriod event,
     Emitter<ReportsState> emit,
@@ -95,6 +106,15 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
   }
 
   ReportsLoaded _compute(ReportPeriod period) {
+    // Branch filter: revenue, occupancy, no-shows and inks for one branch.
+    // Expenses and payouts are studio-wide and stay unfiltered; the view
+    // hides Net while a branch is selected.
+    final loc = _locationId;
+    final payments =
+        loc == null ? _payments : _payments.where((p) => p.locationId == loc).toList();
+    final appointments = loc == null
+        ? _appointments
+        : _appointments.where((a) => a.locationId == loc).toList();
     final now = DateTime.now();
     final (periodStart, periodEnd) = switch (period) {
       ReportPeriod.thisMonth => (
@@ -119,7 +139,7 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
     for (var i = 5; i >= 0; i--) {
       final month = DateTime(now.year, now.month - i, 1);
       final nextMonth = DateTime(month.year, month.month + 1, 1);
-      final total = _payments
+      final total = payments
           .where((p) =>
               p.paymentDate != null &&
               !p.paymentDate!.isBefore(month) &&
@@ -128,7 +148,7 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
       monthlyRevenue.add(MonthlyRevenue(month, total));
     }
 
-    final periodRevenue = _payments
+    final periodRevenue = payments
         .where((p) => inPeriod(p.paymentDate))
         .fold<double>(0, (sum, p) => sum + p.amount);
 
@@ -137,7 +157,7 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
     final periodExpenses = _expenses
         .where((e) => inPeriod(e.expenseDate))
         .fold<double>(0, (sum, e) => sum + e.amount);
-    final periodProductRevenue = _payments
+    final periodProductRevenue = payments
         .where((p) => p.isProductSale && inPeriod(p.paymentDate))
         .fold<double>(0, (sum, p) => sum + p.amount);
     final periodPayouts = _payouts
@@ -145,7 +165,7 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
         .fold<double>(0, (sum, p) => sum + p.amount);
 
     final periodAppointments =
-        _appointments.where((a) => inPeriod(a.appointmentDate)).toList();
+        appointments.where((a) => inPeriod(a.appointmentDate)).toList();
     final active =
         periodAppointments.where((a) => _kActiveStatuses.contains(a.status)).toList();
 
@@ -199,6 +219,7 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
 
     return ReportsLoaded(
       period: period,
+      locationId: loc,
       monthlyRevenue: monthlyRevenue,
       periodRevenue: periodRevenue,
       periodExpenses: periodExpenses,

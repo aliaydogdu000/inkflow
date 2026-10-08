@@ -11,6 +11,7 @@ import '../../../data/models/payment_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../inventory/bloc/inventory_bloc.dart';
 import '../../settings/bloc/studio_bloc.dart';
+import '../../settings/bloc/location_cubit.dart';
 import '../bloc/payment_bloc.dart';
 
 /// Opens the over-the-counter sale form. [product] preselects an item, as
@@ -19,6 +20,7 @@ Future<void> showProductSaleSheet(BuildContext context, {InventoryModel? product
   final payments = context.read<PaymentBloc>();
   final inventory = context.read<InventoryBloc>();
   final studio = context.read<StudioBloc>();
+  final locations = context.read<LocationCubit>();
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -28,6 +30,7 @@ Future<void> showProductSaleSheet(BuildContext context, {InventoryModel? product
         BlocProvider.value(value: payments),
         BlocProvider.value(value: inventory),
         BlocProvider.value(value: studio),
+        BlocProvider.value(value: locations),
       ],
       child: _ProductSaleSheet(initial: product),
     ),
@@ -51,6 +54,7 @@ class _ProductSaleSheetState extends State<_ProductSaleSheet> {
   bool _other = false;
   int _quantity = 1;
   PaymentMethod _method = PaymentMethod.cash;
+  String? _locationId;
 
   @override
   void initState() {
@@ -60,6 +64,8 @@ class _ProductSaleSheetState extends State<_ProductSaleSheet> {
       context.read<InventoryBloc>().add(const LoadInventory());
     }
     _select(widget.initial);
+    final locations = context.read<LocationCubit>().state;
+    if (locations.isMultiLocation) _locationId = locations.active.first.id;
   }
 
   @override
@@ -100,6 +106,7 @@ class _ProductSaleSheetState extends State<_ProductSaleSheet> {
               productId: product?.id,
               productName: name,
               quantity: _quantity,
+              locationId: _locationId,
             ),
           ],
           currentStart: DateTime(now.year, now.month, 1),
@@ -230,6 +237,20 @@ class _ProductSaleSheetState extends State<_ProductSaleSheet> {
                   ],
                   onChanged: (v) => setState(() => _method = v ?? _method),
                 ),
+                if (context.watch<LocationCubit>().state case final locations
+                    when locations.isMultiLocation) ...[
+                  const SizedBox(height: 14),
+                  DropdownButtonFormField<String?>(
+                    initialValue: _locationId,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l10n.locationLabel),
+                    items: [
+                      for (final l in locations.active)
+                        DropdownMenuItem<String?>(value: l.id, child: Text(l.name)),
+                    ],
+                    onChanged: (v) => setState(() => _locationId = v),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 Row(
                   children: [

@@ -12,6 +12,7 @@ import '../../../core/enums/procedure.dart';
 import '../../../core/widgets/section_label.dart';
 import '../../../data/models/service_model.dart';
 import '../../settings/bloc/service_bloc.dart';
+import '../../settings/bloc/location_cubit.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/picker_field.dart';
 import '../../../core/widgets/status_pill.dart';
@@ -222,6 +223,7 @@ void showAppointmentForm(
   BuildContext context, {
   required DateTime date,
   AppointmentModel? initial,
+  String? defaultLocationId,
 }) {
   showModalBottomSheet(
     context: context,
@@ -233,7 +235,11 @@ void showAppointmentForm(
         BlocProvider.value(value: context.read<CustomerBloc>()),
         BlocProvider.value(value: context.read<StaffBloc>()),
       ],
-      child: _AddAppointmentForm(selectedDate: date, initial: initial),
+      child: _AddAppointmentForm(
+        selectedDate: date,
+        initial: initial,
+        defaultLocationId: defaultLocationId,
+      ),
     ),
   );
 }
@@ -323,6 +329,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   /// Selected day as a card list or as an hour grid.
   bool _timeline = false;
 
+  /// Branch filter; only offered with two or more active branches.
+  String? _locationFilter;
+
   /// Null until the user swipes the calendar: the default then depends on
   /// the screen. A full month on a 667pt phone (iPhone SE) left room for a
   /// single appointment card, half of it under the FAB.
@@ -350,8 +359,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     context.read<AppointmentBloc>().add(LoadAppointments(focusedDay));
   }
 
-  void _showAddAppointmentModal() =>
-      showAppointmentForm(context, date: _selectedDay);
+  void _showAddAppointmentModal() => showAppointmentForm(context,
+      date: _selectedDay, defaultLocationId: _locationFilter);
 
   @override
   Widget build(BuildContext context) {
@@ -391,9 +400,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
               allAppointments = state.appointments;
             }
 
+            final locations = context.watch<LocationCubit>().state;
+            // A filter left over from when there were two branches would
+            // otherwise hide everything once one is deactivated.
+            final locationFilter =
+                locations.isMultiLocation ? _locationFilter : null;
             final dayAppointments = allAppointments.where((a) {
               return isSameDay(a.appointmentDate, _selectedDay) &&
-                  (_artistFilter == null || a.artistId == _artistFilter);
+                  (_artistFilter == null || a.artistId == _artistFilter) &&
+                  (locationFilter == null || a.locationId == locationFilter);
             }).toList();
 
             return Column(
@@ -512,6 +527,38 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
+                if (locations.isMultiLocation)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: SizedBox(
+                      height: 36,
+                      child: ListView(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FilterChip(
+                              label: Text(l10n.locationAll),
+                              selected: locationFilter == null,
+                              onSelected: (_) =>
+                                  setState(() => _locationFilter = null),
+                            ),
+                          ),
+                          for (final l in locations.active)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: FilterChip(
+                                label: Text(l.name),
+                                selected: locationFilter == l.id,
+                                onSelected: (_) =>
+                                    setState(() => _locationFilter = l.id),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                 // Artist filter chips
                 BlocBuilder<StaffBloc, StaffState>(
                   builder: (context, staffState) {
@@ -1162,6 +1209,19 @@ class _AppointmentCard extends StatelessWidget {
                 ],
                 const SizedBox(height: 8),
                 _buildCompactStatusChip(context, l10n),
+                if (context.select<LocationCubit, String?>((c) =>
+                        c.state.isMultiLocation
+                            ? c.state.nameOf(appointment.locationId)
+                            : null)
+                    case final branch?) ...[
+                  const SizedBox(height: 6),
+                  StatusPill(
+                    label: branch,
+                    color: appColors.muted,
+                    icon: Icons.storefront_outlined,
+                    outlined: true,
+                  ),
+                ],
                 if (procedureSummary(appointment, l10n) case final summary?) ...[
                   const SizedBox(height: 6),
                   StatusPill(
@@ -1314,7 +1374,14 @@ class _AddAppointmentForm extends StatefulWidget {
   /// Düzenlenen randevu; null ise yeni randevu ekleniyor.
   final AppointmentModel? initial;
 
-  const _AddAppointmentForm({required this.selectedDate, this.initial});
+  /// Yeni randevunun şubesi: takvim bir şubeye süzülmüşse o.
+  final String? defaultLocationId;
+
+  const _AddAppointmentForm({
+    required this.selectedDate,
+    this.initial,
+    this.defaultLocationId,
+  });
 
   @override
   State<_AddAppointmentForm> createState() => _AddAppointmentFormState();
@@ -1348,6 +1415,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   final _laserController = TextEditingController();
 
   late DateTime _date;
+  String? _locationId;
   TimeOfDay? _selectedTime;
   Uint8List? _photoBytes;
 
@@ -1358,6 +1426,11 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
     super.initState();
     final initial = widget.initial;
     _date = initial?.appointmentDate ?? widget.selectedDate;
+    final locations = context.read<LocationCubit>().state;
+    _locationId = initial != null
+        ? initial.locationId
+        : (widget.defaultLocationId ??
+            (locations.isMultiLocation ? locations.active.first.id : null));
     if (initial != null) {
       _selectedCustomerId = initial.customerId;
       _selectedArtistId = initial.artistId;
@@ -1486,6 +1559,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
         durationMinutes: _durationMinutes,
         procedure: _procedure,
         procedureDetails: _procedureDetails(),
+        locationId: _locationId,
         // Virgüllü giriş Türkçe klavyenin varsayılanı; boş bırakılırsa null
         // kalır ("henüz konuşulmadı"), 0 yazmakla aynı şey değil.
         price: double.tryParse(
@@ -1521,6 +1595,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
             notes: newAppointment.notes,
             procedure: newAppointment.procedure,
             procedureDetails: newAppointment.procedureDetails,
+            locationId: newAppointment.locationId,
             appointmentDate: before.appointmentDate,
             durationMinutes: before.durationMinutes,
             price: before.price,
@@ -1531,6 +1606,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
               free.serviceId != before.serviceId ||
               (free.notes ?? '') != (before.notes ?? '') ||
               free.procedure != before.procedure ||
+              free.locationId != before.locationId ||
               free.procedureDetails.toString() != before.procedureDetails.toString();
           if (freeChanged) {
             context.read<AppointmentBloc>().add(UpdateAppointment(free));
@@ -1664,6 +1740,31 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
               },
             ),
             const SizedBox(height: 16),
+            // Şube: yalnız iki ya da daha fazla aktif şube varken.
+            Builder(builder: (context) {
+              final locations = context.watch<LocationCubit>().state;
+              if (!locations.isMultiLocation) return const SizedBox.shrink();
+              final ids = locations.active.map((l) => l.id).toSet();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: DropdownButtonFormField<String?>(
+                  // Pasife alınmış şubesi olan eski randevu: "Belirtilmedi".
+                  initialValue: ids.contains(_locationId) ? _locationId : null,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: l10n.locationLabel,
+                    prefixIcon: const Icon(Icons.storefront_outlined),
+                  ),
+                  items: [
+                    DropdownMenuItem<String?>(
+                        value: null, child: Text(l10n.locationNone)),
+                    for (final l in locations.active)
+                      DropdownMenuItem<String?>(value: l.id, child: Text(l.name)),
+                  ],
+                  onChanged: (v) => setState(() => _locationId = v),
+                ),
+              );
+            }),
             // Tarih: düzenlemede erteleme bunun için; eklemede takvimde
             // seçili gün gelir ama buradan da değiştirilebilir.
             PickerField(

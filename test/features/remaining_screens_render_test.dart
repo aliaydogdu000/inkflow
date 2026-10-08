@@ -35,6 +35,7 @@ import 'package:inkflow/features/finance/bloc/payment_bloc.dart';
 import 'package:inkflow/features/finance/bloc/expense_bloc.dart';
 import 'package:inkflow/features/finance/bloc/payout_bloc.dart';
 import 'package:inkflow/features/finance/bloc/day_closing_bloc.dart';
+import 'package:inkflow/features/settings/bloc/location_cubit.dart';
 import 'package:inkflow/features/finance/bloc/reports_bloc.dart';
 import 'package:inkflow/features/finance/views/finance_screen.dart';
 import 'package:inkflow/features/finance/views/payments_view.dart';
@@ -543,6 +544,8 @@ void main() {
           RepositoryProvider<PayoutRepository>(
               create: (_) => _FakePayoutRepository()),
           _dayClosingProvider(),
+          BlocProvider(
+              create: (_) => LocationCubit(repository: FakeLocationRepository())),
           BlocProvider(
             create: (_) => PayoutBloc(
               payoutRepository: _FakePayoutRepository(),

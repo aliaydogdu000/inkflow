@@ -20,6 +20,7 @@ import 'data/repositories/payout_repository.dart';
 import 'data/repositories/day_closing_repository.dart';
 import 'data/repositories/change_request_repository.dart';
 import 'data/repositories/audit_repository.dart';
+import 'data/repositories/location_repository.dart';
 import 'data/repositories/service_repository.dart';
 import 'data/repositories/inbox_repository.dart';
 import 'features/auth/bloc/auth_bloc.dart';
@@ -40,6 +41,7 @@ import 'features/finance/bloc/payment_bloc.dart';
 import 'features/finance/bloc/payout_bloc.dart';
 import 'features/finance/bloc/day_closing_bloc.dart';
 import 'features/appointments/bloc/change_request_bloc.dart';
+import 'features/settings/bloc/location_cubit.dart';
 import 'features/finance/bloc/reports_bloc.dart';
 import 'core/theme/app_theme.dart';
 import 'features/settings/bloc/locale_cubit.dart';
@@ -159,6 +161,9 @@ class InkFlowApp extends StatelessWidget {
         RepositoryProvider<AuditRepository>(
           create: (_) => AuditRepository(),
         ),
+        RepositoryProvider<LocationRepository>(
+          create: (_) => LocationRepository(),
+        ),
         RepositoryProvider<DeviceTokenRepository>(
           create: (_) => DeviceTokenRepository(),
         ),
@@ -224,6 +229,12 @@ class InkFlowApp extends StatelessWidget {
           BlocProvider(
             create: (context) => ExpenseBloc(
               expenseRepository: context.read<ExpenseRepository>(),
+            ),
+          ),
+          // Loaded after sign-in (below); branch pickers read it everywhere.
+          BlocProvider(
+            create: (context) => LocationCubit(
+              repository: context.read<LocationRepository>(),
             ),
           ),
           // Loaded after sign-in (below) and on entering Calendar / Inbox.
@@ -357,6 +368,7 @@ class _AppGate extends StatelessWidget {
           context.read<AppointmentBloc>().add(LoadAppointments(DateTime.now()));
           context.read<InboxBloc>().add(const LoadRequests());
           context.read<ChangeRequestBloc>().add(const LoadChangeRequests());
+          context.read<LocationCubit>().load();
           context.read<InventoryBloc>().add(const LoadInventory());
           context.read<StudioBloc>().add(const LoadStudio());
           final l10n = AppLocalizations.of(context)!;

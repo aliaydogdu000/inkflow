@@ -15,7 +15,10 @@ import '../../../l10n/app_localizations.dart';
 /// and most-used inks, computed client-side by ReportsBloc from a cached
 /// 6-month window.
 class ReportsOverviewView extends StatefulWidget {
-  const ReportsOverviewView({super.key});
+  /// Branch to narrow the figures to; null = all branches.
+  final String? locationId;
+
+  const ReportsOverviewView({super.key, this.locationId});
 
   @override
   State<ReportsOverviewView> createState() => _ReportsOverviewViewState();
@@ -29,7 +32,17 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
     // change elsewhere in the app (or on another device) and a stale cache
     // here was a real test-run finding. Period changes still recompute from
     // the fetched cache without a network round-trip.
-    context.read<ReportsBloc>().add(const LoadReports());
+    context.read<ReportsBloc>()
+      ..add(ChangeReportLocation(widget.locationId))
+      ..add(const LoadReports());
+  }
+
+  @override
+  void didUpdateWidget(covariant ReportsOverviewView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.locationId != widget.locationId) {
+      context.read<ReportsBloc>().add(ChangeReportLocation(widget.locationId));
+    }
   }
 
   @override
@@ -116,6 +129,9 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
                       formatter.format(loaded.periodProductRevenue))
                   : null,
             ),
+            // Net subtracts studio-wide expenses and payouts; against one
+            // branch's revenue that would mislead, so it is hidden then.
+            if (loaded.locationId == null) ...[
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
@@ -132,6 +148,7 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
                 compact: true,
               ),
             ),
+            ],
             const SizedBox(height: 12),
             // Eşit boy: yalnız Doluluk'un alt satırı olduğu için iki kart
             // farklı yükseklikte duruyordu.

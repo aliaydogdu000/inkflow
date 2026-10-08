@@ -1528,4 +1528,47 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get formRemovalStatementRisks =>
       'Kabarma, kabuklanma, renk değişikliği ve iz kalabileceğini anladım.';
+
+  @override
+  String get locationsTitle => 'Şubeler';
+
+  @override
+  String get locationsSubtitle => 'Birden fazla şubeniz varsa ekleyin';
+
+  @override
+  String get locationsEmpty =>
+      'Henüz şube yok. Tek şubeli stüdyoda gerekmez; ikinci şubeyi eklediğinizde randevu ve kasa şubeye göre ayrılır.';
+
+  @override
+  String get locationAdd => 'Şube ekle';
+
+  @override
+  String get locationEdit => 'Şubeyi düzenle';
+
+  @override
+  String get locationName => 'Şube adı';
+
+  @override
+  String get locationAddress => 'Adres (isteğe bağlı)';
+
+  @override
+  String get locationNameRequired => 'Şube adı gerekli';
+
+  @override
+  String get locationDeactivate => 'Pasife al';
+
+  @override
+  String get locationActivate => 'Etkinleştir';
+
+  @override
+  String get locationInactive => 'Pasif';
+
+  @override
+  String get locationLabel => 'Şube';
+
+  @override
+  String get locationAll => 'Tüm şubeler';
+
+  @override
+  String get locationNone => 'Belirtilmedi';
 }

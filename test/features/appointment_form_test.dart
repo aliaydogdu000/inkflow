@@ -10,6 +10,7 @@ import 'package:inkflow/core/enums/procedure.dart';
 import 'package:inkflow/core/services/analytics_service.dart';
 import 'package:inkflow/data/models/appointment_model.dart';
 import 'package:inkflow/data/models/artist_model.dart';
+import 'package:inkflow/data/models/location_model.dart';
 import 'package:inkflow/data/models/customer_model.dart';
 import 'package:inkflow/data/models/service_model.dart';
 import 'package:inkflow/data/models/studio_model.dart';
@@ -20,6 +21,7 @@ import 'package:inkflow/data/repositories/service_repository.dart';
 import 'package:inkflow/data/repositories/studio_repository.dart';
 import 'package:inkflow/features/appointments/bloc/appointment_bloc.dart';
 import 'package:inkflow/features/appointments/bloc/change_request_bloc.dart';
+import 'package:inkflow/features/settings/bloc/location_cubit.dart';
 import 'package:inkflow/features/appointments/views/calendar_screen.dart';
 import 'package:inkflow/features/customers/bloc/customer_bloc.dart';
 import 'package:inkflow/features/settings/bloc/service_bloc.dart';
@@ -117,6 +119,7 @@ Widget _wrap([
   FakeChangeRequestRepository? changeRequests,
   _FakeArtistRepository? artists,
   bool requireApproval = true,
+  FakeLocationRepository? locations,
 ]) {
   final appointmentRepository = appointments ?? _FakeAppointmentRepository();
   final customerRepository = _FakeCustomerRepository();
@@ -152,6 +155,11 @@ Widget _wrap([
       BlocProvider(
         create: (_) =>
             ChangeRequestBloc(repository: changeRequests ?? FakeChangeRequestRepository()),
+      ),
+      BlocProvider(
+        lazy: false,
+        create: (_) =>
+            LocationCubit(repository: locations ?? FakeLocationRepository())..load(),
       ),
     ],
     child: wrapWithApp(const CalendarScreen()),
@@ -599,6 +607,48 @@ void main() {
       expect(find.widgetWithText(TextFormField, 'Seans'), findsOneWidget);
       expect(find.widgetWithText(TextFormField, 'Toplam seans'), findsOneWidget);
       expect(find.widgetWithText(TextFormField, 'Lazer ayarı'), findsOneWidget);
+    });
+  });
+
+  group('branches', () {
+    const kadikoy = LocationModel(id: 'l1', name: 'Kadıköy');
+    const besiktas = LocationModel(id: 'l2', name: 'Beşiktaş');
+
+    testWidgets('no branch field for a single-location studio', (tester) async {
+      await tester.pumpWidget(_wrap(null, null, null, true,
+          FakeLocationRepository(const [kadikoy])));
+      await tester.pumpAndSettle();
+      await _openForm(tester);
+      expect(find.text('Şube'), findsNothing);
+    });
+
+    testWidgets('two branches: filter chips, branch field and pill', (tester) async {
+      final now = DateTime.now();
+      final repo = _FakeAppointmentRepository([
+        AppointmentModel(
+          id: 'x',
+          customerId: 'c1',
+          locationId: 'l2',
+          appointmentDate: DateTime(now.year, now.month, now.day, 15),
+          status: 'confirmed',
+          customer: const CustomerModel(id: 'c1', name: 'Ayşe Nur Karaahmetoğlu'),
+        ),
+      ]);
+      await tester.pumpWidget(_wrap(repo, null, null, true,
+          FakeLocationRepository(const [kadikoy, besiktas])));
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+
+      // Card shows its branch; filtering to the other branch hides it.
+      expect(find.text('Beşiktaş'), findsNWidgets(2), reason: 'chip + pill');
+      await tester.tap(find.widgetWithText(FilterChip, 'Kadıköy'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ayşe Nur Karaahmetoğlu'), findsNothing);
+
+      // New appointment from a filtered calendar defaults to that branch.
+      await _openForm(tester);
+      expect(find.widgetWithText(DropdownButtonFormField<String?>, 'Kadıköy'),
+          findsOneWidget);
     });
   });
 }

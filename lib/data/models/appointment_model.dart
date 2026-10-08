@@ -28,6 +28,9 @@ class AppointmentModel extends Equatable {
   /// saatini gösterir, çakışma kontrolü [assumedDuration] kullanır.
   final int? durationMinutes;
 
+  /// Şube; null = belirtilmemiş (şubesi olmayan stüdyolarda hep null).
+  final String? locationId;
+
   /// Dövme, piercing ya da dövme silme.
   final Procedure procedure;
 
@@ -56,6 +59,7 @@ class AppointmentModel extends Equatable {
     this.durationMinutes,
     this.procedure = Procedure.tattoo,
     this.procedureDetails = const {},
+    this.locationId,
     this.photoPath,
     this.createdAt,
     this.customer,
@@ -97,6 +101,7 @@ class AppointmentModel extends Equatable {
       serviceId: json['service_id'] as String?,
       durationMinutes: json['duration_minutes'] as int?,
       procedure: Procedure.fromDbValue(json['procedure'] as String?),
+      locationId: json['location_id'] as String?,
       procedureDetails: json['procedure_details'] is Map
           ? Map<String, dynamic>.from(json['procedure_details'] as Map)
           : const {},
@@ -180,6 +185,7 @@ class AppointmentModel extends Equatable {
     if (durationMinutes != null) data['duration_minutes'] = durationMinutes;
     data['procedure'] = procedure.dbValue;
     if (procedureDetails.isNotEmpty) data['procedure_details'] = procedureDetails;
+    if (locationId != null) data['location_id'] = locationId;
     if (photoPath != null) data['photo_path'] = photoPath;
     if (createdAt != null) data['created_at'] = createdAt!.toUtc().toIso8601String();
     return data;
@@ -198,6 +204,7 @@ class AppointmentModel extends Equatable {
     int? durationMinutes,
     Procedure? procedure,
     Map<String, dynamic>? procedureDetails,
+    String? locationId,
     String? photoPath,
     DateTime? createdAt,
     CustomerModel? customer,
@@ -218,6 +225,7 @@ class AppointmentModel extends Equatable {
       durationMinutes: durationMinutes ?? this.durationMinutes,
       procedure: procedure ?? this.procedure,
       procedureDetails: procedureDetails ?? this.procedureDetails,
+      locationId: locationId ?? this.locationId,
       photoPath: photoPath ?? this.photoPath,
       createdAt: createdAt ?? this.createdAt,
       customer: customer ?? this.customer,
@@ -241,6 +249,7 @@ class AppointmentModel extends Equatable {
         durationMinutes,
         procedure,
         procedureDetails,
+        locationId,
         photoPath,
         createdAt,
         customer,

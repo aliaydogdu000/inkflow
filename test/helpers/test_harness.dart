@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:inkflow/core/theme/app_theme.dart';
 import 'package:inkflow/data/models/change_request_model.dart';
 import 'package:inkflow/data/repositories/change_request_repository.dart';
+import 'package:inkflow/data/models/location_model.dart';
+import 'package:inkflow/data/repositories/location_repository.dart';
 import 'package:inkflow/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -95,5 +97,31 @@ class FakeChangeRequestRepository extends ChangeRequestRepository {
   Future<void> withdraw(String id) async {
     withdrawn.add(id);
     pending.removeWhere((r) => r.id == id);
+  }
+}
+
+/// Branches in memory. Empty by default: a single-location studio, where
+/// no branch UI appears.
+class FakeLocationRepository extends LocationRepository {
+  FakeLocationRepository([List<LocationModel>? locations])
+      : locations = List.of(locations ?? const []),
+        super(client: stubSupabaseClient());
+
+  final List<LocationModel> locations;
+
+  @override
+  Future<List<LocationModel>> fetchAll() async => List.of(locations);
+
+  @override
+  Future<void> add(LocationModel location) async =>
+      locations.add(LocationModel(
+          id: 'l${locations.length + 1}',
+          name: location.name,
+          address: location.address));
+
+  @override
+  Future<void> update(LocationModel location) async {
+    final i = locations.indexWhere((l) => l.id == location.id);
+    if (i >= 0) locations[i] = location;
   }
 }

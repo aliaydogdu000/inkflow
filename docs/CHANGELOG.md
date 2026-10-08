@@ -5,6 +5,35 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Çoklu şube (v1)
+
+İkinci rakip listesinin son maddesi. Tasarım, rehberdeki Faz 3 maddesi
+gibi: `studios` altında `locations`, RLS zinciri aynen
+`current_studio_id()` üzerinden.
+
+- **Tek şubeli stüdyo için hiçbir şey değişmez:** `location_id` null =
+  belirtilmemiş; şube arayüzü yalnız **iki ya da daha fazla aktif şube**
+  varken görünür (`LocationState.isMultiLocation`).
+- **Ayarlar → Şubeler:** ekle, düzenle, pasife al (silinmez; geçmiş
+  randevu ve ödemeler şubesini korur). Yalnız sahip yazar (RLS).
+- **Takvim:** "Tüm şubeler / X / Y" filtre çipleri (sanatçı filtresinin
+  üstünde), randevu formunda şube alanı (süzülmüş takvimden açılınca o
+  şube, yoksa ilk şube), kartta şube adı. Pasife alınmış şubesi olan eski
+  randevu formda "Belirtilmedi" görünür. Şube serbest alan (değişiklik
+  talebine girmez).
+- **Ödemeler:** şube randevudan tetikleyiciyle kopyalanır (istemci
+  göndermediyse; mevcut sanatçı/oran anlık görüntüsüyle aynı
+  tetikleyici). Ürün satışında şube seçilir.
+- **Kasa:** üst çubukta şube seçici; Özet (ciro, doluluk, gelmeme, ürün
+  cirosu, mürekkepler) ve Ödemeler (liste, toplam, yönteme göre) seçili
+  şubeye süzülür. Giderler ve hakediş stüdyo geneli olduğu için şube
+  seçiliyken Net kartı gizli.
+
+**Açık (v2):** hakediş, giderler, gün sonu kapanışı ve CSV şube bazında
+değil; personelin ana şubesi yok. DB: `20261009160000_locations.sql`,
+yalnız dev'e uygulandı. Testler: `locations_test.dart` (4), form testine
+şube grubu (2).
+
 ## 2026-10-09 — Piercing ve dövme silme
 
 İkinci rakip listesinin dokuzuncu maddesi. Ayrı modüller yerine randevunun

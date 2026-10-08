@@ -20,7 +20,10 @@ import '../../../l10n/app_localizations.dart';
 /// split — FinanceScreen is now just the shell around this and the reports
 /// overview.
 class PaymentsView extends StatefulWidget {
-  const PaymentsView({super.key});
+  /// Branch to list; null = all branches.
+  final String? locationId;
+
+  const PaymentsView({super.key, this.locationId});
 
   @override
   State<PaymentsView> createState() => _PaymentsViewState();
@@ -60,6 +63,13 @@ class _PaymentsViewState extends State<PaymentsView> {
             ),
           );
         } else if (state is PaymentLoaded) {
+          final loc = widget.locationId;
+          final payments = loc == null
+              ? state.payments
+              : state.payments.where((p) => p.locationId == loc).toList();
+          final total = loc == null
+              ? state.totalRevenue
+              : payments.fold<double>(0, (s, p) => s + p.amount);
           return Column(
             children: [
               // Diğer iki sekmeyle aynı özet kartı: her sekmede farklı boyda
@@ -72,15 +82,15 @@ class _PaymentsViewState extends State<PaymentsView> {
                   child: StatCard(
                     accent: colors.secondary,
                     title: l10n.monthlyRevenue,
-                    value: formatter.format(state.totalRevenue),
+                    value: formatter.format(total),
                   ),
                 ),
               ),
-              if (state.payments.isNotEmpty)
+              if (payments.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: _MethodBreakdown(
-                    payments: state.payments,
+                    payments: payments,
                     formatter: formatter,
                   ),
                 ),
@@ -114,7 +124,7 @@ class _PaymentsViewState extends State<PaymentsView> {
               const SizedBox(height: 4),
               // Payment List
               Expanded(
-                child: state.payments.isEmpty
+                child: payments.isEmpty
                     ? Center(
                         child: Text(
                           l10n.financeNoPayments,
@@ -123,11 +133,11 @@ class _PaymentsViewState extends State<PaymentsView> {
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        itemCount: state.payments.length,
+                        itemCount: payments.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
                         itemBuilder: (context, index) {
                           return _PaymentCard(
-                              payment: state.payments[index],
+                              payment: payments[index],
                               formatter: formatter);
                         },
                       ),

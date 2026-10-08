@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../settings/bloc/location_cubit.dart';
 import '../export/export_sheet.dart';
 import 'audit_log_screen.dart';
 import 'expenses_view.dart';
@@ -22,9 +24,18 @@ class FinanceScreen extends StatefulWidget {
 class _FinanceScreenState extends State<FinanceScreen> {
   int _selectedView = 0;
 
+  /// Branch filter for Overview and Payments; null = all branches.
+  String? _locationId;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final locations = context.watch<LocationCubit>().state;
+    // Drop a filter whose branch is gone (deactivated, or down to one).
+    final locationId = locations.isMultiLocation &&
+            locations.active.any((l) => l.id == _locationId)
+        ? _locationId
+        : null;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -32,6 +43,20 @@ class _FinanceScreenState extends State<FinanceScreen> {
         title: Text(
           l10n.finance),
         actions: [
+          if (locations.isMultiLocation)
+            PopupMenuButton<String?>(
+              tooltip: l10n.locationLabel,
+              icon: Icon(locationId == null
+                  ? Icons.storefront_outlined
+                  : Icons.store_rounded),
+              initialValue: locationId,
+              onSelected: (v) => setState(() => _locationId = v),
+              itemBuilder: (_) => [
+                PopupMenuItem<String?>(value: null, child: Text(l10n.locationAll)),
+                for (final l in locations.active)
+                  PopupMenuItem<String?>(value: l.id, child: Text(l.name)),
+              ],
+            ),
           IconButton(
             tooltip: l10n.auditTitle,
             icon: const Icon(Icons.history),
@@ -83,11 +108,11 @@ class _FinanceScreenState extends State<FinanceScreen> {
           Expanded(
             child: IndexedStack(
               index: _selectedView,
-              children: const [
-                ReportsOverviewView(),
-                PaymentsView(),
-                ExpensesView(),
-                PayoutsView(),
+              children: [
+                ReportsOverviewView(locationId: locationId),
+                PaymentsView(locationId: locationId),
+                const ExpensesView(),
+                const PayoutsView(),
               ],
             ),
           ),

@@ -25,3 +25,14 @@ class ChangeReportPeriod extends ReportsEvent {
   @override
   List<Object?> get props => [period];
 }
+
+/// Narrows revenue, occupancy and the rest to one branch (null = all).
+/// Recomputed from the cache like a period change.
+class ChangeReportLocation extends ReportsEvent {
+  final String? locationId;
+
+  const ChangeReportLocation(this.locationId);
+
+  @override
+  List<Object?> get props => [locationId];
+}

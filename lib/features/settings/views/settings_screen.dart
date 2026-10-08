@@ -11,6 +11,7 @@ import '../bloc/locale_cubit.dart';
 import '../bloc/studio_bloc.dart';
 import '../bloc/theme_cubit.dart';
 import 'booking_link_screen.dart';
+import 'locations_screen.dart';
 import 'services_screen.dart';
 
 // Live GitHub Pages deployment (repo: aliaydogdu000/inkflow-booking, custom
@@ -304,6 +305,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 url: bookingUrlForSlug(loaded.studio.slug),
                                 studioName: loaded.studio.name,
                               ),
+                            ),
+                          ),
+                        ),
+                        const Divider(indent: 64),
+                        _SettingsTile(
+                          icon: Icons.storefront_outlined,
+                          title: l10n.locationsTitle,
+                          subtitle: l10n.locationsSubtitle,
+                          trailing: Icon(Icons.chevron_right_rounded,
+                              size: 20, color: AppColors.of(context).faint),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const LocationsScreen(),
                             ),
                           ),
                         ),

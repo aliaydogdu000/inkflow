@@ -519,5 +519,19 @@
   "formPiercingStatementNotPregnant": "Hamile ya da emziren değilim.",
   "formRemovalStatementSessions": "Tam silme için birden fazla seans gerektiğini ve sonucun garanti edilmediğini anladım.",
   "formRemovalStatementSun": "İşlem bölgesini son 4 haftada güneşe ya da bronzlaştırıcıya maruz bırakmadım.",
-  "formRemovalStatementRisks": "Kabarma, kabuklanma, renk değişikliği ve iz kalabileceğini anladım."
+  "formRemovalStatementRisks": "Kabarma, kabuklanma, renk değişikliği ve iz kalabileceğini anladım.",
+  "locationsTitle": "Şubeler",
+  "locationsSubtitle": "Birden fazla şubeniz varsa ekleyin",
+  "locationsEmpty": "Henüz şube yok. Tek şubeli stüdyoda gerekmez; ikinci şubeyi eklediğinizde randevu ve kasa şubeye göre ayrılır.",
+  "locationAdd": "Şube ekle",
+  "locationEdit": "Şubeyi düzenle",
+  "locationName": "Şube adı",
+  "locationAddress": "Adres (isteğe bağlı)",
+  "locationNameRequired": "Şube adı gerekli",
+  "locationDeactivate": "Pasife al",
+  "locationActivate": "Etkinleştir",
+  "locationInactive": "Pasif",
+  "locationLabel": "Şube",
+  "locationAll": "Tüm şubeler",
+  "locationNone": "Belirtilmedi"
 }

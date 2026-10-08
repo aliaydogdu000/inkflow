@@ -43,6 +43,9 @@ class ReportsLoading extends ReportsState {
 class ReportsLoaded extends ReportsState {
   final ReportPeriod period;
 
+  /// Branch the figures are narrowed to; null = all branches.
+  final String? locationId;
+
   /// Always covers the trailing 6 full months regardless of [period].
   final List<MonthlyRevenue> monthlyRevenue;
 
@@ -61,6 +64,7 @@ class ReportsLoaded extends ReportsState {
 
   const ReportsLoaded({
     required this.period,
+    this.locationId,
     required this.monthlyRevenue,
     required this.periodRevenue,
     this.periodExpenses = 0,
@@ -81,6 +85,7 @@ class ReportsLoaded extends ReportsState {
   @override
   List<Object?> get props => [
         period,
+        locationId,
         monthlyRevenue,
         periodRevenue,
         periodExpenses,

@@ -1529,4 +1529,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get formRemovalStatementRisks =>
       'I understand blistering, scabbing, colour change and scarring can occur.';
+
+  @override
+  String get locationsTitle => 'Locations';
+
+  @override
+  String get locationsSubtitle => 'Add them if you have more than one';
+
+  @override
+  String get locationsEmpty =>
+      'No locations yet. A single-location studio doesn\'t need them; once you add a second, appointments and finances split by location.';
+
+  @override
+  String get locationAdd => 'Add location';
+
+  @override
+  String get locationEdit => 'Edit location';
+
+  @override
+  String get locationName => 'Location name';
+
+  @override
+  String get locationAddress => 'Address (optional)';
+
+  @override
+  String get locationNameRequired => 'Location name is required';
+
+  @override
+  String get locationDeactivate => 'Deactivate';
+
+  @override
+  String get locationActivate => 'Activate';
+
+  @override
+  String get locationInactive => 'Inactive';
+
+  @override
+  String get locationLabel => 'Location';
+
+  @override
+  String get locationAll => 'All locations';
+
+  @override
+  String get locationNone => 'Not set';
 }

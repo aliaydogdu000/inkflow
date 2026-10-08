@@ -346,7 +346,14 @@ ikinci liste. Sıra Ali'nin kararı.
    şablonları (iki yeni: Piercing, Lazer Silme); hizmete tip atanınca
    randevuya gelir; bakım e-postası tipe göre. Migration:
    `20261009150000_procedures.sql`.
-10. [ ] **Çoklu şube** — yine en sonda (bkz. madde 8, "bilerek en sona").
+10. [x] **Çoklu şube v1** (kod + dev DB; prod migration bekliyor).
+   Ayarlar → Şubeler (ekle, düzenle, pasife al; yalnız sahip yazar).
+   İki ya da daha fazla aktif şubede: randevuda şube alanı, takvimde şube
+   filtresi, kartta şube adı, ürün satışında şube; ödeme şubesi randevudan
+   tetikleyiciyle gelir; Kasa'da şube seçici Özet ve Ödemeler'i süzer
+   (şube seçiliyken Net gizli). Tek şubeli stüdyoda hiçbir şey değişmez.
+   **Açık:** hakediş, giderler, gün sonu ve CSV şube bazında değil;
+   personele ana şube yok. Migration: `20261009160000_locations.sql`.
 
 Karar bekleyen, listede olmayan: **SMS hatırlatma** (mesaj başı maliyet,
 onaylı gönderici adı + İYS; maliyetin planlara nasıl yansıyacağı).

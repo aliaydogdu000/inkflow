@@ -17,6 +17,9 @@ class PaymentModel extends Equatable {
   final String? productName;
   final int? quantity;
 
+  /// Branch; copied from the appointment by a trigger when not sent.
+  final String? locationId;
+
   bool get isProductSale => productName != null;
 
   const PaymentModel({
@@ -32,6 +35,7 @@ class PaymentModel extends Equatable {
     this.productId,
     this.productName,
     this.quantity,
+    this.locationId,
   });
 
   factory PaymentModel.fromJson(Map<String, dynamic> json) {
@@ -52,6 +56,7 @@ class PaymentModel extends Equatable {
       productId: json['product_id'] as String?,
       productName: json['product_name'] as String?,
       quantity: json['quantity'] as int?,
+      locationId: json['location_id'] as String?,
     );
   }
 
@@ -70,6 +75,7 @@ class PaymentModel extends Equatable {
     if (productId != null) data['product_id'] = productId;
     if (productName != null) data['product_name'] = productName;
     if (quantity != null) data['quantity'] = quantity;
+    if (locationId != null) data['location_id'] = locationId;
     return data;
   }
 
@@ -111,5 +117,6 @@ class PaymentModel extends Equatable {
         productId,
         productName,
         quantity,
+        locationId,
       ];
 }
