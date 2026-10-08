@@ -15,6 +15,16 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
         super(PaymentInitial()) {
     on<LoadPayments>(_onLoadPayments);
     on<AddPayment>(_onAddPayment);
+    on<DeletePayment>(_onDeletePayment);
+  }
+
+  Future<void> _onDeletePayment(DeletePayment event, Emitter<PaymentState> emit) async {
+    try {
+      await _paymentRepository.deletePayment(event.id);
+      add(LoadPayments(event.currentStart, event.currentEnd));
+    } catch (e) {
+      emit(PaymentError(e.toString()));
+    }
   }
 
   Future<void> _onLoadPayments(LoadPayments event, Emitter<PaymentState> emit) async {

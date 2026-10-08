@@ -204,6 +204,37 @@ class _PaymentCard extends StatelessWidget {
 
   const _PaymentCard({required this.payment, required this.formatter});
 
+  Future<void> _confirmDelete(BuildContext context, AppLocalizations l10n) async {
+    final bloc = context.read<PaymentBloc>();
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        content: Text(l10n.paymentDeleteConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final now = DateTime.now();
+    bloc.add(DeletePayment(
+      id: payment.id!,
+      currentStart: DateTime(now.year, now.month, 1),
+      currentEnd: DateTime(now.year, now.month + 1, 0, 23, 59, 59),
+    ));
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.paymentDeleted)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -220,7 +251,7 @@ class _PaymentCard extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.fromLTRB(14, 14, payment.id != null ? 4 : 14, 14),
         child: Row(
           children: [
             Container(
@@ -260,6 +291,12 @@ class _PaymentCard extends StatelessWidget {
               Text(
                 DateFormat.MMMd(Localizations.localeOf(context).toString()).format(payment.paymentDate!),
                 style: textTheme.bodySmall,
+              ),
+            if (payment.id != null)
+              IconButton(
+                tooltip: l10n.delete,
+                icon: Icon(Icons.delete_outline, size: 20, color: appColors.faint),
+                onPressed: () => _confirmDelete(context, l10n),
               ),
           ],
         ),

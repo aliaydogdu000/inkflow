@@ -19,6 +19,7 @@ import 'data/repositories/expense_repository.dart';
 import 'data/repositories/payout_repository.dart';
 import 'data/repositories/day_closing_repository.dart';
 import 'data/repositories/change_request_repository.dart';
+import 'data/repositories/audit_repository.dart';
 import 'data/repositories/service_repository.dart';
 import 'data/repositories/inbox_repository.dart';
 import 'features/auth/bloc/auth_bloc.dart';
@@ -154,6 +155,9 @@ class InkFlowApp extends StatelessWidget {
         ),
         RepositoryProvider<ChangeRequestRepository>(
           create: (_) => ChangeRequestRepository(),
+        ),
+        RepositoryProvider<AuditRepository>(
+          create: (_) => AuditRepository(),
         ),
         RepositoryProvider<DeviceTokenRepository>(
           create: (_) => DeviceTokenRepository(),

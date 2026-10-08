@@ -1369,4 +1369,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get staffRequireApprovalHint =>
       'When on, staff request changes to an appointment\'s date, duration and price; they apply once you approve.';
+
+  @override
+  String get auditTitle => 'Activity log';
+
+  @override
+  String get auditEmpty => 'Nothing recorded yet.';
+
+  @override
+  String get auditHint =>
+      'Every addition, change and deletion of payments, expenses, payouts and day closings. This list cannot be edited.';
+
+  @override
+  String get auditPayment => 'Payment';
+
+  @override
+  String get auditExpense => 'Expense';
+
+  @override
+  String get auditPayout => 'Payout';
+
+  @override
+  String get auditClosing => 'Day closing';
+
+  @override
+  String get auditInserted => 'added';
+
+  @override
+  String get auditUpdated => 'changed';
+
+  @override
+  String get auditDeleted => 'deleted';
+
+  @override
+  String get auditSystem => 'System';
+
+  @override
+  String get auditUnknownUser => 'Former staff';
+
+  @override
+  String get paymentDeleteConfirm =>
+      'Delete this payment? The deletion shows in the activity log.';
+
+  @override
+  String get paymentDeleted => 'Payment deleted.';
 }

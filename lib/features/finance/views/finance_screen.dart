@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../export/export_sheet.dart';
+import 'audit_log_screen.dart';
 import 'expenses_view.dart';
 import 'payments_view.dart';
 import 'payouts_view.dart';
@@ -31,6 +32,13 @@ class _FinanceScreenState extends State<FinanceScreen> {
         title: Text(
           l10n.finance),
         actions: [
+          IconButton(
+            tooltip: l10n.auditTitle,
+            icon: const Icon(Icons.history),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const AuditLogScreen()),
+            ),
+          ),
           IconButton(
             tooltip: l10n.exportTitle,
             icon: const Icon(Icons.ios_share),

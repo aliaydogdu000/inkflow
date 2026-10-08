@@ -43,4 +43,10 @@ class PaymentRepository {
         .map((json) => PaymentModel.fromJson(json as Map<String, dynamic>))
         .toList();
   }
+
+  /// Removes a payment entered by mistake. The audit log keeps a copy of
+  /// the deleted row and who deleted it.
+  Future<void> deletePayment(String id) async {
+    await _client.from('payments').delete().eq('id', id);
+  }
 }

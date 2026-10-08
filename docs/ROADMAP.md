@@ -325,7 +325,11 @@ ikinci liste. Sıra Ali'nin kararı.
    ya da reddeder, talep eden geri çekebilir. Takvim kartında "Onay
    bekliyor". Migration: `20261009120000_appointment_change_requests.sql`.
    Açık: sahibe anlık push bildirimi yok.
-6. [ ] **Değişmez denetim izi** — ödemelerde kim neyi sildi/değiştirdi (Mia).
+6. [x] **Değişmez denetim izi** (kod + dev DB; prod migration bekliyor).
+   Ödeme, gider, hakediş ödemesi ve gün sonu tablolarında her ekleme /
+   değişiklik / silme tetikleyiciyle `audit_log`'a; API'den yazılamaz,
+   yalnız sahip okur. Kasa → "Kayıt geçmişi"; ödeme kartında silme.
+   Migration: `20261009130000_audit_log.sql`.
 7. [ ] **Ürün satışı** — randevusuz satış ve cirosu (tattooappy).
 8. [ ] **Saat bloklu gün görünümü** — süreler artık var (Mia).
 9. [ ] **Piercing ve dövme silme modülleri** — 2026-10-08'de "peşine

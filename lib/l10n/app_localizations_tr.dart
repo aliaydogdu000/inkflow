@@ -1368,4 +1368,48 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get staffRequireApprovalHint =>
       'Açıkken personel randevunun tarih, süre ve ücret değişikliklerini talep eder; siz onaylayınca uygulanır.';
+
+  @override
+  String get auditTitle => 'Kayıt geçmişi';
+
+  @override
+  String get auditEmpty => 'Henüz kayıt yok.';
+
+  @override
+  String get auditHint =>
+      'Ödeme, gider, hakediş ödemesi ve gün sonu kayıtlarındaki her ekleme, değişiklik ve silme. Bu liste değiştirilemez.';
+
+  @override
+  String get auditPayment => 'Ödeme';
+
+  @override
+  String get auditExpense => 'Gider';
+
+  @override
+  String get auditPayout => 'Hakediş ödemesi';
+
+  @override
+  String get auditClosing => 'Gün sonu kapanışı';
+
+  @override
+  String get auditInserted => 'eklendi';
+
+  @override
+  String get auditUpdated => 'değiştirildi';
+
+  @override
+  String get auditDeleted => 'silindi';
+
+  @override
+  String get auditSystem => 'Sistem';
+
+  @override
+  String get auditUnknownUser => 'Eski personel';
+
+  @override
+  String get paymentDeleteConfirm =>
+      'Bu ödeme silinsin mi? Silme işlemi kayıt geçmişinde görünür.';
+
+  @override
+  String get paymentDeleted => 'Ödeme silindi.';
 }

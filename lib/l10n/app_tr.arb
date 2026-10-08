@@ -471,5 +471,19 @@
   "changeRequestPrice": "Ücret",
   "changeRequestNone": "—",
   "staffRequireApproval": "Saat ve ücret değişiklikleri onaya bağlı",
-  "staffRequireApprovalHint": "Açıkken personel randevunun tarih, süre ve ücret değişikliklerini talep eder; siz onaylayınca uygulanır."
+  "staffRequireApprovalHint": "Açıkken personel randevunun tarih, süre ve ücret değişikliklerini talep eder; siz onaylayınca uygulanır.",
+  "auditTitle": "Kayıt geçmişi",
+  "auditEmpty": "Henüz kayıt yok.",
+  "auditHint": "Ödeme, gider, hakediş ödemesi ve gün sonu kayıtlarındaki her ekleme, değişiklik ve silme. Bu liste değiştirilemez.",
+  "auditPayment": "Ödeme",
+  "auditExpense": "Gider",
+  "auditPayout": "Hakediş ödemesi",
+  "auditClosing": "Gün sonu kapanışı",
+  "auditInserted": "eklendi",
+  "auditUpdated": "değiştirildi",
+  "auditDeleted": "silindi",
+  "auditSystem": "Sistem",
+  "auditUnknownUser": "Eski personel",
+  "paymentDeleteConfirm": "Bu ödeme silinsin mi? Silme işlemi kayıt geçmişinde görünür.",
+  "paymentDeleted": "Ödeme silindi."
 }

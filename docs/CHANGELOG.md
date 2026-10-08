@@ -5,6 +5,28 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Değişmez denetim izi ve ödeme silme
+
+İkinci rakip listesinin altıncı maddesi. `payments_update` ve
+`payments_delete` politikaları stüdyonun her personeline açık; bir
+ödemenin kim tarafından silindiğini ya da değiştirildiğini bilmenin yolu
+yoktu.
+
+- **`audit_log`:** `payments`, `expenses`, `artist_payouts` ve
+  `day_closings` üzerinde AFTER INSERT/UPDATE/DELETE tetikleyicisi her
+  satırı (önceki/sonraki JSON, `auth.uid()`, zaman) yazar. Değer
+  değişmeyen update iz bırakmaz. Tablo **değişmez**: authenticated'a yalnız
+  SELECT, o da RLS ile yalnız sahibe; yazma yalnız SECURITY DEFINER
+  tetikleyici fonksiyonundan (fonksiyon doğrudan çağrılamaz).
+- **Kasa → Kayıt geçmişi** (saat ikonu): son 200 kayıt; "Ödeme silindi ·
+  ₺1.500,00 · Nakit", kim ve ne zaman. Değişikliklerde önce → sonra.
+  Personelden ayrılmış kullanıcı "Eski personel", sunucu işleri "Sistem".
+- **Ödeme silme:** Ödemeler listesindeki kartta onaylı silme (yanlış
+  girilen ödeme için); silme kayıt geçmişinde görünür.
+
+DB: `20261009130000_audit_log.sql`, yalnız dev'e uygulandı. Testler:
+`audit_log_test.dart` (5).
+
 ## 2026-10-09 — Değişiklik talebi akışı (personel ister, sahip onaylar)
 
 İkinci rakip listesinin beşinci maddesi. Karar (Ali): stüdyo ayarı,

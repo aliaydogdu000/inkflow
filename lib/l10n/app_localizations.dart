@@ -2635,6 +2635,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When on, staff request changes to an appointment\'s date, duration and price; they apply once you approve.'**
   String get staffRequireApprovalHint;
+
+  /// No description provided for @auditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity log'**
+  String get auditTitle;
+
+  /// No description provided for @auditEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded yet.'**
+  String get auditEmpty;
+
+  /// No description provided for @auditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every addition, change and deletion of payments, expenses, payouts and day closings. This list cannot be edited.'**
+  String get auditHint;
+
+  /// No description provided for @auditPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get auditPayment;
+
+  /// No description provided for @auditExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get auditExpense;
+
+  /// No description provided for @auditPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout'**
+  String get auditPayout;
+
+  /// No description provided for @auditClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Day closing'**
+  String get auditClosing;
+
+  /// No description provided for @auditInserted.
+  ///
+  /// In en, this message translates to:
+  /// **'added'**
+  String get auditInserted;
+
+  /// No description provided for @auditUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'changed'**
+  String get auditUpdated;
+
+  /// No description provided for @auditDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'deleted'**
+  String get auditDeleted;
+
+  /// No description provided for @auditSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get auditSystem;
+
+  /// No description provided for @auditUnknownUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Former staff'**
+  String get auditUnknownUser;
+
+  /// No description provided for @paymentDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this payment? The deletion shows in the activity log.'**
+  String get paymentDeleteConfirm;
+
+  /// No description provided for @paymentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment deleted.'**
+  String get paymentDeleted;
 }
 
 class _AppLocalizationsDelegate

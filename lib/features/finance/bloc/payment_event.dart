@@ -32,3 +32,18 @@ class AddPayment extends PaymentEvent {
   @override
   List<Object?> get props => [payments, currentStart, currentEnd];
 }
+
+class DeletePayment extends PaymentEvent {
+  final String id;
+  final DateTime currentStart;
+  final DateTime currentEnd;
+
+  const DeletePayment({
+    required this.id,
+    required this.currentStart,
+    required this.currentEnd,
+  });
+
+  @override
+  List<Object?> get props => [id, currentStart, currentEnd];
+}
