@@ -5,6 +5,28 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Envanter: stok adedi, uyarı adedi, sarf malzeme
+
+İkinci rakip listesinin ikinci maddesi. Envanter yalnız mürekkep, lot ve
+SKT tutuyordu; şimdi:
+
+- **Kategori:** mürekkep veya sarf malzeme (kartuş, eldiven, folyo).
+  Sarf malzemede lot, SKT ve renk isteğe bağlı; mürekkepte lot ve SKT
+  hâlâ zorunlu (REACH). Randevuya mürekkep seçme listesi yalnız
+  mürekkepleri gösterir.
+- **Adet ve uyarı adedi:** ikisi de isteğe bağlı; adet boşsa takip
+  edilmez. Adet uyarı adedine inince "Azaldı", sıfırda "Tükendi".
+- **Kartta −/+:** sayım sırasında liste yenilenmeden, yerinde güncellenir
+  (`AdjustInventoryQuantity`, yalnız `quantity` sütununu yazar); hata
+  olursa geri alınır. Sıfırın altına inmez.
+- **Filtre çipleri:** Tümü / Mürekkep / Sarf malzeme / Azalan (n).
+- "Boya Ekle" → "Ürün Ekle".
+
+DB: `20261009100000_inventory_stock.sql` (`category`, `quantity`,
+`min_quantity`), yalnız dev'e uygulandı. **Prod'a uygulanmadan bu kodla
+build çıkmamalı:** envantere ürün eklemek yeni sütunları gönderiyor.
+Testler: `inventory_stock_test.dart` (6).
+
 ## 2026-10-09 — Randevu düzenleme ve erteleme
 
 İkinci rakip listesinin ilk maddesi. Randevu kartı menüsünün başına

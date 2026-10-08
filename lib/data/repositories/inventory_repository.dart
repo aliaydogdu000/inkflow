@@ -42,6 +42,12 @@ class InventoryRepository {
     return InventoryModel.fromJson(response);
   }
 
+  /// Sets the on-hand count only; used by the card's -/+ buttons so a quick
+  /// count does not rewrite the rest of the row.
+  Future<void> setQuantity(String id, int quantity) async {
+    await _client.from('inventory').update({'quantity': quantity}).eq('id', id);
+  }
+
   Future<void> deleteInventoryItem(String id) async {
     // Soft delete
     await _client.from('inventory').update({'is_active': false}).eq('id', id);

@@ -1,5 +1,25 @@
 import 'package:equatable/equatable.dart';
 
+/// What an inventory row is. The `dbValue` strings are what the
+/// `inventory_category_check` constraint accepts.
+enum InventoryCategory {
+  /// Tattoo ink: lot number and expiry are required (REACH traceability).
+  ink('ink'),
+
+  /// Needles, gloves, film and the like: lot and expiry are optional.
+  supply('supply');
+
+  const InventoryCategory(this.dbValue);
+
+  final String dbValue;
+
+  static InventoryCategory fromDbValue(String? value) =>
+      value == 'supply' ? supply : ink;
+}
+
+/// Stock level of an item whose quantity is tracked.
+enum StockStatus { ok, low, out }
+
 class InventoryModel extends Equatable {
   final String? id;
   final String? studioId;
@@ -11,6 +31,13 @@ class InventoryModel extends Equatable {
   final DateTime? openedDate;
   final bool isActive;
   final DateTime? createdAt;
+  final InventoryCategory category;
+
+  /// Units on hand. Null = not counted.
+  final int? quantity;
+
+  /// "Running low" threshold. Null = no warning.
+  final int? minQuantity;
 
   const InventoryModel({
     this.id,
@@ -23,7 +50,21 @@ class InventoryModel extends Equatable {
     this.openedDate,
     this.isActive = true,
     this.createdAt,
+    this.category = InventoryCategory.ink,
+    this.quantity,
+    this.minQuantity,
   });
+
+  /// Null when the quantity is not tracked. Low means at or below the
+  /// minimum, so a minimum of 2 warns while two are still left.
+  StockStatus? get stockStatus {
+    final q = quantity;
+    if (q == null) return null;
+    if (q == 0) return StockStatus.out;
+    final min = minQuantity;
+    if (min != null && q <= min) return StockStatus.low;
+    return StockStatus.ok;
+  }
 
   factory InventoryModel.fromJson(Map<String, dynamic> json) {
     return InventoryModel(
@@ -43,6 +84,9 @@ class InventoryModel extends Equatable {
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : null,
+      category: InventoryCategory.fromDbValue(json['category'] as String?),
+      quantity: json['quantity'] as int?,
+      minQuantity: json['min_quantity'] as int?,
     );
   }
 
@@ -50,6 +94,10 @@ class InventoryModel extends Equatable {
     final data = <String, dynamic>{
       'item_name': itemName,
       'is_active': isActive,
+      'category': category.dbValue,
+      // Sent even when null, so an edit can stop tracking the quantity.
+      'quantity': quantity,
+      'min_quantity': minQuantity,
     };
     if (id != null) data['id'] = id;
     if (studioId != null) data['studio_id'] = studioId;
@@ -80,6 +128,9 @@ class InventoryModel extends Equatable {
     DateTime? openedDate,
     bool? isActive,
     DateTime? createdAt,
+    InventoryCategory? category,
+    int? quantity,
+    int? minQuantity,
   }) {
     return InventoryModel(
       id: id ?? this.id,
@@ -92,6 +143,9 @@ class InventoryModel extends Equatable {
       openedDate: openedDate ?? this.openedDate,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
+      category: category ?? this.category,
+      quantity: quantity ?? this.quantity,
+      minQuantity: minQuantity ?? this.minQuantity,
     );
   }
 
@@ -107,5 +161,8 @@ class InventoryModel extends Equatable {
         openedDate,
         isActive,
         createdAt,
+        category,
+        quantity,
+        minQuantity,
       ];
 }

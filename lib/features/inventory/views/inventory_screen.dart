@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -16,8 +17,12 @@ class InventoryScreen extends StatefulWidget {
   State<InventoryScreen> createState() => _InventoryScreenState();
 }
 
+/// List filter above the inventory: by category, or everything running low.
+enum _InventoryFilter { all, ink, supply, low }
+
 class _InventoryScreenState extends State<InventoryScreen> {
   final _searchController = TextEditingController();
+  _InventoryFilter _filter = _InventoryFilter.all;
 
   @override
   void initState() {
@@ -83,25 +88,67 @@ class _InventoryScreenState extends State<InventoryScreen> {
               ),
             );
           } else if (state is InventoryLoaded) {
-            final items = state.inventory;
-            if (items.isEmpty) {
-              return Center(
-                child: Text(
-                  l10n.noInksInInventory,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.of(context).muted),
-                ),
-              );
-            }
+            bool isLow(InventoryModel i) =>
+                i.stockStatus == StockStatus.low ||
+                i.stockStatus == StockStatus.out;
+            final lowCount = state.inventory.where(isLow).length;
+            final items = state.inventory.where((i) {
+              switch (_filter) {
+                case _InventoryFilter.all:
+                  return true;
+                case _InventoryFilter.ink:
+                  return i.category == InventoryCategory.ink;
+                case _InventoryFilter.supply:
+                  return i.category == InventoryCategory.supply;
+                case _InventoryFilter.low:
+                  return isLow(i);
+              }
+            }).toList();
 
-            return ListView.separated(
-              // Bottom inset clears the FAB so the last card isn't hidden
-              // behind it.
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-              itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                return _InkCard(item: items[index]);
-              },
+            Widget chip(_InventoryFilter f, String label) => Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(label),
+                    selected: _filter == f,
+                    onSelected: (_) => setState(() => _filter = f),
+                  ),
+                );
+
+            return Column(
+              children: [
+                SizedBox(
+                  height: 48,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+                    children: [
+                      chip(_InventoryFilter.all, l10n.inventoryFilterAll),
+                      chip(_InventoryFilter.ink, l10n.inventoryCategoryInk),
+                      chip(_InventoryFilter.supply, l10n.inventoryCategorySupply),
+                      chip(_InventoryFilter.low, l10n.inventoryFilterLow(lowCount)),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: items.isEmpty
+                      ? Center(
+                          child: Text(
+                            l10n.noInksInInventory,
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.of(context).muted),
+                          ),
+                        )
+                      : ListView.separated(
+                          // Bottom inset clears the FAB so the last card isn't
+                          // hidden behind it.
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                          itemCount: items.length,
+                          separatorBuilder: (_, __) => const SizedBox(height: 8),
+                          itemBuilder: (context, index) {
+                            return _InkCard(item: items[index]);
+                          },
+                        ),
+                ),
+              ],
             );
           }
           return const SizedBox.shrink();
@@ -155,15 +202,22 @@ class _InkCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Mürekkebin rengi: kayıtlı değilse boş bir karo.
+            // Mürekkebin rengi: kayıtlı değilse boş bir karo. Sarf
+            // malzemede renk yok, kutu ikonu.
             Container(
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: swatch ?? appColors.tile,
+                color: item.category == InventoryCategory.ink
+                    ? (swatch ?? appColors.tile)
+                    : appColors.tile,
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(color: appColors.line),
               ),
+              child: item.category == InventoryCategory.supply
+                  ? Icon(Icons.inventory_2_outlined,
+                      size: 20, color: appColors.muted)
+                  : null,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -173,30 +227,101 @@ class _InkCard extends StatelessWidget {
                   Text(item.itemName, style: textTheme.titleMedium),
                   if (item.brand != null && item.brand!.isNotEmpty)
                     Text(item.brand!, style: textTheme.bodySmall),
-                  if (isExpired || isExpiringSoon) ...[
+                  if (isExpired ||
+                      isExpiringSoon ||
+                      item.stockStatus == StockStatus.low ||
+                      item.stockStatus == StockStatus.out) ...[
                     const SizedBox(height: 8),
-                    StatusPill(
-                      label: isExpired ? l10n.inkExpiredBadge : l10n.inkExpiringBadge,
-                      color: isExpired ? appColors.danger : appColors.warning,
-                      icon: Icons.warning_amber_rounded,
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        if (isExpired || isExpiringSoon)
+                          StatusPill(
+                            label: isExpired ? l10n.inkExpiredBadge : l10n.inkExpiringBadge,
+                            color: isExpired ? appColors.danger : appColors.warning,
+                            icon: Icons.warning_amber_rounded,
+                          ),
+                        if (item.stockStatus == StockStatus.out)
+                          StatusPill(
+                            label: l10n.inventoryStockOut,
+                            color: appColors.danger,
+                          )
+                        else if (item.stockStatus == StockStatus.low)
+                          StatusPill(
+                            label: l10n.inventoryStockLow,
+                            color: appColors.warning,
+                          ),
+                      ],
                     ),
                   ],
                   const SizedBox(height: 10),
                   // Satırlar kaydırılıyor, kesilmiyor: geri çağırmada aranan
-                  // şey lot numarasının ve tarihin tamamı.
-                  _InkFact(
-                    label: l10n.lotNumber,
-                    value: item.lotNumber ?? l10n.notSpecified,
-                  ),
-                  const SizedBox(height: 4),
-                  _InkFact(
-                    label: l10n.expirationDate,
-                    value: item.expirationDate != null
-                        ? DateFormat.yMMMd(Localizations.localeOf(context).toString())
-                            .format(item.expirationDate!)
-                        : l10n.notSpecified,
-                    valueColor: isExpired ? appColors.danger : null,
-                  ),
+                  // şey lot numarasının ve tarihin tamamı. Sarf malzemede
+                  // boşsa hiç gösterilmez.
+                  if (item.category == InventoryCategory.ink ||
+                      (item.lotNumber?.isNotEmpty ?? false)) ...[
+                    _InkFact(
+                      label: l10n.lotNumber,
+                      value: (item.lotNumber?.isNotEmpty ?? false)
+                          ? item.lotNumber!
+                          : l10n.notSpecified,
+                    ),
+                    const SizedBox(height: 4),
+                  ],
+                  if (item.category == InventoryCategory.ink ||
+                      item.expirationDate != null)
+                    _InkFact(
+                      label: l10n.expirationDate,
+                      value: item.expirationDate != null
+                          ? DateFormat.yMMMd(Localizations.localeOf(context).toString())
+                              .format(item.expirationDate!)
+                          : l10n.notSpecified,
+                      valueColor: isExpired ? appColors.danger : null,
+                    ),
+                  if (item.quantity != null) ...[
+                    // Lot/SKT satırları gösterildiyse araya boşluk; sarf
+                    // malzemede üstteki 10'luk boşluk yeterli.
+                    if (item.category == InventoryCategory.ink ||
+                        (item.lotNumber?.isNotEmpty ?? false) ||
+                        item.expirationDate != null)
+                      const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _InkFact(
+                            label: l10n.inventoryStock,
+                            value: item.minQuantity == null
+                                ? '${item.quantity}'
+                                : '${item.quantity}  (${l10n.inventoryMinQuantity.toLowerCase()} ${item.minQuantity})',
+                            valueColor: item.stockStatus == StockStatus.out
+                                ? appColors.danger
+                                : item.stockStatus == StockStatus.low
+                                    ? appColors.warning
+                                    : null,
+                          ),
+                        ),
+                        _StepButton(
+                          icon: Icons.remove,
+                          tooltip: l10n.inventoryDecrease,
+                          onPressed: item.quantity! > 0
+                              ? () => context
+                                  .read<InventoryBloc>()
+                                  .add(AdjustInventoryQuantity(item, -1))
+                              : null,
+                        ),
+                        const SizedBox(width: 6),
+                        _StepButton(
+                          icon: Icons.add,
+                          tooltip: l10n.inventoryIncrease,
+                          onPressed: () => context
+                              .read<InventoryBloc>()
+                              .add(AdjustInventoryQuantity(item, 1)),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -210,6 +335,37 @@ class _InkCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Small outlined -/+ button for counting stock on the card.
+class _StepButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  const _StepButton({required this.icon, required this.tooltip, this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final appColors = AppColors.of(context);
+    return SizedBox(
+      width: 32,
+      height: 32,
+      child: IconButton(
+        tooltip: tooltip,
+        padding: EdgeInsets.zero,
+        iconSize: 18,
+        style: IconButton.styleFrom(
+          side: BorderSide(color: appColors.line),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+        ),
+        onPressed: onPressed,
+        icon: Icon(icon),
       ),
     );
   }
@@ -256,7 +412,12 @@ class _AddInkFormState extends State<_AddInkForm> {
   final _nameController = TextEditingController();
   final _lotController = TextEditingController();
   final _hexController = TextEditingController(text: '#000000');
+  final _quantityController = TextEditingController();
+  final _minQuantityController = TextEditingController();
+  InventoryCategory _category = InventoryCategory.ink;
   DateTime? _selectedExpirationDate;
+
+  bool get _isInk => _category == InventoryCategory.ink;
 
   @override
   void dispose() {
@@ -264,6 +425,8 @@ class _AddInkFormState extends State<_AddInkForm> {
     _nameController.dispose();
     _lotController.dispose();
     _hexController.dispose();
+    _quantityController.dispose();
+    _minQuantityController.dispose();
     super.dispose();
   }
 
@@ -288,19 +451,24 @@ class _AddInkFormState extends State<_AddInkForm> {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     if (_formKey.currentState?.validate() ?? false) {
-      if (_selectedExpirationDate == null) {
+      // SKT yalnız mürekkepte zorunlu (REACH izlenebilirliği).
+      if (_isInk && _selectedExpirationDate == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.validationExpirationDateRequired), backgroundColor: colors.error),
         );
         return;
       }
 
+      final lot = _lotController.text.trim();
       final newInk = InventoryModel(
+        category: _category,
         brand: _brandController.text.trim(),
         itemName: _nameController.text.trim(),
-        lotNumber: _lotController.text.trim(),
-        hexColor: _hexController.text.trim(),
+        lotNumber: lot.isEmpty ? null : lot,
+        hexColor: _isInk ? _hexController.text.trim() : null,
         expirationDate: _selectedExpirationDate,
+        quantity: int.tryParse(_quantityController.text.trim()),
+        minQuantity: int.tryParse(_minQuantityController.text.trim()),
       );
 
       context.read<InventoryBloc>().add(AddInventoryItem(newInk));
@@ -331,7 +499,26 @@ class _AddInkFormState extends State<_AddInkForm> {
                 l10n.addInk,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<InventoryCategory>(
+                  segments: [
+                    ButtonSegment(
+                      value: InventoryCategory.ink,
+                      label: Text(l10n.inventoryCategoryInk),
+                    ),
+                    ButtonSegment(
+                      value: InventoryCategory.supply,
+                      label: Text(l10n.inventoryCategorySupply),
+                    ),
+                  ],
+                  selected: {_category},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (s) => setState(() => _category = s.first),
+                ),
+              ),
+              const SizedBox(height: 20),
               // Brand & Name
               Row(
                 children: [
@@ -341,7 +528,8 @@ class _AddInkFormState extends State<_AddInkForm> {
                       decoration: InputDecoration(
                         labelText: l10n.brand,
                       ),
-                      validator: (v) => v == null || v.isEmpty ? '*' : null,
+                      validator: (v) =>
+                          _isInk && (v == null || v.isEmpty) ? '*' : null,
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -365,21 +553,26 @@ class _AddInkFormState extends State<_AddInkForm> {
                     child: TextFormField(
                       controller: _lotController,
                       decoration: InputDecoration(
-                        labelText: l10n.lotNumber,
+                        labelText: _isInk
+                            ? l10n.lotNumber
+                            : '${l10n.lotNumber} (${l10n.photoOptional.toLowerCase()})',
                       ),
-                      validator: (v) => v == null || v.isEmpty ? '*' : null,
+                      validator: (v) =>
+                          _isInk && (v == null || v.isEmpty) ? '*' : null,
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    flex: 1,
-                    child: TextFormField(
-                      controller: _hexController,
-                      decoration: InputDecoration(
-                        labelText: l10n.hexColor,
+                  if (_isInk) ...[
+                    const SizedBox(width: 16),
+                    Expanded(
+                      flex: 1,
+                      child: TextFormField(
+                        controller: _hexController,
+                        decoration: InputDecoration(
+                          labelText: l10n.hexColor,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               const SizedBox(height: 16),
@@ -387,11 +580,41 @@ class _AddInkFormState extends State<_AddInkForm> {
               PickerField(
                 onTap: _pickDate,
                 icon: Icons.date_range,
-                placeholder: l10n.expirationDate,
+                placeholder: _isInk
+                    ? l10n.expirationDate
+                    : '${l10n.expirationDate} (${l10n.photoOptional.toLowerCase()})',
                 value: _selectedExpirationDate == null
                     ? null
                     : DateFormat.yMMMd(Localizations.localeOf(context).toString())
                         .format(_selectedExpirationDate!),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _quantityController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(labelText: l10n.inventoryQuantity),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _minQuantityController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(labelText: l10n.inventoryMinQuantity),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.inventoryStockHint,
+                style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 32),
               Row(

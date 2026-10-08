@@ -677,7 +677,7 @@ abstract class AppLocalizations {
   /// No description provided for @addInk.
   ///
   /// In en, this message translates to:
-  /// **'Add Ink'**
+  /// **'Add Item'**
   String get addInk;
 
   /// No description provided for @brand.
@@ -1919,7 +1919,7 @@ abstract class AppLocalizations {
   /// No description provided for @noInksInInventory.
   ///
   /// In en, this message translates to:
-  /// **'No inks found in inventory.'**
+  /// **'No items found in inventory.'**
   String get noInksInInventory;
 
   /// No description provided for @searchInventory.
@@ -2323,6 +2323,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Date'**
   String get appointmentDate;
+
+  /// No description provided for @inventoryCategoryInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink'**
+  String get inventoryCategoryInk;
+
+  /// No description provided for @inventoryCategorySupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply'**
+  String get inventoryCategorySupply;
+
+  /// No description provided for @inventoryFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get inventoryFilterAll;
+
+  /// No description provided for @inventoryFilterLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low ({count})'**
+  String inventoryFilterLow(int count);
+
+  /// No description provided for @inventoryQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get inventoryQuantity;
+
+  /// No description provided for @inventoryMinQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn at'**
+  String get inventoryMinQuantity;
+
+  /// No description provided for @inventoryStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get inventoryStock;
+
+  /// No description provided for @inventoryStockLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get inventoryStockLow;
+
+  /// No description provided for @inventoryStockOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get inventoryStockOut;
+
+  /// No description provided for @inventoryStockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank not to track the quantity'**
+  String get inventoryStockHint;
+
+  /// No description provided for @inventoryIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one'**
+  String get inventoryIncrease;
+
+  /// No description provided for @inventoryDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove one'**
+  String get inventoryDecrease;
 }
 
 class _AppLocalizationsDelegate

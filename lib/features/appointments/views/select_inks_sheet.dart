@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../data/models/appointment_model.dart';
+import '../../../data/models/inventory_model.dart';
 import '../../inventory/bloc/inventory_bloc.dart';
 import '../bloc/appointment_bloc.dart';
 import '../../../l10n/app_localizations.dart';
@@ -70,7 +71,10 @@ class _SelectInksSheetState extends State<SelectInksSheet> {
                 if (state is InventoryLoading) {
                   return const Center(child: CircularProgressIndicator());
                 } else if (state is InventoryLoaded) {
-                  final items = state.inventory;
+                  // Yalnız mürekkep: sarf malzemenin lot izlenebilirliği yok.
+                  final items = state.inventory
+                      .where((i) => i.category == InventoryCategory.ink)
+                      .toList();
                   if (items.isEmpty) {
                     return Center(child: Text(l10n.noInksInInventory, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.of(context).muted)));
                   }

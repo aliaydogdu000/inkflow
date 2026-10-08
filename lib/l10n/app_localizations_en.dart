@@ -313,7 +313,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventory => 'Inventory';
 
   @override
-  String get addInk => 'Add Ink';
+  String get addInk => 'Add Item';
 
   @override
   String get brand => 'Brand';
@@ -965,7 +965,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Warning: this ink\'s expiration date has passed (REACH). Make sure you really want to use it.';
 
   @override
-  String get noInksInInventory => 'No inks found in inventory.';
+  String get noInksInInventory => 'No items found in inventory.';
 
   @override
   String get searchInventory => 'Search inventory...';
@@ -1195,4 +1195,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appointmentDate => 'Date';
+
+  @override
+  String get inventoryCategoryInk => 'Ink';
+
+  @override
+  String get inventoryCategorySupply => 'Supply';
+
+  @override
+  String get inventoryFilterAll => 'All';
+
+  @override
+  String inventoryFilterLow(int count) {
+    return 'Low ($count)';
+  }
+
+  @override
+  String get inventoryQuantity => 'Quantity';
+
+  @override
+  String get inventoryMinQuantity => 'Warn at';
+
+  @override
+  String get inventoryStock => 'Stock';
+
+  @override
+  String get inventoryStockLow => 'Low';
+
+  @override
+  String get inventoryStockOut => 'Out';
+
+  @override
+  String get inventoryStockHint => 'Leave blank not to track the quantity';
+
+  @override
+  String get inventoryIncrease => 'Add one';
+
+  @override
+  String get inventoryDecrease => 'Remove one';
 }

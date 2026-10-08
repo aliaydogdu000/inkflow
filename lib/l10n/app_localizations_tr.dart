@@ -310,7 +310,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get inventory => 'Envanter';
 
   @override
-  String get addInk => 'Boya Ekle';
+  String get addInk => 'Ürün Ekle';
 
   @override
   String get brand => 'Marka';
@@ -965,7 +965,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Uyarı: bu mürekkebin son kullanma tarihi geçmiş (REACH). Kullanmak istediğinizden emin olun.';
 
   @override
-  String get noInksInInventory => 'Envanterde mürekkep bulunamadı.';
+  String get noInksInInventory => 'Envanterde ürün bulunamadı.';
 
   @override
   String get searchInventory => 'Envanterde ara...';
@@ -1194,4 +1194,42 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get appointmentDate => 'Tarih';
+
+  @override
+  String get inventoryCategoryInk => 'Mürekkep';
+
+  @override
+  String get inventoryCategorySupply => 'Sarf malzeme';
+
+  @override
+  String get inventoryFilterAll => 'Tümü';
+
+  @override
+  String inventoryFilterLow(int count) {
+    return 'Azalan ($count)';
+  }
+
+  @override
+  String get inventoryQuantity => 'Adet';
+
+  @override
+  String get inventoryMinQuantity => 'Uyarı adedi';
+
+  @override
+  String get inventoryStock => 'Stok';
+
+  @override
+  String get inventoryStockLow => 'Azaldı';
+
+  @override
+  String get inventoryStockOut => 'Tükendi';
+
+  @override
+  String get inventoryStockHint => 'Boş bırakılırsa adet takip edilmez';
+
+  @override
+  String get inventoryIncrease => 'Bir artır';
+
+  @override
+  String get inventoryDecrease => 'Bir azalt';
 }

@@ -305,7 +305,12 @@ ikinci liste. Sıra Ali'nin kararı.
    düzenle": ekleme formu dolu açılır; tarih, saat, sanatçı, müşteri,
    hizmet, süre, tutar, not. Çakışma uyarısı aynı; saat değişince
    hatırlatmalar DB'de sıfırlanır. DB değişikliği yok.
-2. [ ] **Stok adedi + minimum stok uyarısı** (Mia).
+2. [x] **Stok adedi + minimum stok uyarısı** (kod + dev DB; prod migration
+   bekliyor). Envantere kategori (mürekkep / sarf malzeme), adet ve uyarı
+   adedi; kartta −/+, "Azaldı"/"Tükendi", "Azalan (n)" filtresi. Sarf
+   malzemede lot/SKT isteğe bağlı; randevuya yalnız mürekkep bağlanır.
+   Migration: `20261009100000_inventory_stock.sql`. Sarf reçetesi
+   (randevu başına otomatik düşüm) yapılmadı.
 3. [ ] **CSV dışa aktarma** — ödemeler, giderler, hakediş (Mia).
 4. [ ] **Hakediş tipleri: sabit / prim / komisyon** (tattooappy).
 5. [ ] **Değişiklik talebi akışı** — sanatçı ister, sahip onaylar (tattooappy).
