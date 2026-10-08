@@ -5,6 +5,27 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-08 — Randevu süresi ve çakışma uyarısı
+
+Rakip iş sırasının dördüncü maddesi. Randevu formuna **Süre** seçici
+(30 dk – 8 sa, "Belirtilmedi" varsayılan): seçilen hizmetin süresi
+otomatik dolar, kullanıcı elle seçtiyse hizmet değişimi onu ezmez —
+fiyat alanıyla aynı kural. Takvim kartı başlangıcın altında bitiş saatini,
+detay "14:30–17:00 · 2 sa 30 dk" gösteriyor.
+
+Kaydetmeden önce aynı sanatçının o günkü randevularıyla çakışma kontrolü;
+varsa liste ve "Yine de kaydet" — engel değil, uyarı (üst üste kısa iş
+yazmak olağan). Süresi girilmemiş randevular 1 saat sayılır; iptal ve
+gelmedi saati boşaltır; sanatçısız randevu kimseyle çakışmaz. Kural
+modelde (`AppointmentModel.overlaps`), birim testli.
+
+DB: `20261008140000_appointment_duration.sql` (`duration_minutes`, 1–1440).
+Dev'e uygulandı (3. maddenin migration'ı da). **Prod'a uygulanmadan bu
+kodla build çıkmamalı:** süre seçilen randevu kaydı bilinmeyen sütun
+hatasıyla düşer.
+
+Testler: `appointment_overlap_test.dart` (8), form testine süre grubu (3).
+
 ## 2026-10-08 — 1 saat önce hatırlatma; hatırlatma saatindeki UTC hatası
 
 Rakip iş sırasının üçüncü maddesi. `send-appointment-reminders` artık

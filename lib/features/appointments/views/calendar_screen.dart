@@ -7,6 +7,7 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/services/analytics_service.dart';
+import '../../../core/utils/duration_format.dart';
 import '../../../core/widgets/section_label.dart';
 import '../../../data/models/service_model.dart';
 import '../../settings/bloc/service_bloc.dart';
@@ -713,8 +714,12 @@ class _AppointmentCard extends StatelessWidget {
         final colors = Theme.of(sheetContext).colorScheme;
         final appColors = AppColors.of(sheetContext);
         final textTheme = Theme.of(sheetContext).textTheme;
-        final timeStr = DateFormat.Hm(Localizations.localeOf(sheetContext).toString())
-            .format(appointment.appointmentDate);
+        final hm = DateFormat.Hm(Localizations.localeOf(sheetContext).toString());
+        final end = appointment.endDate;
+        final timeStr = end == null
+            ? hm.format(appointment.appointmentDate)
+            : '${hm.format(appointment.appointmentDate)}–${hm.format(end)}'
+                ' · ${formatDurationShort(appointment.durationMinutes!, l10n)}';
 
         return Container(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
@@ -826,13 +831,25 @@ class _AppointmentCard extends StatelessWidget {
           // Time Block
           Container(
             width: 56,
-            height: 40,
+            constraints: const BoxConstraints(minHeight: 40),
+            padding: const EdgeInsets.symmetric(vertical: 6),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: appColors.tile,
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: Text(timeStr, style: textTheme.titleSmall),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(timeStr, style: textTheme.titleSmall),
+                if (appointment.endDate != null)
+                  Text(
+                    DateFormat.Hm(Localizations.localeOf(context).toString())
+                        .format(appointment.endDate!),
+                    style: textTheme.bodySmall,
+                  ),
+              ],
+            ),
           ),
           const SizedBox(width: 12),
           // Info Block
@@ -1002,6 +1019,16 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
   /// gösteriyorsa kullanıcı dokunmamış demektir; başka hizmet seçilince
   /// güncellenebilir.
   String? _autofilledPrice;
+
+  /// Süre; hizmet seçimi doldurur, kullanıcı elle değiştirince
+  /// [_durationTouched] sonraki hizmet seçimlerinin onu ezmesini engeller.
+  int? _durationMinutes;
+  bool _durationTouched = false;
+
+  /// Seçicide sunulan süreler. Hizmetin süresi bunlardan biri değilse
+  /// listeye o da eklenir.
+  static const _durationChoices = [30, 60, 90, 120, 180, 240, 300, 360, 480];
+
   TimeOfDay? _selectedTime;
   Uint8List? _photoBytes;
 
@@ -1035,7 +1062,65 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
     }
   }
 
-  void _submit() {
+  /// Aynı sanatçının o gün yüklü randevularından [candidate] ile zaman
+  /// olarak çakışanlar. Takvim ayı yüklediği için seçili günün randevuları
+  /// elde var; ayrı bir sorgu gerekmiyor.
+  List<AppointmentModel> _conflictsFor(AppointmentModel candidate) {
+    final state = context.read<AppointmentBloc>().state;
+    if (state is! AppointmentLoaded) return const [];
+    return state.appointments
+        .where((a) =>
+            isSameDay(a.appointmentDate, candidate.appointmentDate) &&
+            candidate.overlaps(a))
+        .toList()
+      ..sort((a, b) => a.appointmentDate.compareTo(b.appointmentDate));
+  }
+
+  Future<bool> _confirmConflicts(List<AppointmentModel> conflicts) async {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toString();
+    String range(AppointmentModel a) {
+      final start = DateFormat.Hm(locale).format(a.appointmentDate);
+      final end = a.endDate;
+      return end == null ? start : '$start–${DateFormat.Hm(locale).format(end)}';
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.appointmentConflictTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.appointmentConflictBody),
+            const SizedBox(height: 12),
+            for (final a in conflicts)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  '${range(a)}  ${a.customer?.name ?? ''}'.trim(),
+                  style: Theme.of(dialogContext).textTheme.titleSmall,
+                ),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.appointmentConflictSaveAnyway),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
+
+  Future<void> _submit() async {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     if (_selectedCustomerId == null) {
@@ -1066,6 +1151,7 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
         appointmentDate: appointmentDateTime,
         notes: _notesController.text.trim(),
         serviceId: _selectedServiceId,
+        durationMinutes: _durationMinutes,
         // Virgüllü giriş Türkçe klavyenin varsayılanı; boş bırakılırsa null
         // kalır ("henüz konuşulmadı"), 0 yazmakla aynı şey değil.
         price: double.tryParse(
@@ -1073,6 +1159,12 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
         ),
         status: 'pending',
       );
+
+      // Uyarı, engel değil: aynı sanatçıya bilerek üst üste kısa iş
+      // yazmak olağan.
+      final conflicts = _conflictsFor(newAppointment);
+      if (conflicts.isNotEmpty && !await _confirmConflicts(conflicts)) return;
+      if (!mounted) return;
 
       context
           .read<AppointmentBloc>()
@@ -1177,6 +1269,37 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
               value: _selectedTime?.format(context),
             ),
             const SizedBox(height: 16),
+            DropdownButtonFormField<int?>(
+              // Keyed by the value so a service pick that fills the duration
+              // is reflected — initialValue is only read once otherwise.
+              key: ValueKey(_durationMinutes),
+              initialValue: _durationMinutes,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: l10n.appointmentDuration,
+                prefixIcon: const Icon(Icons.timelapse_outlined),
+              ),
+              items: [
+                DropdownMenuItem<int?>(
+                  value: null,
+                  child: Text(l10n.appointmentDurationNone),
+                ),
+                for (final m in {
+                  ..._durationChoices,
+                  if (_durationMinutes != null) _durationMinutes!,
+                }.toList()
+                  ..sort())
+                  DropdownMenuItem<int?>(
+                    value: m,
+                    child: Text(formatDurationShort(m, l10n)),
+                  ),
+              ],
+              onChanged: (value) => setState(() {
+                _durationMinutes = value;
+                _durationTouched = true;
+              }),
+            ),
+            const SizedBox(height: 16),
             // Tattoo photo (optional)
             PickerField(
               onTap: () async {
@@ -1252,6 +1375,10 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                                 : price.toStringAsFixed(2);
                         _priceController.text = next;
                         _autofilledPrice = next.isEmpty ? null : next;
+                      }
+                      // Süre de aynı kuralla: elle seçilmişse ezilmez.
+                      if (!_durationTouched && picked?.durationMinutes != null) {
+                        setState(() => _durationMinutes = picked!.durationMinutes);
                       }
                     },
                   ),

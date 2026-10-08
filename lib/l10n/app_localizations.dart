@@ -2149,6 +2149,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next month'**
   String get payoutsNextMonth;
+
+  /// No description provided for @appointmentDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get appointmentDuration;
+
+  /// No description provided for @appointmentDurationNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get appointmentDurationNone;
+
+  /// No description provided for @durationMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String durationMinutesShort(int minutes);
+
+  /// No description provided for @durationHoursShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String durationHoursShort(int hours);
+
+  /// No description provided for @durationHoursMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String durationHoursMinutesShort(int hours, int minutes);
+
+  /// No description provided for @appointmentConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time conflict'**
+  String get appointmentConflictTitle;
+
+  /// No description provided for @appointmentConflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This artist already has an appointment at this time:'**
+  String get appointmentConflictBody;
+
+  /// No description provided for @appointmentConflictSaveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get appointmentConflictSaveAnyway;
 }
 
 class _AppLocalizationsDelegate

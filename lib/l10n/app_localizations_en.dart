@@ -1092,4 +1092,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payoutsNextMonth => 'Next month';
+
+  @override
+  String get appointmentDuration => 'Duration';
+
+  @override
+  String get appointmentDurationNone => 'Not set';
+
+  @override
+  String durationMinutesShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHoursShort(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String durationHoursMinutesShort(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get appointmentConflictTitle => 'Time conflict';
+
+  @override
+  String get appointmentConflictBody =>
+      'This artist already has an appointment at this time:';
+
+  @override
+  String get appointmentConflictSaveAnyway => 'Save anyway';
 }

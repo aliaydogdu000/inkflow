@@ -415,5 +415,16 @@
   "payoutsDeleteConfirm": "Delete this payout?",
   "payoutsFootnote": "Earnings are calculated from collected payments at the commission rate in effect when each was taken. Outstanding covers all time.",
   "payoutsPreviousMonth": "Previous month",
-  "payoutsNextMonth": "Next month"
+  "payoutsNextMonth": "Next month",
+  "appointmentDuration": "Duration",
+  "appointmentDurationNone": "Not set",
+  "durationMinutesShort": "{minutes} min",
+  "@durationMinutesShort": {"placeholders": {"minutes": {"type": "int"}}},
+  "durationHoursShort": "{hours} h",
+  "@durationHoursShort": {"placeholders": {"hours": {"type": "int"}}},
+  "durationHoursMinutesShort": "{hours} h {minutes} min",
+  "@durationHoursMinutesShort": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "appointmentConflictTitle": "Time conflict",
+  "appointmentConflictBody": "This artist already has an appointment at this time:",
+  "appointmentConflictSaveAnyway": "Save anyway"
 }

@@ -390,5 +390,13 @@
   "payoutsDeleteConfirm": "Bu ödeme silinsin mi?",
   "payoutsFootnote": "Hakediş, tahsil edilen ödemelerden ödeme anındaki komisyon oranıyla hesaplanır. Bekleyen tutar tüm zamanları kapsar.",
   "payoutsPreviousMonth": "Önceki ay",
-  "payoutsNextMonth": "Sonraki ay"
+  "payoutsNextMonth": "Sonraki ay",
+  "appointmentDuration": "Süre",
+  "appointmentDurationNone": "Belirtilmedi",
+  "durationMinutesShort": "{minutes} dk",
+  "durationHoursShort": "{hours} sa",
+  "durationHoursMinutesShort": "{hours} sa {minutes} dk",
+  "appointmentConflictTitle": "Saat çakışıyor",
+  "appointmentConflictBody": "Bu sanatçının aynı saatte başka randevusu var:",
+  "appointmentConflictSaveAnyway": "Yine de kaydet"
 }

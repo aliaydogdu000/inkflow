@@ -21,6 +21,11 @@ class AppointmentModel extends Equatable {
   /// Katalogdaki hizmete bağ. Hizmet silinirse null olur; tutar zaten
   /// [price]'a kopyalandığı için geçmiş randevu bozulmaz.
   final String? serviceId;
+
+  /// Planlanan süre. Null = belirtilmedi; takvim bu durumda yalnız başlangıç
+  /// saatini gösterir, çakışma kontrolü [assumedDuration] kullanır.
+  final int? durationMinutes;
+
   /// Storage path of the single tattoo reference photo (tattoo-photos bucket).
   final String? photoPath;
   final DateTime? createdAt;
@@ -39,6 +44,7 @@ class AppointmentModel extends Equatable {
     this.notes,
     this.price,
     this.serviceId,
+    this.durationMinutes,
     this.photoPath,
     this.createdAt,
     this.customer,
@@ -78,6 +84,7 @@ class AppointmentModel extends Equatable {
       notes: json['notes'] as String?,
       price: (json['price'] as num?)?.toDouble(),
       serviceId: json['service_id'] as String?,
+      durationMinutes: json['duration_minutes'] as int?,
       photoPath: json['photo_path'] as String?,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
@@ -116,6 +123,33 @@ class AppointmentModel extends Equatable {
     return remaining > 0 ? remaining : 0;
   }
 
+  /// Süresi girilmemiş randevular çakışma kontrolünde bir saat sayılır:
+  /// süre bilinmediği için hiç çakışmıyor saymak, aynı saate ikinci
+  /// randevuyu sessizce yazdırırdı.
+  static const assumedDuration = Duration(hours: 1);
+
+  /// Bitiş saati. Süre girilmemişse null.
+  DateTime? get endDate => durationMinutes == null
+      ? null
+      : appointmentDate.add(Duration(minutes: durationMinutes!));
+
+  /// [other] ile aynı sanatçıda zaman olarak çakışıyor mu. İptal edilmiş ve
+  /// gelmemiş randevular saati boşaltmış sayılır; sanatçısı olmayan randevu
+  /// kimseyle çakışmaz.
+  bool overlaps(AppointmentModel other) {
+    if (artistId == null || artistId != other.artistId) return false;
+    if (id != null && id == other.id) return false;
+    const inactive = {'cancelled', 'no_show'};
+    if (inactive.contains(status) || inactive.contains(other.status)) {
+      return false;
+    }
+    final start = appointmentDate;
+    final end = endDate ?? start.add(assumedDuration);
+    final otherEnd =
+        other.endDate ?? other.appointmentDate.add(assumedDuration);
+    return start.isBefore(otherEnd) && other.appointmentDate.isBefore(end);
+  }
+
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{
       'customer_id': customerId,
@@ -128,6 +162,7 @@ class AppointmentModel extends Equatable {
     if (notes != null) data['notes'] = notes;
     if (price != null) data['price'] = price;
     if (serviceId != null) data['service_id'] = serviceId;
+    if (durationMinutes != null) data['duration_minutes'] = durationMinutes;
     if (photoPath != null) data['photo_path'] = photoPath;
     if (createdAt != null) data['created_at'] = createdAt!.toUtc().toIso8601String();
     return data;
@@ -143,6 +178,7 @@ class AppointmentModel extends Equatable {
     String? notes,
     double? price,
     String? serviceId,
+    int? durationMinutes,
     String? photoPath,
     DateTime? createdAt,
     CustomerModel? customer,
@@ -160,6 +196,7 @@ class AppointmentModel extends Equatable {
       notes: notes ?? this.notes,
       price: price ?? this.price,
       serviceId: serviceId ?? this.serviceId,
+      durationMinutes: durationMinutes ?? this.durationMinutes,
       photoPath: photoPath ?? this.photoPath,
       createdAt: createdAt ?? this.createdAt,
       customer: customer ?? this.customer,
@@ -180,6 +217,7 @@ class AppointmentModel extends Equatable {
         notes,
         price,
         serviceId,
+        durationMinutes,
         photoPath,
         createdAt,
         customer,

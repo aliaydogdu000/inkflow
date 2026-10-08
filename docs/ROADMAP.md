@@ -276,8 +276,12 @@ her madde bir öncekinin verisini kullanıyor.
    iki pencereye bakıyor (23–25 saat ve 30–90 dk), her birinin kendi
    damgası var; randevu saati değişince ikisi de sıfırlanıyor. Yan bulgu
    düzeltildi: e-postadaki saat UTC yazılıyordu (TR'de 3 saat erken).
-4. [ ] **Randevu süresi + çakışma uyarısı.** Süre alanı, takvimde blok
-   yüksekliği, aynı sanatçıya çakışan randevuda uyarı (engel değil).
+4. [x] **Randevu süresi + çakışma uyarısı** (kod + dev DB; **prod migration
+   bekliyor**). Formda süre seçici (hizmetin süresi otomatik dolar, elle
+   seçileni ezmez); kartta ve detayda bitiş saati; aynı sanatçının çakışan
+   randevusunda "Yine de kaydet" uyarısı. Süresi bilinmeyen randevu
+   çakışmada 1 saat sayılıyor. Açık: mevcut randevuyu düzenleme ekranı
+   olmadığı için süre sonradan değiştirilemiyor.
 5. [ ] **Gün sonu kapanışı.** Sayılan nakit / POS raporu / banka ile sistem
    toplamlarının karşılaştırılması ve kapanış kaydı; 1. maddenin üstüne
    kuruluyor.

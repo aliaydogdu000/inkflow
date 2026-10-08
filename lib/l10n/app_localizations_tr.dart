@@ -1091,4 +1091,35 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get payoutsNextMonth => 'Sonraki ay';
+
+  @override
+  String get appointmentDuration => 'Süre';
+
+  @override
+  String get appointmentDurationNone => 'Belirtilmedi';
+
+  @override
+  String durationMinutesShort(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String durationHoursShort(int hours) {
+    return '$hours sa';
+  }
+
+  @override
+  String durationHoursMinutesShort(int hours, int minutes) {
+    return '$hours sa $minutes dk';
+  }
+
+  @override
+  String get appointmentConflictTitle => 'Saat çakışıyor';
+
+  @override
+  String get appointmentConflictBody =>
+      'Bu sanatçının aynı saatte başka randevusu var:';
+
+  @override
+  String get appointmentConflictSaveAnyway => 'Yine de kaydet';
 }

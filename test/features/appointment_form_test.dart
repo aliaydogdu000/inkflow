@@ -70,7 +70,7 @@ class _FakeServiceRepository extends ServiceRepository {
   @override
   Future<List<ServiceModel>> fetchServices({bool activeOnly = false}) async =>
       const [
-        ServiceModel(id: 's1', name: 'Küçük dövme', price: 2500),
+        ServiceModel(id: 's1', name: 'Küçük dövme', price: 2500, durationMinutes: 90),
         // No default price: picking this one must leave the field alone.
         ServiceModel(id: 's2', name: 'Kol kaplama (sleeve)'),
       ];
@@ -185,5 +185,49 @@ void main() {
 
     expectNoOverflow(tester);
     expect(_priceText(tester), '');
+  });
+
+  group('duration', () {
+    final durationDropdown = find.byType(DropdownButtonFormField<int?>);
+
+    Future<void> pickDuration(WidgetTester tester, String label) async {
+      await tester.tap(durationDropdown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('starts unset', (tester) async {
+      await tester.pumpWidget(_wrap());
+      await tester.pumpAndSettle();
+      await _openForm(tester);
+
+      expect(durationDropdown, findsOneWidget);
+      expect(find.text('Belirtilmedi'), findsOneWidget);
+    });
+
+    testWidgets('picking a service fills its duration', (tester) async {
+      await tester.pumpWidget(_wrap());
+      await tester.pumpAndSettle();
+      await _openForm(tester);
+
+      await _pickService(tester, 'Küçük dövme');
+
+      expectNoOverflow(tester);
+      expect(find.text('1 sa 30 dk'), findsOneWidget);
+    });
+
+    testWidgets('a picked duration survives picking a service',
+        (tester) async {
+      await tester.pumpWidget(_wrap());
+      await tester.pumpAndSettle();
+      await _openForm(tester);
+
+      await pickDuration(tester, '3 sa');
+      await _pickService(tester, 'Küçük dövme');
+
+      expect(find.text('3 sa'), findsOneWidget);
+      expect(find.text('1 sa 30 dk'), findsNothing);
+    });
   });
 }
