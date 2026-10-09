@@ -24,6 +24,10 @@ class ArtistModel extends Equatable {
   /// table is owner-only.
   final double? monthlySalary;
 
+  /// Home branch: the default branch of a new appointment with this artist.
+  /// Null without branches. Owner-set through set_artist_location.
+  final String? locationId;
+
   final DateTime? createdAt;
 
   const ArtistModel({
@@ -37,6 +41,7 @@ class ArtistModel extends Equatable {
     this.workingHours = const {},
     this.commissionRate = 0,
     this.monthlySalary,
+    this.locationId,
     this.createdAt,
   });
 
@@ -78,6 +83,7 @@ class ArtistModel extends Equatable {
       workingHours: (json['working_hours'] as Map<String, dynamic>?) ?? const {},
       commissionRate: (json['commission_rate'] as num?)?.toDouble() ?? 0,
       monthlySalary: salaryFor(json['artist_salaries'] as List?, DateTime.now()),
+      locationId: json['location_id'] as String?,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : null,
@@ -115,6 +121,7 @@ class ArtistModel extends Equatable {
       workingHours: workingHours ?? this.workingHours,
       commissionRate: commissionRate,
       monthlySalary: monthlySalary,
+      locationId: locationId,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -131,6 +138,7 @@ class ArtistModel extends Equatable {
         workingHours,
         commissionRate,
         monthlySalary,
+        locationId,
         createdAt,
       ];
 }

@@ -52,6 +52,13 @@ class _FakePayoutRepository extends PayoutRepository {
     return List.of(earnings);
   }
 
+  List<LocationEarnings> byLocation = const [];
+
+  @override
+  Future<List<LocationEarnings>> fetchEarningsByLocation(
+          DateTime start, DateTime end) async =>
+      List.of(byLocation);
+
   @override
   Future<List<PayoutModel>> fetchPayouts(String artistId) async => [
         PayoutModel(
@@ -85,7 +92,7 @@ const _earnings = [
   ArtistEarnings(artistId: 'a2', collected: 0, earned: 0, paid: 500, balance: -500),
 ];
 
-Widget _wrap(_FakePayoutRepository payouts) {
+Widget _wrap(_FakePayoutRepository payouts, {String? locationId}) {
   return MultiRepositoryProvider(
     providers: [RepositoryProvider<PayoutRepository>.value(value: payouts)],
     child: MultiBlocProvider(
@@ -101,12 +108,38 @@ Widget _wrap(_FakePayoutRepository payouts) {
           ),
         ),
       ],
-      child: wrapWithApp(const Scaffold(body: PayoutsView())),
+      child: wrapWithApp(Scaffold(body: PayoutsView(locationId: locationId))),
     ),
   );
 }
 
 void main() {
+  testWidgets('with a branch selected, each card adds that branch\'s share',
+      (tester) async {
+    final repo = _FakePayoutRepository(_earnings)
+      ..byLocation = const [
+        LocationEarnings(artistId: 'a1', locationId: 'l1', collected: 4000, earned: 2400),
+        LocationEarnings(artistId: 'a1', locationId: 'l2', collected: 9000, earned: 5400),
+      ];
+    await tester.pumpWidget(_wrap(repo, locationId: 'l1'));
+    await tester.pumpAndSettle();
+    expectNoOverflow(tester);
+
+    expect(find.text('Bu şubede: tahsilat ₺4.000,00 · pay ₺2.400,00'), findsOneWidget);
+    // Nothing at this branch: zeros, not a missing line.
+    expect(find.text('Bu şubede: tahsilat ₺0,00 · pay ₺0,00'), findsOneWidget);
+  });
+
+  testWidgets('without a branch there is no branch line', (tester) async {
+    final repo = _FakePayoutRepository(_earnings)
+      ..byLocation = const [
+        LocationEarnings(artistId: 'a1', locationId: 'l1', collected: 4000, earned: 2400),
+      ];
+    await tester.pumpWidget(_wrap(repo));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bu şubede'), findsNothing);
+  });
+
   testWidgets('lists artists with earnings; hides an owner with none',
       (tester) async {
     await tester.pumpWidget(_wrap(_FakePayoutRepository(_earnings)));

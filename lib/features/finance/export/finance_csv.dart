@@ -53,13 +53,17 @@ class FinanceCsv {
   String _encode(List<List<Object?>> rows) =>
       bom + rows.map((r) => r.map(_cell).join(dialect.separator)).join('\r\n');
 
+  /// A branch column only when some row has a branch: a studio without
+  /// branches gets the same file as before.
   String payments(
     List<PaymentModel> payments,
-    Map<String, String> customerNames,
-  ) {
+    Map<String, String> customerNames, {
+    Map<String, String> locationNames = const {},
+  }) {
     final sorted = [...payments]
       ..sort((a, b) => (a.paymentDate ?? DateTime(0))
           .compareTo(b.paymentDate ?? DateTime(0)));
+    final withBranch = payments.any((p) => p.locationId != null);
     return _encode([
       [
         l10n.exportColumnDate,
@@ -68,6 +72,7 @@ class FinanceCsv {
         l10n.paymentType,
         l10n.paymentMethod,
         l10n.exportColumnProduct,
+        if (withBranch) l10n.locationLabel,
       ],
       for (final p in sorted)
         [
@@ -83,20 +88,27 @@ class FinanceCsv {
                   ? '${p.productName} ×${p.quantity}'
                   : p.productName!)
               : '',
+          if (withBranch) locationNames[p.locationId] ?? '',
         ],
     ]);
   }
 
-  String expenses(List<ExpenseModel> expenses) {
+  /// With branches, a branchless expense is labelled shared.
+  String expenses(
+    List<ExpenseModel> expenses, {
+    Map<String, String> locationNames = const {},
+  }) {
     final sorted = [...expenses]
       ..sort((a, b) => (a.expenseDate ?? DateTime(0))
           .compareTo(b.expenseDate ?? DateTime(0)));
+    final withBranch = expenses.any((e) => e.locationId != null);
     return _encode([
       [
         l10n.exportColumnDate,
         l10n.expenseCategory,
         l10n.amount,
         l10n.exportColumnDescription,
+        if (withBranch) l10n.locationLabel,
       ],
       for (final e in sorted)
         [
@@ -104,6 +116,10 @@ class FinanceCsv {
           e.category.localize(l10n),
           _amount(e.amount),
           e.description ?? '',
+          if (withBranch)
+            e.locationId == null
+                ? l10n.expenseLocationShared
+                : locationNames[e.locationId] ?? '',
         ],
     ]);
   }

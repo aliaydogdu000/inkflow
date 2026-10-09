@@ -576,5 +576,23 @@
   "locationInactive": "Inactive",
   "locationLabel": "Location",
   "locationAll": "All locations",
-  "locationNone": "Not set"
+  "locationNone": "Not set",
+  "expenseLocationShared": "Shared (all locations)",
+  "expensesSharedExcluded": "Shared expenses not included",
+  "reportsNetBranchBreakdown": "Location expenses {expenses} · shared expenses and payouts not included",
+  "dayClosingBranchesClosed": "{closed} of {total} locations closed today",
+  "@dayClosingBranchesClosed": {
+    "placeholders": {
+      "closed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dayClosingUnassigned": "{amount} taken today has no location and is not in any location's count.",
+  "staffHomeLocation": "Home location",
+  "payoutsAtLocation": "At this location: collected {collected} · share {earned}",
+  "expenseLocationSharedShort": "Shared"
 }

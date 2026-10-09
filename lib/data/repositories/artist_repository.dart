@@ -92,6 +92,14 @@ class ArtistRepository {
   /// Owner-only monthly fixed pay, from [fromMonth] (any day; the month is
   /// what counts) until changed again. Enforced server-side by
   /// set_artist_salary; 0 stops the fixed pay.
+  /// Owner-only, enforced by set_artist_location. Null clears it.
+  Future<void> setLocation(String id, String? locationId) async {
+    await _client.rpc('set_artist_location', params: {
+      'target_artist_id': id,
+      'target_location_id': locationId,
+    });
+  }
+
   Future<void> setSalary(String id, double amount, DateTime fromMonth) async {
     final m = DateTime(fromMonth.year, fromMonth.month);
     await _client.rpc('set_artist_salary', params: {

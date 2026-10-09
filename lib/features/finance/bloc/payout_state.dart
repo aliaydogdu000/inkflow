@@ -15,10 +15,17 @@ class PayoutRow extends Equatable {
   final ArtistModel artist;
   final ArtistEarnings earnings;
 
-  const PayoutRow({required this.artist, required this.earnings});
+  /// The month's takings split by branch (key null = no branch).
+  final Map<String?, LocationEarnings> byLocation;
+
+  const PayoutRow({
+    required this.artist,
+    required this.earnings,
+    this.byLocation = const {},
+  });
 
   @override
-  List<Object?> get props => [artist, earnings];
+  List<Object?> get props => [artist, earnings, byLocation];
 }
 
 class PayoutLoaded extends PayoutState {

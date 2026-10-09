@@ -5,6 +5,36 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Çoklu şube v2
+
+v1'in açığı. Kararlar (Ali): şube Net'inde ortak giderler hariç; gün sonu
+her şubenin kendi kapanışı; hakediş stüdyo geneli, şube kırılımı bilgi
+olarak.
+
+- **Giderler:** gider formunda şube ("Ortak (tüm şubeler)" ya da bir
+  şube); listede şube adı. Kasa'da şube seçiliyken yalnız o şubenin
+  giderleri ("Ortak giderler hariç").
+- **Net:** şube seçiliyken artık gizli değil: şube cirosu − o şubenin
+  giderleri; kartta "ortak giderler ve hakediş hariç".
+- **Gün sonu:** günde şube başına bir kapanış (`unique nulls not
+  distinct (studio_id, closing_date, location_id)`, şubesiz stüdyoda
+  günde tek kapanış aynen). Sayım formunda şube seçici; beklenen tutar o
+  şubenin ödemeleri; şubesiz tahsilat varsa uyarı. "Tüm şubeler"de kart
+  "Bugün 1/2 şube kapandı" der ve açık kalan şubeyi açar. Geçmişte şube
+  adı; eski (şubesiz) kapanışlar aynen açılır.
+- **Hakediş:** ekran stüdyo geneli; şube seçiliyken her kartta "Bu
+  şubede: tahsilat · pay" (`artist_earnings_by_location`, komisyon
+  hesabı `artist_earnings` ile aynı; sabit maaş bölünmez).
+- **Ana şube:** Personel → sanatçı → "Ana şube" (yalnız sahip,
+  `set_artist_location`); kartta şube adı. Yeni randevuda sanatçı
+  seçilince şube onun ana şubesi olur (elle şube seçildiyse ya da takvim
+  bir şubeye süzülmüşse değişmez).
+- **CSV:** bir satırda şube varsa ödemelere ve giderlere "Şube" sütunu
+  (şubesiz gider "Ortak"); şubesiz stüdyonun dosyası aynı.
+
+DB: `20261009180000_locations_v2.sql`, yalnız dev'e uygulandı. Testler:
+gün sonu (2), hakediş (2), Net (1), CSV (1); 192 test geçiyor.
+
 ## 2026-10-09 — Değişiklik talebinde anlık bildirim
 
 Değişiklik talebi akışının açığı: sahip talebi ancak Talepler'i açınca

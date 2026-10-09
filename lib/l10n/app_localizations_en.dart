@@ -1572,4 +1572,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationNone => 'Not set';
+
+  @override
+  String get expenseLocationShared => 'Shared (all locations)';
+
+  @override
+  String get expensesSharedExcluded => 'Shared expenses not included';
+
+  @override
+  String reportsNetBranchBreakdown(Object expenses) {
+    return 'Location expenses $expenses · shared expenses and payouts not included';
+  }
+
+  @override
+  String dayClosingBranchesClosed(int closed, int total) {
+    return '$closed of $total locations closed today';
+  }
+
+  @override
+  String dayClosingUnassigned(Object amount) {
+    return '$amount taken today has no location and is not in any location\'s count.';
+  }
+
+  @override
+  String get staffHomeLocation => 'Home location';
+
+  @override
+  String payoutsAtLocation(Object collected, Object earned) {
+    return 'At this location: collected $collected · share $earned';
+  }
+
+  @override
+  String get expenseLocationSharedShort => 'Shared';
 }

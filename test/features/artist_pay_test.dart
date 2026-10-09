@@ -101,6 +101,7 @@ void main() {
 
     Widget wrap(_Artists repo) => MultiBlocProvider(
           providers: [
+            locationProvider(),
             BlocProvider(create: (_) => StudioBloc(repository: _Studio())..add(LoadStudio())),
             BlocProvider(
               create: (_) => StaffBloc(repository: repo)..add(const LoadArtists()),

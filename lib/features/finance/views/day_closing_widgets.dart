@@ -10,6 +10,7 @@ import '../../../data/models/day_closing_model.dart';
 import '../../../data/models/payment_model.dart';
 import '../../../data/repositories/payment_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../settings/bloc/location_cubit.dart';
 import '../bloc/day_closing_bloc.dart';
 
 DateTime _dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -30,10 +31,21 @@ String _signed(NumberFormat formatter, double value) {
 
 /// One-line card on the Payments tab: whether today is closed, and the way
 /// into closing it or reading past closings.
+///
+/// With branches every branch closes its own till: [locationId] is the
+/// Finance branch filter; with none selected the card counts how many
+/// branches have closed today.
 class DayClosingCard extends StatefulWidget {
   final NumberFormat formatter;
+  final LocationState locations;
+  final String? locationId;
 
-  const DayClosingCard({super.key, required this.formatter});
+  const DayClosingCard({
+    super.key,
+    required this.formatter,
+    this.locations = const LocationState(),
+    this.locationId,
+  });
 
   @override
   State<DayClosingCard> createState() => _DayClosingCardState();
@@ -52,30 +64,58 @@ class _DayClosingCardState extends State<DayClosingCard> {
     final appColors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
 
+    final locations = widget.locations;
+    final multi = locations.isMultiLocation;
+    final locationId = multi ? widget.locationId : null;
+    // All branches at once: closed only when every branch is.
+    final perBranch = multi && locationId == null;
+
     return BlocBuilder<DayClosingBloc, DayClosingState>(
       builder: (context, state) {
-        final today = state is DayClosingLoaded
-            ? state.forDay(DateTime.now())
-            : null;
+        final now = DateTime.now();
+        final loaded = state is DayClosingLoaded ? state : null;
+        final closedBranches = !perBranch || loaded == null
+            ? const <String>[]
+            : [
+                for (final l in locations.active)
+                  if (loaded.forDay(now, locationId: l.id) != null) l.id!,
+              ];
+        final today = perBranch
+            ? null
+            : loaded?.forDay(now, locationId: locationId);
+        final allClosed =
+            perBranch && closedBranches.length == locations.active.length;
         final status = state is DayClosingError
             ? state.message
-            : today == null
-                ? l10n.dayClosingOpenToday
-                : l10n.dayClosingClosedToday(
-                    _signed(widget.formatter, today.totalDifference));
+            : perBranch
+                ? l10n.dayClosingBranchesClosed(
+                    closedBranches.length, locations.active.length)
+                : today == null
+                    ? l10n.dayClosingOpenToday
+                    : l10n.dayClosingClosedToday(
+                        _signed(widget.formatter, today.totalDifference));
+        final closed = today != null || allClosed;
+        // The close button opens the first branch still open.
+        final String? closeFor = perBranch
+            ? locations.active
+                .map((l) => l.id)
+                .firstWhere((id) => !closedBranches.contains(id),
+                    orElse: () => locations.active.first.id)
+            : locationId;
 
         return Card(
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () => showDayClosingHistory(context, widget.formatter),
+            onTap: () => showDayClosingHistory(context, widget.formatter,
+                locations: locations),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
               child: Row(
                 children: [
                   Icon(
-                    today == null ? Icons.lock_open_outlined : Icons.lock_outline,
+                    closed ? Icons.lock_outline : Icons.lock_open_outlined,
                     size: 20,
-                    color: today == null ? appColors.muted : appColors.success,
+                    color: closed ? appColors.success : appColors.muted,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -98,8 +138,9 @@ class _DayClosingCardState extends State<DayClosingCard> {
                   ),
                   const SizedBox(width: 8),
                   OutlinedButton(
-                    onPressed: () =>
-                        showCloseDaySheet(context, DateTime.now(), widget.formatter),
+                    onPressed: () => showCloseDaySheet(
+                        context, DateTime.now(), widget.formatter,
+                        locations: locations, locationId: closeFor),
                     child: Text(l10n.dayClosingClose),
                   ),
                 ],
@@ -117,8 +158,13 @@ class _DayClosingCardState extends State<DayClosingCard> {
 Future<void> showCloseDaySheet(
   BuildContext context,
   DateTime day,
-  NumberFormat formatter,
-) {
+  NumberFormat formatter, {
+  LocationState locations = const LocationState(),
+  String? locationId,
+  // From the history: [locationId] is that closing's, null included (a
+  // whole-studio closing from before branches), not a default to fill in.
+  bool exactLocation = false,
+}) {
   final bloc = context.read<DayClosingBloc>();
   final payments = context.read<PaymentRepository>();
   return showModalBottomSheet<void>(
@@ -131,12 +177,19 @@ Future<void> showCloseDaySheet(
         initialDay: _dayOnly(day),
         payments: payments,
         formatter: formatter,
+        locations: locations,
+        initialLocationId: locationId,
+        exactLocation: exactLocation,
       ),
     ),
   );
 }
 
-Future<void> showDayClosingHistory(BuildContext context, NumberFormat formatter) {
+Future<void> showDayClosingHistory(
+  BuildContext context,
+  NumberFormat formatter, {
+  LocationState locations = const LocationState(),
+}) {
   final bloc = context.read<DayClosingBloc>();
   final payments = context.read<PaymentRepository>();
   return showModalBottomSheet<void>(
@@ -146,7 +199,7 @@ Future<void> showDayClosingHistory(BuildContext context, NumberFormat formatter)
       providers: [RepositoryProvider<PaymentRepository>.value(value: payments)],
       child: BlocProvider.value(
         value: bloc,
-        child: _ClosingHistorySheet(formatter: formatter),
+        child: _ClosingHistorySheet(formatter: formatter, locations: locations),
       ),
     ),
   );
@@ -156,11 +209,17 @@ class _CloseDaySheet extends StatefulWidget {
   final DateTime initialDay;
   final PaymentRepository payments;
   final NumberFormat formatter;
+  final LocationState locations;
+  final String? initialLocationId;
+  final bool exactLocation;
 
   const _CloseDaySheet({
     required this.initialDay,
     required this.payments,
     required this.formatter,
+    required this.locations,
+    this.initialLocationId,
+    this.exactLocation = false,
   });
 
   @override
@@ -170,6 +229,13 @@ class _CloseDaySheet extends StatefulWidget {
 class _CloseDaySheetState extends State<_CloseDaySheet> {
   late DateTime _day;
   late Future<List<PaymentModel>> _paymentsFuture;
+
+  /// Branch being closed; null without branches (the whole studio). An old
+  /// whole-studio closing opened from the history keeps null.
+  late String? _locationId =
+      widget.locations.isMultiLocation && !widget.exactLocation
+          ? widget.initialLocationId ?? widget.locations.active.first.id
+          : widget.initialLocationId;
   final _counted = {
     for (final m in PaymentMethod.values) m: TextEditingController(),
   };
@@ -225,6 +291,7 @@ class _CloseDaySheetState extends State<_CloseDaySheet> {
           expected: expected,
           counted: counted,
           note: _note.text.trim(),
+          locationId: _locationId,
         )));
     Navigator.of(context).pop();
   }
@@ -263,8 +330,12 @@ class _CloseDaySheetState extends State<_CloseDaySheet> {
     final formatter = widget.formatter;
 
     final blocState = context.watch<DayClosingBloc>().state;
-    final existing =
-        blocState is DayClosingLoaded ? blocState.forDay(_day) : null;
+    final existing = blocState is DayClosingLoaded
+        ? blocState.forDay(_day, locationId: _locationId)
+        : null;
+    final locations = widget.locations;
+    final showBranch = locations.isMultiLocation &&
+        (_locationId == null || locations.active.any((l) => l.id == _locationId));
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
@@ -295,6 +366,26 @@ class _CloseDaySheetState extends State<_CloseDaySheet> {
                   label: Text(DateFormat.yMMMMEEEEd(locale).format(_day)),
                 ),
               ),
+              if (showBranch && _locationId != null) ...[
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: _locationId,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: l10n.locationLabel),
+                  items: [
+                    for (final l in locations.active)
+                      DropdownMenuItem(value: l.id, child: Text(l.name)),
+                  ],
+                  onChanged: (v) => setState(() => _locationId = v),
+                ),
+              ] else if (_locationId != null) ...[
+                // A deactivated branch's closing, opened from the history.
+                Text(
+                  locations.nameOf(_locationId) ?? '',
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyMedium,
+                ),
+              ],
               const SizedBox(height: 12),
               if (existing != null)
                 _ExistingClosing(
@@ -318,10 +409,20 @@ class _CloseDaySheetState extends State<_CloseDaySheet> {
                         child: Center(child: CircularProgressIndicator()),
                       );
                     }
-                    final expected =
-                        DayClosingModel.totalsByMethod(snapshot.data!);
+                    final all = snapshot.data!;
+                    // A branch's till holds that branch's takings only.
+                    final mine = _locationId == null
+                        ? all
+                        : all.where((p) => p.locationId == _locationId).toList();
+                    final expected = DayClosingModel.totalsByMethod(mine);
+                    final unassigned = _locationId == null
+                        ? 0.0
+                        : all
+                            .where((p) => p.locationId == null)
+                            .fold<double>(0, (s, p) => s + p.amount);
                     return _CountForm(
                       expected: expected,
+                      unassigned: unassigned,
                       counted: _counted,
                       note: _note,
                       formatter: formatter,
@@ -341,6 +442,9 @@ class _CloseDaySheetState extends State<_CloseDaySheet> {
 
 class _CountForm extends StatelessWidget {
   final Map<PaymentMethod, double> expected;
+
+  /// That day's takings with no branch, which no branch's count includes.
+  final double unassigned;
   final Map<PaymentMethod, TextEditingController> counted;
   final TextEditingController note;
   final NumberFormat formatter;
@@ -350,6 +454,7 @@ class _CountForm extends StatelessWidget {
 
   const _CountForm({
     required this.expected,
+    this.unassigned = 0,
     required this.counted,
     required this.note,
     required this.formatter,
@@ -379,6 +484,13 @@ class _CountForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (unassigned > 0) ...[
+          Text(
+            l10n.dayClosingUnassigned(formatter.format(unassigned)),
+            style: textTheme.bodySmall?.copyWith(color: appColors.warning),
+          ),
+          const SizedBox(height: 12),
+        ],
         for (final m in PaymentMethod.values) ...[
           Row(
             children: [
@@ -539,8 +651,12 @@ class ClosingBreakdown extends StatelessWidget {
 
 class _ClosingHistorySheet extends StatelessWidget {
   final NumberFormat formatter;
+  final LocationState locations;
 
-  const _ClosingHistorySheet({required this.formatter});
+  const _ClosingHistorySheet({
+    required this.formatter,
+    this.locations = const LocationState(),
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -588,9 +704,13 @@ class _ClosingHistorySheet extends StatelessWidget {
                             Divider(height: 1, color: appColors.line),
                         itemBuilder: (context, i) {
                           final c = closings[i];
+                          final branch = locations.nameOf(c.locationId);
                           return InkWell(
-                            onTap: () =>
-                                showCloseDaySheet(context, c.closingDate, formatter),
+                            onTap: () => showCloseDaySheet(
+                                context, c.closingDate, formatter,
+                                locations: locations,
+                                locationId: c.locationId,
+                                exactLocation: true),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               child: Column(
@@ -600,7 +720,12 @@ class _ClosingHistorySheet extends StatelessWidget {
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          DateFormat.yMMMEd(locale).format(c.closingDate),
+                                          [
+                                            DateFormat.yMMMEd(locale).format(c.closingDate),
+                                            if (branch != null) branch,
+                                          ].join(' · '),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: textTheme.titleSmall,
                                         ),
                                       ),

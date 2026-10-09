@@ -141,6 +141,7 @@ void main() {
       ],
       child: MultiBlocProvider(
         providers: [
+          locationProvider(),
           BlocProvider(lazy: false, create: (_) => StudioBloc(repository: _Studio())..add(LoadStudio())),
           BlocProvider(lazy: false, create: (_) => StaffBloc(repository: _Artists())..add(const LoadArtists())),
         ],
@@ -160,6 +161,7 @@ void main() {
     ]);
     await tester.pumpWidget(MultiBlocProvider(
       providers: [
+        locationProvider(),
         BlocProvider(create: (_) => StudioBloc(repository: _Studio())..add(LoadStudio())),
         BlocProvider(create: (_) => PaymentBloc(paymentRepository: repo)),
         BlocProvider(create: (_) => DayClosingBloc(repository: _Closings())),

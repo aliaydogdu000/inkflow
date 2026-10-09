@@ -26,6 +26,7 @@ class StaffBloc extends Bloc<StaffEvent, StaffState> {
     on<UpdateWorkingHours>(_onUpdateWorkingHours);
     on<UpdateArtistRole>(_onUpdateArtistRole);
     on<UpdateArtistPay>(_onUpdateArtistPay);
+    on<UpdateArtistLocation>(_onUpdateArtistLocation);
     on<RemoveArtist>(_onRemoveArtist);
   }
 
@@ -132,6 +133,22 @@ class StaffBloc extends Bloc<StaffEvent, StaffState> {
         // From this month, full month (decision 2026-10-09).
         await _repository.setSalary(event.id, event.salary, DateTime.now());
       }
+      _allArtists = await _repository.fetchArtists();
+      emit(_loadedState());
+    } catch (e) {
+      emit(StaffError(e.toString()));
+      if (currentState is StaffLoaded) emit(currentState);
+    }
+  }
+
+  Future<void> _onUpdateArtistLocation(
+    UpdateArtistLocation event,
+    Emitter<StaffState> emit,
+  ) async {
+    final currentState = state;
+    emit(const StaffLoading());
+    try {
+      await _repository.setLocation(event.id, event.locationId);
       _allArtists = await _repository.fetchArtists();
       emit(_loadedState());
     } catch (e) {

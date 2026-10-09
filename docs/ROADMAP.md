@@ -353,8 +353,11 @@ ikinci liste. Sıra Ali'nin kararı.
    filtresi, kartta şube adı, ürün satışında şube; ödeme şubesi randevudan
    tetikleyiciyle gelir; Kasa'da şube seçici Özet ve Ödemeler'i süzer
    (şube seçiliyken Net gizli). Tek şubeli stüdyoda hiçbir şey değişmez.
-   **Açık:** hakediş, giderler, gün sonu ve CSV şube bazında değil;
-   personele ana şube yok. Migration: `20261009160000_locations.sql`.
+   Migration: `20261009160000_locations.sql`.
+   **v2:** giderler şubeye yazılır (şube Net'i = şube cirosu − şube
+   giderleri; ortaklar ve hakediş hariç), gün sonu şube başına, hakediş
+   kartında şube kırılımı, personele ana şube (randevuda varsayılan),
+   CSV'de şube sütunu. Migration: `20261009180000_locations_v2.sql`.
 
 Karar bekleyen, listede olmayan: **SMS hatırlatma** (mesaj başı maliyet,
 onaylı gönderici adı + İYS; maliyetin planlara nasıl yansıyacağı).

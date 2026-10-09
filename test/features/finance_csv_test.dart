@@ -91,4 +91,35 @@ void main() {
       'Selin Koç;20;10000,00;5000,00;7000,00;2000,00;5000,00',
     ]);
   });
+
+  test('a branch column only once a row has a branch', () {
+    final names = {'l1': 'Kadıköy'};
+    final csv = FinanceCsv(tr, CsvDialect.turkish);
+
+    final plain = lines(csv.payments(
+        [PaymentModel(amount: 100, paymentDate: DateTime(2026, 10, 1))], const {},
+        locationNames: names));
+    expect(plain.first.split(';'), isNot(contains('Şube')));
+
+    final payments = lines(csv.payments([
+      PaymentModel(amount: 100, paymentDate: DateTime(2026, 10, 1), locationId: 'l1'),
+      PaymentModel(amount: 50, paymentDate: DateTime(2026, 10, 2)),
+    ], const {}, locationNames: names));
+    expect(payments.first.split(';').last, 'Şube');
+    expect(payments[1].split(';').last, 'Kadıköy');
+    expect(payments[2].split(';').last, '');
+
+    final expenses = lines(csv.expenses([
+      ExpenseModel(
+          category: ExpenseCategory.rent,
+          amount: 3000,
+          expenseDate: DateTime(2026, 10, 1),
+          locationId: 'l1'),
+      ExpenseModel(
+          category: ExpenseCategory.rent, amount: 900, expenseDate: DateTime(2026, 10, 2)),
+    ], locationNames: names));
+    expect(expenses[1].split(';').last, 'Kadıköy');
+    // No branch on an expense means shared, and the file says so.
+    expect(expenses[2].split(';').last, 'Ortak (tüm şubeler)');
+  });
 }

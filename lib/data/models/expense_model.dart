@@ -11,6 +11,9 @@ class ExpenseModel extends Equatable {
   final DateTime? expenseDate;
   final DateTime? createdAt;
 
+  /// Branch the expense belongs to; null = shared by the whole studio.
+  final String? locationId;
+
   const ExpenseModel({
     this.id,
     this.studioId,
@@ -19,6 +22,7 @@ class ExpenseModel extends Equatable {
     this.description,
     this.expenseDate,
     this.createdAt,
+    this.locationId,
   });
 
   factory ExpenseModel.fromJson(Map<String, dynamic> json) {
@@ -34,6 +38,7 @@ class ExpenseModel extends Equatable {
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : null,
+      locationId: json['location_id'] as String?,
     );
   }
 
@@ -46,9 +51,10 @@ class ExpenseModel extends Equatable {
           'description': description!.trim(),
         if (expenseDate != null)
           'expense_date': expenseDate!.toUtc().toIso8601String(),
+        if (locationId != null) 'location_id': locationId,
       };
 
   @override
   List<Object?> get props =>
-      [id, studioId, category, amount, description, expenseDate, createdAt];
+      [id, studioId, category, amount, description, expenseDate, createdAt, locationId];
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inkflow/core/theme/app_theme.dart';
@@ -6,6 +7,7 @@ import 'package:inkflow/data/models/change_request_model.dart';
 import 'package:inkflow/data/repositories/change_request_repository.dart';
 import 'package:inkflow/data/models/location_model.dart';
 import 'package:inkflow/data/repositories/location_repository.dart';
+import 'package:inkflow/features/settings/bloc/location_cubit.dart';
 import 'package:inkflow/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -125,3 +127,12 @@ class FakeLocationRepository extends LocationRepository {
     if (i >= 0) locations[i] = location;
   }
 }
+
+/// A loaded LocationCubit for screens that read branches. No branches by
+/// default: the single-location studio, where no branch UI appears.
+BlocProvider<LocationCubit> locationProvider([List<LocationModel>? locations]) =>
+    BlocProvider(
+      lazy: false,
+      create: (_) =>
+          LocationCubit(repository: FakeLocationRepository(locations))..load(),
+    );

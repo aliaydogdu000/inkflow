@@ -21,6 +21,10 @@ class DayClosingModel extends Equatable {
   final String? note;
   final DateTime? createdAt;
 
+  /// Branch whose till was counted; null = the whole studio (a studio
+  /// without branches, or a closing from before branches existed).
+  final String? locationId;
+
   const DayClosingModel({
     this.id,
     required this.closingDate,
@@ -28,6 +32,7 @@ class DayClosingModel extends Equatable {
     this.counted = const {},
     this.note,
     this.createdAt,
+    this.locationId,
   });
 
   static const _columns = {
@@ -77,6 +82,7 @@ class DayClosingModel extends Equatable {
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String).toLocal()
           : null,
+      locationId: json['location_id'] as String?,
     );
   }
 
@@ -90,9 +96,10 @@ class DayClosingModel extends Equatable {
         'counted_${e.value}': counted[e.key],
       },
       if (note != null && note!.isNotEmpty) 'note': note,
+      if (locationId != null) 'location_id': locationId,
     };
   }
 
   @override
-  List<Object?> get props => [id, closingDate, expected, counted, note, createdAt];
+  List<Object?> get props => [id, closingDate, expected, counted, note, createdAt, locationId];
 }

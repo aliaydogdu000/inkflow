@@ -8,11 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:inkflow/core/enums/payment_method.dart';
 import 'package:inkflow/data/models/day_closing_model.dart';
+import 'package:inkflow/data/models/location_model.dart';
 import 'package:inkflow/data/models/payment_model.dart';
 import 'package:inkflow/data/repositories/day_closing_repository.dart';
 import 'package:inkflow/data/repositories/payment_repository.dart';
 import 'package:inkflow/features/finance/bloc/day_closing_bloc.dart';
 import 'package:inkflow/features/finance/views/day_closing_widgets.dart';
+import 'package:inkflow/features/settings/bloc/location_cubit.dart';
 
 import '../helpers/test_harness.dart';
 
@@ -28,6 +30,20 @@ class _Payments extends PaymentRepository {
         PaymentModel(amount: 1500, paymentMethod: 'credit_card', paymentDate: _today),
         // No method: nothing to count it against, so it is left out.
         PaymentModel(amount: 999, paymentDate: _today),
+      ];
+}
+
+/// The same day across two branches, plus one payment with no branch.
+class _BranchPayments extends PaymentRepository {
+  _BranchPayments() : super(client: stubSupabaseClient());
+
+  @override
+  Future<List<PaymentModel>> fetchPayments(DateTime start, DateTime end) async => [
+        PaymentModel(
+            amount: 3000, paymentMethod: 'cash', paymentDate: _today, locationId: 'l1'),
+        PaymentModel(
+            amount: 800, paymentMethod: 'cash', paymentDate: _today, locationId: 'l2'),
+        PaymentModel(amount: 250, paymentMethod: 'cash', paymentDate: _today),
       ];
 }
 
@@ -51,16 +67,32 @@ class _Closings extends DayClosingRepository {
 
 final _formatter = NumberFormat.currency(locale: 'tr_TR', symbol: '₺');
 
-Widget _wrap(_Closings closings) {
+const _branches = LocationState(all: [
+  LocationModel(id: 'l1', name: 'Kadıköy'),
+  LocationModel(id: 'l2', name: 'Beşiktaş'),
+]);
+
+Widget _wrap(
+  _Closings closings, {
+  LocationState locations = const LocationState(),
+  String? locationId,
+}) {
   return MultiRepositoryProvider(
-    providers: [RepositoryProvider<PaymentRepository>(create: (_) => _Payments())],
+    providers: [
+      RepositoryProvider<PaymentRepository>(
+          create: (_) => locations.isMultiLocation ? _BranchPayments() : _Payments()),
+    ],
     child: BlocProvider(
       create: (_) => DayClosingBloc(repository: closings),
       child: wrapWithApp(
         Scaffold(
           body: Padding(
             padding: const EdgeInsets.all(16),
-            child: DayClosingCard(formatter: _formatter),
+            child: DayClosingCard(
+              formatter: _formatter,
+              locations: locations,
+              locationId: locationId,
+            ),
           ),
         ),
       ),
@@ -191,6 +223,54 @@ void main() {
       await tester.pumpAndSettle();
       expectNoOverflow(tester);
       expect(find.textContaining('-₺100,00'), findsWidgets);
+    });
+
+    testWidgets('a branch closes its own till', (tester) async {
+      final closings = _Closings();
+      await tester.pumpWidget(_wrap(closings, locations: _branches, locationId: 'l2'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bugün henüz kapatılmadı'), findsOneWidget);
+
+      await tester.tap(find.text('Günü kapat'));
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+
+      // Beşiktaş's cash only; the branchless 250 is pointed out, not counted.
+      expect(find.text('Kayıtlı: ₺800,00'), findsOneWidget);
+      expect(find.textContaining('₺250,00'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).at(0), '800');
+      await tester.pumpAndSettle();
+      // The branch field and the hint push the button below the fold.
+      await tester.ensureVisible(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+
+      final saved = closings.added.single;
+      expect(saved.locationId, 'l2');
+      expect(saved.expectedFor(PaymentMethod.cash), 800);
+      expect(saved.toJson()['location_id'], 'l2');
+    });
+
+    testWidgets('all branches: the card counts closed branches', (tester) async {
+      final closings = _Closings([
+        DayClosingModel(
+          id: 'c1',
+          closingDate: DateTime(_today.year, _today.month, _today.day),
+          expected: const {PaymentMethod.cash: 3000},
+          locationId: 'l1',
+        ),
+      ]);
+      await tester.pumpWidget(_wrap(closings, locations: _branches));
+      await tester.pumpAndSettle();
+      expect(find.text('Bugün 1/2 şube kapandı'), findsOneWidget);
+
+      // The close button goes to the branch still open.
+      await tester.tap(find.text('Günü kapat'));
+      await tester.pumpAndSettle();
+      expect(find.text('Beşiktaş'), findsOneWidget);
+      expect(find.text('Kayıtlı: ₺800,00'), findsOneWidget);
     });
 
     testWidgets('renders on a narrow phone', (tester) async {

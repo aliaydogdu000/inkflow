@@ -1571,4 +1571,36 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get locationNone => 'Belirtilmedi';
+
+  @override
+  String get expenseLocationShared => 'Ortak (tüm şubeler)';
+
+  @override
+  String get expensesSharedExcluded => 'Ortak giderler hariç';
+
+  @override
+  String reportsNetBranchBreakdown(Object expenses) {
+    return 'Şube giderleri $expenses · ortak giderler ve hakediş hariç';
+  }
+
+  @override
+  String dayClosingBranchesClosed(int closed, int total) {
+    return 'Bugün $closed/$total şube kapandı';
+  }
+
+  @override
+  String dayClosingUnassigned(Object amount) {
+    return 'Bugünkü $amount tahsilatın şubesi yok; hiçbir şubenin sayımına girmez.';
+  }
+
+  @override
+  String get staffHomeLocation => 'Ana şube';
+
+  @override
+  String payoutsAtLocation(Object collected, Object earned) {
+    return 'Bu şubede: tahsilat $collected · pay $earned';
+  }
+
+  @override
+  String get expenseLocationSharedShort => 'Ortak';
 }

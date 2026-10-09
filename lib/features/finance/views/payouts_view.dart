@@ -18,7 +18,11 @@ import '../bloc/payout_bloc.dart';
 /// Hakediş: what each artist earned from the month's takings, what they have
 /// been paid, and what the studio still owes them.
 class PayoutsView extends StatefulWidget {
-  const PayoutsView({super.key});
+  /// Finance branch filter. Payouts stay studio-wide; with a branch each
+  /// card adds what the artist took and earned there.
+  final String? locationId;
+
+  const PayoutsView({super.key, this.locationId});
 
   @override
   State<PayoutsView> createState() => _PayoutsViewState();
@@ -130,6 +134,7 @@ class _PayoutsViewState extends State<PayoutsView> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: _ArtistPayoutCard(
                     row: row,
+                    locationId: widget.locationId,
                     formatter: formatter,
                     onPay: () => _openPaySheet(context, row, l10n),
                     onOpenHistory: () => _openHistory(context, row, formatter),
@@ -185,12 +190,14 @@ class _PayoutsViewState extends State<PayoutsView> {
 
 class _ArtistPayoutCard extends StatelessWidget {
   final PayoutRow row;
+  final String? locationId;
   final NumberFormat formatter;
   final VoidCallback onPay;
   final VoidCallback onOpenHistory;
 
   const _ArtistPayoutCard({
     required this.row,
+    this.locationId,
     required this.formatter,
     required this.onPay,
     required this.onOpenHistory,
@@ -277,6 +284,16 @@ class _ArtistPayoutCard extends StatelessWidget {
                 Text(
                   l10n.payoutsSalaryIncluded(formatter.format(e.salary)),
                   style: textTheme.bodySmall,
+                ),
+              ],
+              if (locationId != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  l10n.payoutsAtLocation(
+                    formatter.format(row.byLocation[locationId]?.collected ?? 0),
+                    formatter.format(row.byLocation[locationId]?.earned ?? 0),
+                  ),
+                  style: textTheme.bodySmall?.copyWith(color: appColors.info),
                 ),
               ],
               const SizedBox(height: 12),

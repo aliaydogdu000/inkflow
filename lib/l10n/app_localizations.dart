@@ -3007,6 +3007,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not set'**
   String get locationNone;
+
+  /// No description provided for @expenseLocationShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared (all locations)'**
+  String get expenseLocationShared;
+
+  /// No description provided for @expensesSharedExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared expenses not included'**
+  String get expensesSharedExcluded;
+
+  /// No description provided for @reportsNetBranchBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Location expenses {expenses} · shared expenses and payouts not included'**
+  String reportsNetBranchBreakdown(Object expenses);
+
+  /// No description provided for @dayClosingBranchesClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'{closed} of {total} locations closed today'**
+  String dayClosingBranchesClosed(int closed, int total);
+
+  /// No description provided for @dayClosingUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} taken today has no location and is not in any location\'s count.'**
+  String dayClosingUnassigned(Object amount);
+
+  /// No description provided for @staffHomeLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Home location'**
+  String get staffHomeLocation;
+
+  /// No description provided for @payoutsAtLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'At this location: collected {collected} · share {earned}'**
+  String payoutsAtLocation(Object collected, Object earned);
+
+  /// No description provided for @expenseLocationSharedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get expenseLocationSharedShort;
 }
 
 class _AppLocalizationsDelegate

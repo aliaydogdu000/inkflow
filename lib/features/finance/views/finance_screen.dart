@@ -24,7 +24,7 @@ class FinanceScreen extends StatefulWidget {
 class _FinanceScreenState extends State<FinanceScreen> {
   int _selectedView = 0;
 
-  /// Branch filter for Overview and Payments; null = all branches.
+  /// Branch filter for every segment; null = all branches.
   String? _locationId;
 
   @override
@@ -111,8 +111,8 @@ class _FinanceScreenState extends State<FinanceScreen> {
               children: [
                 ReportsOverviewView(locationId: locationId),
                 PaymentsView(locationId: locationId),
-                const ExpensesView(),
-                const PayoutsView(),
+                ExpensesView(locationId: locationId),
+                PayoutsView(locationId: locationId),
               ],
             ),
           ),

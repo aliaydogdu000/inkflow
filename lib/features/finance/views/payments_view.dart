@@ -11,6 +11,7 @@ import '../../../core/widgets/stat_card.dart';
 import '../../../data/models/payment_model.dart';
 import '../../settings/bloc/studio_bloc.dart';
 import '../bloc/payment_bloc.dart';
+import '../../settings/bloc/location_cubit.dart';
 import 'day_closing_widgets.dart';
 import 'product_sale_sheet.dart';
 import '../../../l10n/app_localizations.dart';
@@ -96,7 +97,11 @@ class _PaymentsViewState extends State<PaymentsView> {
                 ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: DayClosingCard(formatter: formatter),
+                child: DayClosingCard(
+                  formatter: formatter,
+                  locations: context.watch<LocationCubit>().state,
+                  locationId: loc,
+                ),
               ),
               const SizedBox(height: 20),
               // Payment History Title + over-the-counter sale

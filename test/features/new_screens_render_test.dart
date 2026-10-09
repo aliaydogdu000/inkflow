@@ -114,6 +114,7 @@ Widget _withBlocs({
 }) {
   return MultiBlocProvider(
     providers: [
+      locationProvider(),
       // Sheets and dialogs read this to log completed actions. With no
       // Firebase in a test it resolves to a no-op, which is the point: the
       // service must be constructible without it.

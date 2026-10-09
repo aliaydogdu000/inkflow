@@ -78,3 +78,33 @@ class ArtistEarnings extends Equatable {
   @override
   List<Object?> get props => [artistId, collected, earned, paid, balance, salary];
 }
+
+/// One row of `artist_earnings_by_location`: an artist's takings and
+/// commission share at one branch over a period. Information only — the
+/// payout itself stays studio-wide, and a fixed salary is not split.
+class LocationEarnings extends Equatable {
+  final String artistId;
+
+  /// Null for payments with no branch.
+  final String? locationId;
+  final double collected;
+  final double earned;
+
+  const LocationEarnings({
+    required this.artistId,
+    this.locationId,
+    this.collected = 0,
+    this.earned = 0,
+  });
+
+  factory LocationEarnings.fromJson(Map<String, dynamic> json) =>
+      LocationEarnings(
+        artistId: json['artist_id'] as String,
+        locationId: json['location_id'] as String?,
+        collected: (json['collected'] as num?)?.toDouble() ?? 0,
+        earned: (json['earned'] as num?)?.toDouble() ?? 0,
+      );
+
+  @override
+  List<Object?> get props => [artistId, locationId, collected, earned];
+}

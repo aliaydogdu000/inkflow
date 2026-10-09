@@ -1,5 +1,6 @@
 // The Overview's Net card: collected revenue minus expenses minus what was
-// actually paid out to artists, all inside the selected period.
+// actually paid out to artists, all inside the selected period. For one
+// branch: its revenue minus the expenses booked to it.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inkflow/core/enums/expense_category.dart';
@@ -27,6 +28,7 @@ class _Payments extends PaymentRepository {
   Future<List<PaymentModel>> fetchPayments(DateTime start, DateTime end) async => [
         PaymentModel(amount: 10000, paymentDate: _thisMonth),
         PaymentModel(amount: 7000, paymentDate: _lastMonth),
+        PaymentModel(amount: 4000, paymentDate: _thisMonth, locationId: 'l1'),
       ];
 }
 
@@ -48,6 +50,11 @@ class _Expenses extends ExpenseRepository {
   Future<List<ExpenseModel>> fetchExpenses(DateTime start, DateTime end) async => [
         ExpenseModel(category: ExpenseCategory.rent, amount: 3000, expenseDate: _thisMonth),
         ExpenseModel(category: ExpenseCategory.rent, amount: 3000, expenseDate: _lastMonth),
+        ExpenseModel(
+            category: ExpenseCategory.supplies,
+            amount: 600,
+            expenseDate: _thisMonth,
+            locationId: 'l1'),
       ];
 }
 
@@ -73,10 +80,10 @@ void main() {
     final bloc = _bloc()..add(const LoadReports());
     final state = await bloc.stream.firstWhere((s) => s is ReportsLoaded) as ReportsLoaded;
 
-    expect(state.periodRevenue, 10000);
-    expect(state.periodExpenses, 3000);
+    expect(state.periodRevenue, 14000);
+    expect(state.periodExpenses, 3600);
     expect(state.periodPayouts, 2500);
-    expect(state.periodNet, 4500);
+    expect(state.periodNet, 7900);
     await bloc.close();
   });
 
@@ -89,6 +96,21 @@ void main() {
         as ReportsLoaded;
 
     expect(state.periodNet, 7000 - 3000 - 1000);
+    await bloc.close();
+  });
+
+  test('a branch\'s net is its revenue minus its own expenses', () async {
+    final bloc = _bloc()..add(const LoadReports());
+    await bloc.stream.firstWhere((s) => s is ReportsLoaded);
+    bloc.add(const ChangeReportLocation('l1'));
+    final state = await bloc.stream
+        .firstWhere((s) => s is ReportsLoaded && s.locationId == 'l1') as ReportsLoaded;
+
+    // Shared rent and studio-wide payouts stay out.
+    expect(state.periodRevenue, 4000);
+    expect(state.periodExpenses, 600);
+    expect(state.periodPayouts, 0);
+    expect(state.periodNet, 3400);
     await bloc.close();
   });
 }

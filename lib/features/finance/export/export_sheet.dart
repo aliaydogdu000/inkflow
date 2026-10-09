@@ -12,11 +12,17 @@ import '../../../data/repositories/expense_repository.dart';
 import '../../../data/repositories/payment_repository.dart';
 import '../../../data/repositories/payout_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../settings/bloc/location_cubit.dart';
 import 'finance_csv.dart';
 
 /// Finance → Export: pick a month, share payments, expenses or payouts as
 /// CSV through the system share sheet (Mail, WhatsApp, Files…).
 Future<void> showFinanceExportSheet(BuildContext context) {
+  // Deactivated branches included: an old month still names them.
+  final locationNames = {
+    for (final l in context.read<LocationCubit>().state.all)
+      if (l.id != null) l.id!: l.name,
+  };
   return showModalBottomSheet<void>(
     context: context,
     builder: (_) => MultiRepositoryProvider(
@@ -27,7 +33,7 @@ Future<void> showFinanceExportSheet(BuildContext context) {
         RepositoryProvider.value(value: context.read<ArtistRepository>()),
         RepositoryProvider.value(value: context.read<CustomerRepository>()),
       ],
-      child: const _ExportSheet(),
+      child: _ExportSheet(locationNames: locationNames),
     ),
   );
 }
@@ -35,7 +41,9 @@ Future<void> showFinanceExportSheet(BuildContext context) {
 enum _Export { payments, expenses, payouts }
 
 class _ExportSheet extends StatefulWidget {
-  const _ExportSheet();
+  final Map<String, String> locationNames;
+
+  const _ExportSheet({required this.locationNames});
 
   @override
   State<_ExportSheet> createState() => _ExportSheetState();
@@ -71,10 +79,13 @@ class _ExportSheetState extends State<_ExportSheet> {
         return csv.payments(
           await paymentsFuture,
           {for (final c in customers) if (c.id != null) c.id!: c.name},
+          locationNames: widget.locationNames,
         );
       case _Export.expenses:
         return csv.expenses(
-            await context.read<ExpenseRepository>().fetchExpenses(start, lastSecond));
+          await context.read<ExpenseRepository>().fetchExpenses(start, lastSecond),
+          locationNames: widget.locationNames,
+        );
       case _Export.payouts:
         final earningsFuture =
             context.read<PayoutRepository>().fetchEarnings(start, nextMonth);

@@ -16,6 +16,7 @@ import '../../settings/bloc/location_cubit.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/picker_field.dart';
 import '../../../core/widgets/status_pill.dart';
+import '../../../data/models/artist_model.dart';
 import '../../../data/models/appointment_model.dart';
 import '../../../data/models/customer_model.dart';
 import '../../../data/repositories/appointment_repository.dart';
@@ -1416,6 +1417,11 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
 
   late DateTime _date;
   String? _locationId;
+
+  /// Branch picked by hand, or given by a branch-filtered calendar: the
+  /// artist's home branch no longer replaces it.
+  late bool _locationTouched =
+      widget.initial != null || widget.defaultLocationId != null;
   TimeOfDay? _selectedTime;
   Uint8List? _photoBytes;
 
@@ -1717,7 +1723,8 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
             // Artist Dropdown (optional)
             BlocBuilder<StaffBloc, StaffState>(
               builder: (context, state) {
-                final artists = state is StaffLoaded ? state.artists : const [];
+                final artists =
+                    state is StaffLoaded ? state.artists : const <ArtistModel>[];
 
                 return DropdownButtonFormField<String>(
                   initialValue: _selectedArtistId,
@@ -1734,6 +1741,17 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                   onChanged: (value) {
                     setState(() {
                       _selectedArtistId = value;
+                      // A new appointment follows the artist's home branch.
+                      final home = artists
+                          .where((a) => a.id == value)
+                          .firstOrNull
+                          ?.locationId;
+                      final active = context.read<LocationCubit>().state.active;
+                      if (!_locationTouched &&
+                          home != null &&
+                          active.any((l) => l.id == home)) {
+                        _locationId = home;
+                      }
                     });
                   },
                 );
@@ -1748,6 +1766,8 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: DropdownButtonFormField<String?>(
+                  // Rebuilt when the artist's home branch fills it in.
+                  key: ValueKey(_locationId),
                   // Pasife alınmış şubesi olan eski randevu: "Belirtilmedi".
                   initialValue: ids.contains(_locationId) ? _locationId : null,
                   isExpanded: true,
@@ -1761,7 +1781,10 @@ class _AddAppointmentFormState extends State<_AddAppointmentForm> {
                     for (final l in locations.active)
                       DropdownMenuItem<String?>(value: l.id, child: Text(l.name)),
                   ],
-                  onChanged: (v) => setState(() => _locationId = v),
+                  onChanged: (v) => setState(() {
+                    _locationId = v;
+                    _locationTouched = true;
+                  }),
                 ),
               );
             }),

@@ -107,8 +107,9 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
 
   ReportsLoaded _compute(ReportPeriod period) {
     // Branch filter: revenue, occupancy, no-shows and inks for one branch.
-    // Expenses and payouts are studio-wide and stay unfiltered; the view
-    // hides Net while a branch is selected.
+    // Net for a branch is its revenue minus the expenses booked to it;
+    // shared (branchless) expenses and payouts are studio-wide and left
+    // out, which the view says under the figure.
     final loc = _locationId;
     final payments =
         loc == null ? _payments : _payments.where((p) => p.locationId == loc).toList();
@@ -155,14 +156,16 @@ class ReportsBloc extends Bloc<ReportsEvent, ReportsState> {
     // Cash basis on both sides: what came in against what went out,
     // including what was actually paid to artists (not what they earned).
     final periodExpenses = _expenses
-        .where((e) => inPeriod(e.expenseDate))
+        .where((e) => inPeriod(e.expenseDate) && (loc == null || e.locationId == loc))
         .fold<double>(0, (sum, e) => sum + e.amount);
     final periodProductRevenue = payments
         .where((p) => p.isProductSale && inPeriod(p.paymentDate))
         .fold<double>(0, (sum, p) => sum + p.amount);
-    final periodPayouts = _payouts
-        .where((p) => inPeriod(p.paidAt))
-        .fold<double>(0, (sum, p) => sum + p.amount);
+    final periodPayouts = loc != null
+        ? 0.0
+        : _payouts
+            .where((p) => inPeriod(p.paidAt))
+            .fold<double>(0, (sum, p) => sum + p.amount);
 
     final periodAppointments =
         appointments.where((a) => inPeriod(a.appointmentDate)).toList();

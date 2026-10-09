@@ -8,6 +8,7 @@ import '../../../core/widgets/status_pill.dart';
 import '../../../core/utils/turkish_case.dart';
 import '../../../core/utils/pay_label.dart';
 import '../../../core/enums/app_currency.dart';
+import '../../settings/bloc/location_cubit.dart';
 import '../../settings/bloc/studio_bloc.dart';
 import 'package:intl/intl.dart';
 import '../../../data/models/artist_model.dart';
@@ -242,10 +243,14 @@ class _ArtistCard extends StatelessWidget {
 
   void _showActions(BuildContext context) {
     final bloc = context.read<StaffBloc>();
+    final locations = context.read<LocationCubit>();
     showModalBottomSheet<void>(
       context: context,
-      builder: (_) => BlocProvider.value(
-        value: bloc,
+      builder: (_) => MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: bloc),
+          BlocProvider.value(value: locations),
+        ],
         child: _ArtistActionsSheet(
           artist: artist,
           isOwner: isOwner,
@@ -267,6 +272,10 @@ class _ArtistCard extends StatelessWidget {
 
     final appColors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final hours = _workingHoursSummary(l10n);
+    final locations = context.watch<LocationCubit>().state;
+    final branch =
+        locations.isMultiLocation ? locations.nameOf(artist.locationId) : null;
 
     return GroupedTile(
       first: first,
@@ -324,7 +333,12 @@ class _ArtistCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    _workingHoursSummary(l10n),
+                    // "Kadıköy", not "Kadıköy · —", without working hours.
+                    branch == null
+                        ? hours
+                        : hours == '—'
+                            ? branch
+                            : '$branch · $hours',
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodySmall,
                   ),
@@ -383,6 +397,38 @@ class _ArtistActionsSheet extends StatelessWidget {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l10n.staffPayUpdated)));
+  }
+
+  Future<void> _editLocation(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final bloc = context.read<StaffBloc>();
+    final locations = context.read<LocationCubit>().state;
+    Navigator.of(context).pop();
+
+    // Wrapped so "not set" can be told apart from a dismissed dialog.
+    final picked = await showDialog<(String?,)>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text(l10n.staffHomeLocation),
+        children: [
+          for (final (id, name) in [
+            (null, l10n.locationNone),
+            for (final l in locations.active) (l.id, l.name),
+          ])
+            ListTile(
+              title: Text(name),
+              trailing: artist.locationId == id
+                  ? const Icon(Icons.check_rounded)
+                  : null,
+              onTap: () => Navigator.of(dialogContext).pop((id,)),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || artist.id == null || picked.$1 == artist.locationId) {
+      return;
+    }
+    bloc.add(UpdateArtistLocation(id: artist.id!, locationId: picked.$1));
   }
 
   Future<void> _changeRole(BuildContext context) async {
@@ -507,6 +553,17 @@ class _ArtistActionsSheet extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 onTap: () => _editCommission(context),
+              ),
+            if (isOwner && context.watch<LocationCubit>().state.isMultiLocation)
+              ListTile(
+                leading: Icon(Icons.storefront_outlined, color: colors.primary),
+                title: Text(l10n.staffHomeLocation),
+                subtitle: Text(
+                  context.watch<LocationCubit>().state.nameOf(artist.locationId) ??
+                      l10n.locationNone,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                onTap: () => _editLocation(context),
               ),
             if (isOwner && !isSelf)
               ListTile(

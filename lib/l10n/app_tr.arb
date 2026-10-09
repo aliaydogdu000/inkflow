@@ -533,5 +533,13 @@
   "locationInactive": "Pasif",
   "locationLabel": "Şube",
   "locationAll": "Tüm şubeler",
-  "locationNone": "Belirtilmedi"
+  "locationNone": "Belirtilmedi",
+  "expenseLocationShared": "Ortak (tüm şubeler)",
+  "expensesSharedExcluded": "Ortak giderler hariç",
+  "reportsNetBranchBreakdown": "Şube giderleri {expenses} · ortak giderler ve hakediş hariç",
+  "dayClosingBranchesClosed": "Bugün {closed}/{total} şube kapandı",
+  "dayClosingUnassigned": "Bugünkü {amount} tahsilatın şubesi yok; hiçbir şubenin sayımına girmez.",
+  "staffHomeLocation": "Ana şube",
+  "payoutsAtLocation": "Bu şubede: tahsilat {collected} · pay {earned}",
+  "expenseLocationSharedShort": "Ortak"
 }

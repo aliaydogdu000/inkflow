@@ -291,6 +291,7 @@ void main() {
   group('PaymentsView', () {
     Widget build() => MultiBlocProvider(
           providers: [
+            locationProvider(),
             _studioProvider(),
             BlocProvider(
               create: (_) => PaymentBloc(
@@ -318,6 +319,7 @@ void main() {
   group('StaffScreen', () {
     Widget build() => MultiBlocProvider(
           providers: [
+            locationProvider(),
             _studioProvider(),
             BlocProvider(
               create: (_) =>
@@ -345,6 +347,7 @@ void main() {
     // The invite button is owner-only, so this variant signs in as the owner.
     Widget buildAsOwner() => MultiBlocProvider(
           providers: [
+            locationProvider(),
             _studioProvider(),
             BlocProvider(
               create: (_) => StaffBloc(
@@ -387,6 +390,7 @@ void main() {
       await tester.pumpWidget(
         MultiBlocProvider(
           providers: [
+            locationProvider(),
             _studioProvider(),
             BlocProvider(
               create: (_) => StaffBloc(
@@ -437,6 +441,7 @@ void main() {
   group('InventoryScreen', () {
     Widget build() => MultiBlocProvider(
           providers: [
+            locationProvider(),
             _studioProvider(),
             BlocProvider(
               create: (_) => InventoryBloc(
@@ -464,6 +469,7 @@ void main() {
   group('ReportsOverviewView', () {
     Widget build() => MultiBlocProvider(
           providers: [
+            locationProvider(),
             _studioProvider(),
             BlocProvider(
               create: (_) => ReportsBloc(
@@ -498,6 +504,7 @@ void main() {
       final appointmentRepository = _FakeAppointmentRepository(_appointments);
       return MultiBlocProvider(
         providers: [
+          locationProvider(),
           _studioProvider(),
           RepositoryProvider<AppointmentRepository>.value(
               value: appointmentRepository),
@@ -539,6 +546,7 @@ void main() {
       final appointmentRepository = _FakeAppointmentRepository(_appointments);
       return MultiBlocProvider(
         providers: [
+          locationProvider(),
           RepositoryProvider<AnalyticsService>(
               create: (_) => AnalyticsService()),
           RepositoryProvider<PayoutRepository>(

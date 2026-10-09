@@ -28,11 +28,16 @@ class PayoutBloc extends Bloc<PayoutEvent, PayoutState> {
     emit(PayoutLoading());
     try {
       final month = DateTime(event.month.year, event.month.month);
+      final nextMonth = DateTime(month.year, month.month + 1);
       final results = await Future.wait([
-        _payoutRepository.fetchEarnings(
-            month, DateTime(month.year, month.month + 1)),
+        _payoutRepository.fetchEarnings(month, nextMonth),
         _artistRepository.fetchArtists(),
+        _payoutRepository.fetchEarningsByLocation(month, nextMonth),
       ]);
+      final byLocation = <String, Map<String?, LocationEarnings>>{};
+      for (final e in results[2] as List<LocationEarnings>) {
+        (byLocation[e.artistId] ??= {})[e.locationId] = e;
+      }
       final earnings = {
         for (final e in results[0] as List<ArtistEarnings>) e.artistId: e,
       };
@@ -43,6 +48,7 @@ class PayoutBloc extends Bloc<PayoutEvent, PayoutState> {
               artist: artist,
               earnings: earnings[artist.id] ??
                   ArtistEarnings(artistId: artist.id!),
+              byLocation: byLocation[artist.id] ?? const {},
             ),
       ]
           // An owner who does not tattoo has nothing to show here.

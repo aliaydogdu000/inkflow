@@ -23,6 +23,19 @@ class PayoutRepository {
         .toList();
   }
 
+  /// Per-branch split of the period's takings; [end] is exclusive.
+  Future<List<LocationEarnings>> fetchEarningsByLocation(
+      DateTime start, DateTime end) async {
+    final response = await _client.rpc('artist_earnings_by_location', params: {
+      'period_start': start.toUtc().toIso8601String(),
+      'period_end': end.toUtc().toIso8601String(),
+    });
+
+    return (response as List<dynamic>)
+        .map((json) => LocationEarnings.fromJson(json as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<List<PayoutModel>> fetchPayouts(String artistId) async {
     final response = await _client
         .from('artist_payouts')

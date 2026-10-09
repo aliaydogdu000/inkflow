@@ -129,9 +129,6 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
                       formatter.format(loaded.periodProductRevenue))
                   : null,
             ),
-            // Net subtracts studio-wide expenses and payouts; against one
-            // branch's revenue that would mislead, so it is hidden then.
-            if (loaded.locationId == null) ...[
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
@@ -141,14 +138,17 @@ class _ReportsOverviewViewState extends State<ReportsOverviewView> {
                     : AppColors.of(context).success,
                 title: l10n.reportsNet,
                 value: formatter.format(loaded.periodNet),
-                subtitle: l10n.reportsNetBreakdown(
-                  formatter.format(loaded.periodExpenses),
-                  formatter.format(loaded.periodPayouts),
-                ),
+                // A branch's Net leaves shared expenses and payouts out.
+                subtitle: loaded.locationId == null
+                    ? l10n.reportsNetBreakdown(
+                        formatter.format(loaded.periodExpenses),
+                        formatter.format(loaded.periodPayouts),
+                      )
+                    : l10n.reportsNetBranchBreakdown(
+                        formatter.format(loaded.periodExpenses)),
                 compact: true,
               ),
             ),
-            ],
             const SizedBox(height: 12),
             // Eşit boy: yalnız Doluluk'un alt satırı olduğu için iki kart
             // farklı yükseklikte duruyordu.

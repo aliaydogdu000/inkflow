@@ -11,13 +11,18 @@ import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/stat_card.dart';
 import '../../../data/models/expense_model.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../settings/bloc/location_cubit.dart';
 import '../../settings/bloc/studio_bloc.dart';
 import '../bloc/expense_bloc.dart';
 
 /// Expense side of the Finance tab. Mirrors PaymentsView: a total card for the
 /// current month above the list, so revenue and cost read the same way.
 class ExpensesView extends StatefulWidget {
-  const ExpensesView({super.key});
+  /// Branch filter from the Finance bar; null = all branches. With a branch
+  /// only its own expenses are listed — shared ones belong to no branch.
+  final String? locationId;
+
+  const ExpensesView({super.key, this.locationId});
 
   @override
   State<ExpensesView> createState() => _ExpensesViewState();
@@ -76,6 +81,14 @@ class _ExpensesViewState extends State<ExpensesView> {
           if (state is! ExpenseLoaded) {
             return const SizedBox.shrink();
           }
+          final loc = widget.locationId;
+          final expenses = loc == null
+              ? state.expenses
+              : state.expenses.where((e) => e.locationId == loc).toList();
+          final total = loc == null
+              ? state.totalExpenses
+              : expenses.fold<double>(0, (s, e) => s + e.amount);
+          final locations = context.watch<LocationCubit>().state;
 
           return Column(
             children: [
@@ -87,12 +100,13 @@ class _ExpensesViewState extends State<ExpensesView> {
                   child: StatCard(
                     accent: colors.error,
                     title: l10n.expensesTotalThisMonth,
-                    value: formatter.format(state.totalExpenses),
+                    value: formatter.format(total),
+                    subtitle: loc == null ? null : l10n.expensesSharedExcluded,
                   ),
                 ),
               ),
               Expanded(
-                child: state.expenses.isEmpty
+                child: expenses.isEmpty
                     ? Center(
                         child: Text(
                           l10n.expensesEmpty,
@@ -102,12 +116,17 @@ class _ExpensesViewState extends State<ExpensesView> {
                     : ListView.builder(
                         // Son kart FAB'ın arkasında kalmasın.
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                        itemCount: state.expenses.length,
+                        itemCount: expenses.length,
                         itemBuilder: (context, i) => _expenseCard(
-                          state.expenses[i],
+                          expenses[i],
                           l10n,
                           colors,
                           formatter,
+                          // Branch name only in the all-branches list.
+                          locations.isMultiLocation && loc == null
+                              ? (locations.nameOf(expenses[i].locationId) ??
+                                  l10n.expenseLocationSharedShort)
+                              : null,
                         ),
                       ),
               ),
@@ -123,6 +142,7 @@ class _ExpensesViewState extends State<ExpensesView> {
     AppLocalizations l10n,
     ColorScheme colors,
     NumberFormat formatter,
+    String? locationName,
   ) {
     final appColors = AppColors.of(context);
     return Card(
@@ -148,6 +168,17 @@ class _ExpensesViewState extends State<ExpensesView> {
                         DateFormat('d MMM').format(expense.expenseDate!),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
+                    if (locationName != null) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          locationName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 if (expense.description != null &&
@@ -222,11 +253,17 @@ class _ExpensesViewState extends State<ExpensesView> {
     final bloc = context.read<ExpenseBloc>();
     final analytics = context.read<AnalyticsService>();
     final messenger = ScaffoldMessenger.of(context);
+    final locations = context.read<LocationCubit>().state;
     final added = await showModalBottomSheet<ExpenseModel>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _AddExpenseSheet(l10n: l10n),
+      builder: (_) => _AddExpenseSheet(
+        l10n: l10n,
+        locations: locations,
+        // Opened from a branch-filtered list: that branch.
+        initialLocationId: widget.locationId,
+      ),
     );
 
     if (added == null) return;
@@ -242,8 +279,14 @@ class _ExpensesViewState extends State<ExpensesView> {
 
 class _AddExpenseSheet extends StatefulWidget {
   final AppLocalizations l10n;
+  final LocationState locations;
+  final String? initialLocationId;
 
-  const _AddExpenseSheet({required this.l10n});
+  const _AddExpenseSheet({
+    required this.l10n,
+    required this.locations,
+    this.initialLocationId,
+  });
 
   @override
   State<_AddExpenseSheet> createState() => _AddExpenseSheetState();
@@ -255,6 +298,7 @@ class _AddExpenseSheetState extends State<_AddExpenseSheet> {
   final _descriptionController = TextEditingController();
   ExpenseCategory _category = ExpenseCategory.supplies;
   DateTime _date = DateTime.now();
+  late String? _locationId = widget.initialLocationId;
 
   @override
   void dispose() {
@@ -276,6 +320,7 @@ class _AddExpenseSheetState extends State<_AddExpenseSheet> {
         amount: amount,
         description: _descriptionController.text,
         expenseDate: _date,
+        locationId: widget.locations.isMultiLocation ? _locationId : null,
       ),
     );
   }
@@ -366,6 +411,21 @@ class _AddExpenseSheetState extends State<_AddExpenseSheet> {
                     child: Text(DateFormat('d MMMM y').format(_date)),
                   ),
                 ),
+                if (widget.locations.isMultiLocation) ...[
+                  const SizedBox(height: 14),
+                  DropdownButtonFormField<String?>(
+                    initialValue: _locationId,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l10n.locationLabel),
+                    items: [
+                      DropdownMenuItem<String?>(
+                          value: null, child: Text(l10n.expenseLocationShared)),
+                      for (final l in widget.locations.active)
+                        DropdownMenuItem<String?>(value: l.id, child: Text(l.name)),
+                    ],
+                    onChanged: (v) => setState(() => _locationId = v),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 FilledButton(onPressed: _submit, child: Text(l10n.save)),
               ],
