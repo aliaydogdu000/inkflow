@@ -1603,4 +1603,23 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get expenseLocationSharedShort => 'Ortak';
+
+  @override
+  String get serviceSupplies => 'Sarf malzemeleri';
+
+  @override
+  String get serviceSuppliesHint =>
+      'Bu hizmetle bir randevu tamamlanınca bu adetler stoktan düşer.';
+
+  @override
+  String get serviceSupplyAdd => 'Malzeme ekle';
+
+  @override
+  String get serviceSuppliesNone =>
+      'Envanterde adedi takip edilen sarf malzemesi henüz yok.';
+
+  @override
+  String serviceSuppliesCount(int count) {
+    return '$count sarf malzemesi';
+  }
 }

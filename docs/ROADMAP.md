@@ -309,8 +309,9 @@ ikinci liste. Sıra Ali'nin kararı.
    bekliyor). Envantere kategori (mürekkep / sarf malzeme), adet ve uyarı
    adedi; kartta −/+, "Azaldı"/"Tükendi", "Azalan (n)" filtresi. Sarf
    malzemede lot/SKT isteğe bağlı; randevuya yalnız mürekkep bağlanır.
-   Migration: `20261009100000_inventory_stock.sql`. Sarf reçetesi
-   (randevu başına otomatik düşüm) yapılmadı.
+   Migration: `20261009100000_inventory_stock.sql`. Sarf reçetesi:
+   hizmete malzeme + adet; randevu tamamlanınca stoktan düşer, geri
+   alınınca iade (`20261009190000_service_supplies.sql`).
 3. [x] **CSV dışa aktarma** — Kasa üst çubuğunda "Dışa aktar": ay seçilir,
    ödemeler / giderler / hakediş sistem paylaşım sayfasıyla CSV olarak
    gönderilir. TR'de `;` + virgüllü ondalık + BOM (Türkçe Excel). DB yok.

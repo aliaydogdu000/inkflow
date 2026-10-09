@@ -5,6 +5,26 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Sarf reçetesi
+
+Stok maddesinin açığı: sarf malzemesi elle −/+ ile düşülüyordu.
+
+- **Ayarlar → Hizmetler → hizmet:** "Sarf malzemeleri" bölümü; adedi
+  takip edilen sarf malzemeleri randevu başına adetle eklenir (kartuş ×2,
+  eldiven ×1). Hizmet kartında "n sarf malzemesi".
+- **Düşüm:** randevu Tamamlandı'ya geçince (`appointments_consume_supplies`
+  tetikleyicisi) hizmetin reçetesi stoktan düşer, adet 0'ın altına inmez.
+  Düşülen `appointment_supply_usage`'a yazılır; Tamamlandı geri alınınca
+  reçetenin o anki hâli değil, düşülen miktar iade edilir. Adedi takip
+  edilmeyen kalemlere dokunulmaz; tekrar tamamlama iki kez düşmez.
+- Reçete `set_service_supplies` RPC'siyle tek işlemde yazılır (RLS
+  geçerli; hizmet kataloğu gibi her personele açık).
+
+DB: `20261009190000_service_supplies.sql`, yalnız dev'e uygulandı;
+tetikleyici dev'de geri alınan bir işlemle sınandı (10 → 7, geri alma →
+10, reçete değişse de; yeniden tamamlama → yeni reçete, çift düşüm yok).
+Testler: reçete düzenleme + kaydetme, JSON (2); 194 test geçiyor.
+
 ## 2026-10-09 — Çoklu şube v2
 
 v1'in açığı. Kararlar (Ali): şube Net'inde ortak giderler hariç; gün sonu

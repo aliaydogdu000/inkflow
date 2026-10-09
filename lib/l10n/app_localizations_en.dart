@@ -1604,4 +1604,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseLocationSharedShort => 'Shared';
+
+  @override
+  String get serviceSupplies => 'Supplies used';
+
+  @override
+  String get serviceSuppliesHint =>
+      'Deducted from stock when an appointment with this service is completed.';
+
+  @override
+  String get serviceSupplyAdd => 'Add supply';
+
+  @override
+  String get serviceSuppliesNone =>
+      'No supplies with a tracked count in inventory yet.';
+
+  @override
+  String serviceSuppliesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count supplies',
+      one: '1 supply',
+    );
+    return '$_temp0';
+  }
 }

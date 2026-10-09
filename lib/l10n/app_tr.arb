@@ -541,5 +541,10 @@
   "dayClosingUnassigned": "Bugünkü {amount} tahsilatın şubesi yok; hiçbir şubenin sayımına girmez.",
   "staffHomeLocation": "Ana şube",
   "payoutsAtLocation": "Bu şubede: tahsilat {collected} · pay {earned}",
-  "expenseLocationSharedShort": "Ortak"
+  "expenseLocationSharedShort": "Ortak",
+  "serviceSupplies": "Sarf malzemeleri",
+  "serviceSuppliesHint": "Bu hizmetle bir randevu tamamlanınca bu adetler stoktan düşer.",
+  "serviceSupplyAdd": "Malzeme ekle",
+  "serviceSuppliesNone": "Envanterde adedi takip edilen sarf malzemesi henüz yok.",
+  "serviceSuppliesCount": "{count} sarf malzemesi"
 }

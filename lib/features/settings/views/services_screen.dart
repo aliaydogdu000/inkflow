@@ -6,8 +6,11 @@ import 'package:intl/intl.dart';
 import '../../../core/enums/procedure.dart';
 import '../../../core/enums/app_currency.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/section_label.dart';
+import '../../../data/models/inventory_model.dart';
 import '../../../data/models/service_model.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../inventory/bloc/inventory_bloc.dart';
 import '../bloc/service_bloc.dart';
 import '../bloc/studio_bloc.dart';
 
@@ -103,6 +106,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
       else l10n.servicePriceVaries,
       if (service.durationMinutes != null)
         l10n.serviceDurationMinutes(service.durationMinutes!),
+      if (service.supplies.isNotEmpty)
+        l10n.serviceSuppliesCount(service.supplies.length),
     ];
 
     return Opacity(
@@ -210,11 +215,18 @@ class _ServiceEditorDialogState extends State<_ServiceEditorDialog> {
   late final TextEditingController _durationController;
   late Procedure _procedure;
 
+  /// Recipe being edited: inventory id → per-appointment quantity, in the
+  /// order the lines were added.
+  late final Map<String, int> _supplies;
+
   @override
   void initState() {
     super.initState();
     final e = widget.existing;
     _procedure = e?.procedure ?? Procedure.tattoo;
+    _supplies = {for (final s in e?.supplies ?? const []) s.inventoryId: s.quantity};
+    final inventory = context.read<InventoryBloc>();
+    if (inventory.state is! InventoryLoaded) inventory.add(const LoadInventory());
     _nameController = TextEditingController(text: e?.name ?? '');
     _priceController = TextEditingController(
         text: e?.price != null ? e!.price!.toStringAsFixed(0) : '');
@@ -245,8 +257,113 @@ class _ServiceEditorDialogState extends State<_ServiceEditorDialog> {
         durationMinutes: durationRaw.isEmpty ? null : int.tryParse(durationRaw),
         isActive: widget.existing?.isActive ?? true,
         procedure: _procedure,
+        supplies: [
+          for (final e in _supplies.entries)
+            ServiceSupply(inventoryId: e.key, quantity: e.value),
+        ],
         createdAt: widget.existing?.createdAt,
       ),
+    );
+  }
+
+  /// Supplies whose count is tracked: only those can be deducted.
+  List<InventoryModel> _trackedSupplies() {
+    final state = context.read<InventoryBloc>().state;
+    if (state is! InventoryLoaded) return const [];
+    return state.inventory
+        .where((i) =>
+            i.id != null &&
+            i.category == InventoryCategory.supply &&
+            i.quantity != null)
+        .toList();
+  }
+
+  Future<void> _addSupply() async {
+    final l10n = AppLocalizations.of(context)!;
+    final options =
+        _trackedSupplies().where((i) => !_supplies.containsKey(i.id)).toList();
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text(l10n.serviceSupplyAdd),
+        children: [
+          if (options.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              child: Text(l10n.serviceSuppliesNone),
+            ),
+          for (final i in options)
+            ListTile(
+              title: Text(i.itemName),
+              subtitle: i.brand == null ? null : Text(i.brand!),
+              onTap: () => Navigator.of(dialogContext).pop(i.id),
+            ),
+        ],
+      ),
+    );
+    if (picked != null) setState(() => _supplies[picked] = 1);
+  }
+
+  Widget _suppliesSection(AppLocalizations l10n) {
+    final textTheme = Theme.of(context).textTheme;
+    final appColors = AppColors.of(context);
+    final inventory = context.watch<InventoryBloc>().state;
+    final names = {
+      if (inventory is InventoryLoaded)
+        for (final i in inventory.inventory)
+          if (i.id != null) i.id!: i.itemName,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionLabel(l10n.serviceSupplies),
+        const SizedBox(height: 4),
+        Text(l10n.serviceSuppliesHint,
+            style: textTheme.bodySmall?.copyWith(color: appColors.muted)),
+        for (final e in _supplies.entries)
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  names[e.key] ?? '…',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodyMedium,
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.remove, size: 18),
+                // Below one removes the line.
+                onPressed: () => setState(() {
+                  if (e.value > 1) {
+                    _supplies[e.key] = e.value - 1;
+                  } else {
+                    _supplies.remove(e.key);
+                  }
+                }),
+              ),
+              SizedBox(
+                width: 28,
+                child: Text('${e.value}',
+                    textAlign: TextAlign.center, style: textTheme.titleSmall),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.add, size: 18),
+                onPressed: () => setState(() => _supplies[e.key] = e.value + 1),
+              ),
+            ],
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: _addSupply,
+            icon: const Icon(Icons.add, size: 18),
+            label: Text(l10n.serviceSupplyAdd),
+          ),
+        ),
+      ],
     );
   }
 
@@ -315,6 +432,8 @@ class _ServiceEditorDialogState extends State<_ServiceEditorDialog> {
                 showSelectedIcon: false,
                 onSelectionChanged: (s) => setState(() => _procedure = s.first),
               ),
+              const SizedBox(height: 20),
+              _suppliesSection(l10n),
             ],
           ),
         ),

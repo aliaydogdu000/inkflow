@@ -594,5 +594,17 @@
   "dayClosingUnassigned": "{amount} taken today has no location and is not in any location's count.",
   "staffHomeLocation": "Home location",
   "payoutsAtLocation": "At this location: collected {collected} · share {earned}",
-  "expenseLocationSharedShort": "Shared"
+  "expenseLocationSharedShort": "Shared",
+  "serviceSupplies": "Supplies used",
+  "serviceSuppliesHint": "Deducted from stock when an appointment with this service is completed.",
+  "serviceSupplyAdd": "Add supply",
+  "serviceSuppliesNone": "No supplies with a tracked count in inventory yet.",
+  "serviceSuppliesCount": "{count, plural, =1{1 supply} other{{count} supplies}}",
+  "@serviceSuppliesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

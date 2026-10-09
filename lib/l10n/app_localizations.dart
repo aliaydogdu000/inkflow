@@ -3055,6 +3055,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shared'**
   String get expenseLocationSharedShort;
+
+  /// No description provided for @serviceSupplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplies used'**
+  String get serviceSupplies;
+
+  /// No description provided for @serviceSuppliesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deducted from stock when an appointment with this service is completed.'**
+  String get serviceSuppliesHint;
+
+  /// No description provided for @serviceSupplyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add supply'**
+  String get serviceSupplyAdd;
+
+  /// No description provided for @serviceSuppliesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No supplies with a tracked count in inventory yet.'**
+  String get serviceSuppliesNone;
+
+  /// No description provided for @serviceSuppliesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 supply} other{{count} supplies}}'**
+  String serviceSuppliesCount(int count);
 }
 
 class _AppLocalizationsDelegate

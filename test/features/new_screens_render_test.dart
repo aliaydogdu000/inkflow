@@ -16,13 +16,16 @@ import 'package:inkflow/core/enums/app_currency.dart';
 import 'package:inkflow/core/enums/expense_category.dart';
 import 'package:inkflow/core/services/analytics_service.dart';
 import 'package:inkflow/data/models/expense_model.dart';
+import 'package:inkflow/data/models/inventory_model.dart';
 import 'package:inkflow/data/models/service_model.dart';
 import 'package:inkflow/data/models/studio_model.dart';
 import 'package:inkflow/data/repositories/expense_repository.dart';
+import 'package:inkflow/data/repositories/inventory_repository.dart';
 import 'package:inkflow/data/repositories/service_repository.dart';
 import 'package:inkflow/data/repositories/studio_repository.dart';
 import 'package:inkflow/features/finance/bloc/expense_bloc.dart';
 import 'package:inkflow/features/finance/views/expenses_view.dart';
+import 'package:inkflow/features/inventory/bloc/inventory_bloc.dart';
 import 'package:inkflow/features/settings/bloc/service_bloc.dart';
 import 'package:inkflow/features/settings/bloc/studio_bloc.dart';
 import 'package:inkflow/features/settings/views/booking_link_screen.dart';
@@ -62,6 +65,30 @@ class _FakeServiceRepository extends ServiceRepository {
   @override
   Future<List<ServiceModel>> fetchServices({bool activeOnly = false}) async =>
       activeOnly ? services.where((s) => s.isActive).toList() : services;
+
+  final List<ServiceModel> updated = [];
+
+  @override
+  Future<ServiceModel> updateService(ServiceModel service) async {
+    updated.add(service);
+    return service;
+  }
+}
+
+class _FakeInventoryRepository extends InventoryRepository {
+  _FakeInventoryRepository() : super(client: stubSupabaseClient());
+
+  @override
+  Future<List<InventoryModel>> fetchInventory({bool onlyActive = true}) async => const [
+        InventoryModel(
+            id: 'k1', itemName: 'Kartuş 3RL', category: InventoryCategory.supply, quantity: 40),
+        InventoryModel(
+            id: 'g1', itemName: 'Nitril eldiven', category: InventoryCategory.supply, quantity: 100),
+        // Count not tracked: nothing to deduct, so not offered.
+        InventoryModel(id: 'n1', itemName: 'Streç film', category: InventoryCategory.supply),
+        // Ink is not a per-appointment supply.
+        InventoryModel(id: 'i1', itemName: 'Triple Black', quantity: 3),
+      ];
 }
 
 // ── Fixtures ───────────────────────────────────────────────────────────────
@@ -94,7 +121,13 @@ final _expenses = <ExpenseModel>[
 ];
 
 final _services = <ServiceModel>[
-  const ServiceModel(id: 's1', name: 'Küçük dövme', price: 2500, durationMinutes: 60),
+  const ServiceModel(
+    id: 's1',
+    name: 'Küçük dövme',
+    price: 2500,
+    durationMinutes: 60,
+    supplies: [ServiceSupply(inventoryId: 'k1', quantity: 2)],
+  ),
   // Null price is a supported case: "fiyat işe göre değişir".
   const ServiceModel(id: 's2', name: 'Kol kaplama (sleeve)', durationMinutes: 480),
   const ServiceModel(id: 's3', name: 'Eski dövme kapatma', price: 7500, isActive: false),
@@ -111,9 +144,13 @@ Widget _withBlocs({
   required Widget child,
   List<ExpenseModel>? expenses,
   List<ServiceModel>? services,
+  ServiceRepository? serviceRepository,
 }) {
   return MultiBlocProvider(
     providers: [
+      BlocProvider(
+          create: (_) =>
+              InventoryBloc(inventoryRepository: _FakeInventoryRepository())),
       locationProvider(),
       // Sheets and dialogs read this to log completed actions. With no
       // Firebase in a test it resolves to a no-op, which is the point: the
@@ -131,8 +168,8 @@ Widget _withBlocs({
         ),
       if (services != null)
         BlocProvider(
-          create: (_) =>
-              ServiceBloc(repository: _FakeServiceRepository(services)),
+          create: (_) => ServiceBloc(
+              repository: serviceRepository ?? _FakeServiceRepository(services)),
         ),
     ],
     child: child,
@@ -221,6 +258,70 @@ void main() {
       expectNoOverflow(tester);
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.byType(TextFormField), findsNWidgets(3));
+    });
+
+    testWidgets('editing the supply recipe saves it with the service',
+        (tester) async {
+      tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final repo = _FakeServiceRepository(_services);
+      await tester.pumpWidget(_withBlocs(
+        child: wrapWithApp(const ServicesScreen()),
+        services: _services,
+        serviceRepository: repo,
+      ));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('1 sarf malzemesi'), findsOneWidget);
+
+      await tester.tap(find.text('Küçük dövme'));
+      await tester.pumpAndSettle();
+      expectNoOverflow(tester);
+      expect(find.text('Kartuş 3RL'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+
+      // Only tracked supplies not already in the recipe are offered.
+      await tester.ensureVisible(find.text('Malzeme ekle'));
+      await tester.tap(find.text('Malzeme ekle'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nitril eldiven'), findsOneWidget);
+      expect(find.text('Streç film'), findsNothing);
+      expect(find.text('Triple Black'), findsNothing);
+      await tester.tap(find.text('Nitril eldiven'));
+      await tester.pumpAndSettle();
+
+      Finder inRow(String item, IconData icon) => find.descendant(
+            of: find.ancestor(of: find.text(item), matching: find.byType(Row)).first,
+            matching: find.byIcon(icon),
+          );
+
+      // Gloves: 1 → 2 pairs. Cartridges: 2 → 1 → removed.
+      await tester.tap(inRow('Nitril eldiven', Icons.add));
+      await tester.tap(inRow('Kartuş 3RL', Icons.remove));
+      await tester.pumpAndSettle();
+      await tester.tap(inRow('Kartuş 3RL', Icons.remove));
+      await tester.pumpAndSettle();
+      expect(find.text('Kartuş 3RL'), findsNothing);
+
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+
+      expect(repo.updated.single.supplies,
+          const [ServiceSupply(inventoryId: 'g1', quantity: 2)]);
+    });
+
+    test('the recipe is read from the joined rows', () {
+      final s = ServiceModel.fromJson({
+        'id': 's1',
+        'name': 'Küçük dövme',
+        'service_supplies': [
+          {'inventory_id': 'k1', 'quantity': 2},
+        ],
+      });
+      expect(s.supplies, const [ServiceSupply(inventoryId: 'k1', quantity: 2)]);
+      expect(ServiceModel.fromJson({'id': 's2', 'name': 'x'}).supplies, isEmpty);
     });
   });
 
