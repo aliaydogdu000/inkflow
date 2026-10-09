@@ -324,7 +324,8 @@ ikinci liste. Sıra Ali'nin kararı.
    (sunucuda tetikleyiciyle de zorlanır); Talepler ekranında sahip onaylar
    ya da reddeder, talep eden geri çekebilir. Takvim kartında "Onay
    bekliyor". Migration: `20261009120000_appointment_change_requests.sql`.
-   Açık: sahibe anlık push bildirimi yok.
+   Anlık bildirim: yeni talep sahiplere, karar talebi açana push
+   (`notify-change-request`, `20261009170000_change_request_push.sql`).
 6. [x] **Değişmez denetim izi** (kod + dev DB; prod migration bekliyor).
    Ödeme, gider, hakediş ödemesi ve gün sonu tablolarında her ekleme /
    değişiklik / silme tetikleyiciyle `audit_log`'a; API'den yazılamaz,

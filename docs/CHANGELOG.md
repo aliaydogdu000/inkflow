@@ -5,6 +5,26 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Değişiklik talebinde anlık bildirim
+
+Değişiklik talebi akışının açığı: sahip talebi ancak Talepler'i açınca
+görüyordu.
+
+- **Yeni talep → stüdyo sahipleri**, **karar (onay/ret) → talebi açan**
+  push alır. Talebi açan sahibin kendisiyse ona gitmez.
+- `appointment_change_requests` üzerinde iki tetikleyici pg_net ile yeni
+  `notify-change-request` Edge Function'ını çağırır (send-aftercare ile
+  aynı desen: `x-cron-secret`, `verify_jwt = false`). pg_net cevabı
+  beklemediği için bildirim hatası talebi ya da kararı geri almaz.
+- Dil stüdyonun para biriminden (TRY → TR), diğer e-posta
+  fonksiyonlarıyla aynı.
+- FCM istemcisi `create-booking-request/fcm.ts`'ten
+  `functions/_shared/fcm.ts`'e taşındı (iki fonksiyon kullanıyor).
+
+Uygulama tarafı değişmedi (build gerekmez); bildirime dokununca Talepler'e
+gitme yok. DB: `20261009170000_change_request_push.sql`, yalnız dev'e
+uygulandı. Prod sırası: `db push` → `notify-change-request` deploy.
+
 ## 2026-10-09 — Çoklu şube (v1)
 
 İkinci rakip listesinin son maddesi. Tasarım, rehberdeki Faz 3 maddesi

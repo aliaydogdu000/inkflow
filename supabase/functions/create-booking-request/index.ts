@@ -1,5 +1,5 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-import { getAccessToken, sendFcmV1 } from './fcm.ts';
+import { getAccessToken, sendFcmV1 } from '../_shared/fcm.ts';
 
 // Public, unauthenticated endpoint (verify_jwt=false) — this IS the anon
 // write path for the public booking form. Custom protections replace what

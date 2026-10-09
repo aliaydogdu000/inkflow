@@ -418,15 +418,16 @@ enabled = true
 # Without these, `supabase functions deploy` from this repo would apply the
 # CLI default (verify_jwt = true) and silently break every caller below.
 #
-# These four are reached by callers that have no Supabase user session, so the
+# These are reached by callers that have no Supabase user session, so the
 # platform's JWT gate is off and each function authenticates on its own:
 #   - get-studio-info, create-booking-request: the public booking page. The
 #     first only ever returns a studio's display name; the second validates
 #     and sanitises every field it writes.
-#   - send-appointment-reminders, send-aftercare: called by pg_cron and the
-#     appointment-completed trigger through pg_net, neither of which can mint
-#     a Supabase JWT. Both require the shared x-cron-secret header, read from
-#     Vault at runtime and compared before any work is done.
+#   - send-appointment-reminders, send-aftercare, notify-change-request:
+#     called by pg_cron and the appointment-completed / change-request
+#     triggers through pg_net, none of which can mint a Supabase JWT. All
+#     require the shared x-cron-secret header, read from Vault at runtime
+#     and compared before any work is done.
 #
 # invite-artist is deliberately absent so it keeps the default
 # verify_jwt = true: it forwards the caller's own JWT to the invite_artist
@@ -441,6 +442,9 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.send-aftercare]
+verify_jwt = false
+
+[functions.notify-change-request]
 verify_jwt = false
 
 # The landing page's waitlist form. Write-only and anonymous by nature, so it
