@@ -360,8 +360,13 @@ ikinci liste. Sıra Ali'nin kararı.
    kartında şube kırılımı, personele ana şube (randevuda varsayılan),
    CSV'de şube sütunu. Migration: `20261009180000_locations_v2.sql`.
 
-Karar bekleyen, listede olmayan: **SMS hatırlatma** (mesaj başı maliyet,
-onaylı gönderici adı + İYS; maliyetin planlara nasıl yansıyacağı).
+**Ertelendi (2026-10-09, Ali): SMS ve WhatsApp hatırlatma.** Şimdilik
+e-posta hatırlatmaları yeterli; SMS daha sonra yeniden değerlendirilecek.
+Açıldığında bilinenler: SMS için mesaj başı maliyet, onaylı gönderici adı,
+İYS ve maliyetin planlara yansıması. WhatsApp için Meta Business
+doğrulaması, ayrı numara, onaylı şablonlar ve müşteri izni gerekiyor; tek
+InkFlow numarası modeli 1-2 günlük kod, stüdyo başına numara ise Tech
+Provider süreci (haftalar).
 
 ## Rakip anlık görüntüsü — tattooappy.com (2026-09-23)
 

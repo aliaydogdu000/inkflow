@@ -5,6 +5,12 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — SMS / WhatsApp hatırlatma ertelendi
+
+Yalnız doküman: ROADMAP'te "karar bekleyen" SMS maddesi, Ali'nin kararıyla
+ertelendi olarak işaretlendi; WhatsApp için çıkan gereksinimler not edildi.
+Hatırlatmalar e-postayla devam ediyor.
+
 ## 2026-10-09 — Oturumsuz çağrılabilen definer fonksiyonları kapatıldı
 
 Dev güvenlik denetçisi: `anonymize_customer`, `current_studio_id`,
