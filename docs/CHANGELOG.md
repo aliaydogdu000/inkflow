@@ -5,6 +5,22 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ---
 
 
+## 2026-10-09 — Oturumsuz çağrılabilen definer fonksiyonları kapatıldı
+
+Dev güvenlik denetçisi: `anonymize_customer`, `current_studio_id`,
+`current_user_role`, `invite_artist`, `remove_artist`,
+`update_artist_role` anon'a doğrudan EXECUTE'lu; `handle_new_user` ve
+`rls_auto_enable` (tetikleyici fonksiyonları) authenticated'a da açık.
+Prod geçmişinde bunlar 2026-07 / 09 migration'larıyla kapatılmıştı; dev
+baseline'dan kurulduğu için açık kalmıştı. Yeni migration aynı revoke'ları
+idempotent olarak tekrarlıyor (prod'da değişiklik beklenmiyor).
+
+Kontroller: anon'a bağlı hiçbir RLS politikası yok (yalnız `cron`
+şemasında); dev'de revoke sonrası anon'un çalıştırabildiği definer
+fonksiyon kalmadı; `auth.users` ekleme tetikleyicisi geri alınan bir
+işlemde hâlâ sanatçı kaydı oluşturuyor. DB:
+`20261009200000_revoke_anon_definer_execute.sql`.
+
 ## 2026-10-09 — Sarf reçetesi
 
 Stok maddesinin açığı: sarf malzemesi elle −/+ ile düşülüyordu.
