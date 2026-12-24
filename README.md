@@ -2,7 +2,7 @@
 
 A studio management app for tattoo and piercing studios, built with Flutter and Supabase. It covers the path from a booking request to the end-of-day cash count: calendar, customers, consent forms, payments, artist payouts and stock.
 
-> **Status: discontinued (December 2026).** InkFlow reached TestFlight but was never released on the App Store or Google Play. The backend is paused and the public pages are offline. The code is kept here as a reference.
+> **Status: discontinued (December 2026).** InkFlow reached TestFlight but was never released on the App Store or Google Play. The backend has been deleted and the public pages are offline. The code is kept here as a reference.
 
 <p>
   <img src="public/img/screens/home.webp" width="19%" alt="Home screen">
@@ -54,7 +54,7 @@ docs/          release notes, roadmap, changelog (mostly in Turkish)
 
 ## Running it
 
-You need Flutter (the repo uses [FVM](https://fvm.app)) and your own Supabase project, because the original backend is paused.
+You need Flutter (the repo uses [FVM](https://fvm.app)) and your own Supabase project, because the original backend no longer exists.
 
 1. Set up the database by following [`supabase/baseline/README.md`](supabase/baseline/README.md). The migrations alone cannot build an empty database.
 2. Put your project's URL and publishable key in `config/dev.json`.

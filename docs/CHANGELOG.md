@@ -7,7 +7,7 @@ Bu dosya, `PROJECT_MASTER_GUIDELINES.md` §7 kuralı gereği **her commit'ten ö
 ## 2026-12-24 — Proje kapatıldı, README yazıldı
 
 InkFlow mağazalara çıkmadan durduruldu: siteler yayından kaldırıldı,
-Supabase projeleri duraklatıldı. Flutter'ın şablon README'si projeyi, durumunu,
+Supabase projeleri silindi. Flutter'ın şablon README'si projeyi, durumunu,
 yapısını ve kurulumunu anlatan bir metinle değiştirildi. Yalnız doküman.
 
 ## 2026-10-09 — SMS / WhatsApp hatırlatma ertelendi
